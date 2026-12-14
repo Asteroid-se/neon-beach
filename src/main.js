@@ -11,16 +11,17 @@ import '@fontsource/vt323/latin-ext.css';
 import '@fontsource/vt323/latin.css';
 import './styles/base.css';
 import './styles/ui.css';
+import './styles/city.css';
 
 import './lib/install.js'; // "kur" olayını erkenden yakala
 import { registerSW } from 'virtual:pwa-register';
 import { supabase } from './lib/supabase.js';
 import { getMyProfile, listMembers, extractToken, errorText } from './lib/api.js';
 import { setState } from './lib/state.js';
-import { el, mount } from './lib/dom.js';
+import { el, mount, clear } from './lib/dom.js';
 import { renderLogin, renderInviteSignup, renderNoInvite } from './ui/auth.js';
 import { renderInstall, shouldShowInstall } from './ui/install.js';
-import { renderHome } from './ui/home.js';
+import { showSplash } from './ui/splash.js';
 import { sunsetBackground } from './ui/backdrop.js';
 
 registerSW({ immediate: true });
@@ -101,12 +102,42 @@ async function route() {
     listMembers().then((members) => setState({ members })).catch(() => {});
 
     if (shouldShowInstall()) {
-      renderInstall(root, { onDone: () => renderHome(root) });
+      renderInstall(root, { onDone: () => startCity() });
       return;
     }
-    renderHome(root);
+    startCity();
   } finally {
     routing = false;
+  }
+}
+
+// ---------- Şehir: açılış ekranı → 3D şehir ----------
+let cityStarted = false;
+async function startCity() {
+  if (cityStarted) return;
+  cityStarted = true;
+  clear(root);
+  const stage = el('div', { class: 'city-screen' });
+  root.appendChild(stage);
+  const splash = showSplash(root);
+  splash.setProgress(0.03);
+  try {
+    // Şehir kodu ayrı parça: giriş ekranı hızlı açılsın
+    const [{ createCity }, { renderCity }] = await Promise.all([
+      import('./city/index.js'),
+      import('./ui/hud.js'),
+    ]);
+    splash.setProgress(0.12);
+    const cityApi = await createCity(stage, { onProgress: (p) => splash.setProgress(0.12 + p * 0.88) });
+    renderCity(stage, cityApi);
+    await splash.finish();
+    cityApi.start();
+  } catch (e) {
+    console.error(e);
+    splash.remove();
+    cityStarted = false;
+    const webgl = /webgl|context/i.test(String(e?.message));
+    renderError(webgl ? 'Bu cihaz 3D şehri açamadı (WebGL yok). Başka bir tarayıcı dene.' : errorText(e));
   }
 }
 

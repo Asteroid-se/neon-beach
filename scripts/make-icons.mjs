@@ -79,4 +79,47 @@ for (const job of jobs) {
   console.log('yazıldı', job.name);
 }
 writeFileSync(new URL('favicon.svg', OUT), iconSvg({ round: true }));
+
+// ---------- iOS açılış görselleri (ana ekrandan açılınca sistemin gösterdiği) ----------
+// Uygulamanın kendi yükleme ekranıyla aynı renkler: mor gökyüzü, çizgili güneş, neon ızgara.
+const SPLASH_OUT = new URL('../public/splash/', import.meta.url);
+mkdirSync(SPLASH_OUT, { recursive: true });
+const IOS_SPLASH = [
+  [430, 932, 3], [393, 852, 3], [428, 926, 3], [390, 844, 3], [375, 812, 3],
+  [414, 896, 3], [414, 896, 2], [375, 667, 2], [414, 736, 3], [320, 568, 2],
+];
+function startupSvg(w, h) {
+  const sun = Math.min(w * 0.7, h * 0.32);
+  const cx = w / 2, cy = h * 0.42, hz = h * 0.6;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#170a2c"/><stop offset=".45" stop-color="#3b0f5c"/><stop offset=".6" stop-color="#c2185b"/><stop offset=".6" stop-color="#12061f"/><stop offset="1" stop-color="#12061f"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff176"/><stop offset=".45" stop-color="#ffb02e"/><stop offset="1" stop-color="#ff3cac"/></linearGradient>
+    <clipPath id="c"><rect x="0" y="0" width="${w}" height="${cy + sun * 0.08}"/>
+      <rect x="0" y="${cy + sun * 0.14}" width="${w}" height="${sun * 0.06}"/><rect x="0" y="${cy + sun * 0.25}" width="${w}" height="${sun * 0.05}"/>
+      <rect x="0" y="${cy + sun * 0.35}" width="${w}" height="${sun * 0.04}"/></clipPath>
+  </defs>
+  <rect width="${w}" height="${h}" fill="url(#bg)"/>
+  <circle cx="${cx}" cy="${cy}" r="${sun / 2}" fill="url(#sun)" clip-path="url(#c)"/>
+  <g stroke="#2de2e6" stroke-width="1.5" opacity=".7">
+    <line x1="0" y1="${hz}" x2="${w}" y2="${hz}" stroke="#ff3cac" stroke-width="2"/>
+    ${[0.06, 0.15, 0.28].map((k) => `<line x1="0" y1="${hz + h * k}" x2="${w}" y2="${hz + h * k}"/>`).join('')}
+    ${[-3, -2, -1, 0, 1, 2, 3].map((i) => `<line x1="${cx + i * w * 0.08}" y1="${hz}" x2="${cx + i * w * 0.45}" y2="${h}"/>`).join('')}
+  </g>
+</svg>`;
+}
+for (const [w, h, d] of IOS_SPLASH) {
+  await page.setViewportSize({ width: w, height: h });
+  await page.setContent(`<html><body style="margin:0;background:#1a0b2e"><img src="data:image/svg+xml;base64,${Buffer.from(startupSvg(w, h)).toString('base64')}" width="${w}" height="${h}" style="display:block"></body></html>`);
+  await page.waitForTimeout(30);
+  const p2 = await browser.newPage({ deviceScaleFactor: d, viewport: { width: w, height: h } });
+  await p2.setContent(await page.content());
+  await p2.waitForTimeout(30);
+  const name = `ios-${w * d}x${h * d}.png`;
+  writeFileSync(new URL(name, SPLASH_OUT), await p2.screenshot());
+  await p2.close();
+  console.log('yazıldı', name);
+}
 await browser.close();
