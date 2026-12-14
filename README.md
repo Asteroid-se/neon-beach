@@ -1,0 +1,127 @@
+# 🌴 Neon Sahil
+
+Arkadaş grubumuzun 80'ler gün batımı temalı, telefonda uygulama gibi çalışan şehri.
+Davetle girilir; davetsiz kimse hiçbir şey göremez.
+
+- **Canlı site:** https://neon-sahil.vercel.app
+- **Kod:** bu repo (`main` dalına her gönderim siteyi otomatik günceller)
+- **Veritabanı:** Supabase projesi `neon-sahil` (Frankfurt)
+
+---
+
+## Arkadaş ekleme
+
+1. Uygulamada sağ üstteki **☰ Menü → Yönetim**'i aç.
+2. **Arkadaş ekle** kutusuna arkadaşının adını yaz, **Davet linki oluştur**'a bas.
+3. Çıkan linki **WhatsApp** düğmesiyle gönder ya da **Kopyala**.
+   - Link **tek kullanımlık** ve **7 gün** geçerli.
+   - Link bir daha gösterilmez. Kaybedersen **Bekleyen davetler**'den iptal et, yenisini oluştur.
+4. Arkadaşın linke tıklar, adını, e-postasını ve şifresini girer. Otomatik olarak gruba katılır.
+
+**Üyeler** listesinden birini yönetici yapabilir ya da gruptan çıkarabilirsin. Çıkarılan kişinin hesabı silinir;
+geri gelmesi için yeni bir davet gerekir. Son yöneticiyi üyeliğe düşüremezsin.
+
+> Şifresini unutan arkadaşın için: onu gruptan çıkar ve yeniden davet et. (Ücretsiz Supabase'in e-posta
+> gönderimi çok kısıtlı olduğu için "şifremi unuttum" e-postası yok.)
+
+## Açılış ekranına görsel yükleme
+
+1. **Menü → Yönetim → Açılış ekranı görselleri → Görsel ekle**.
+2. Telefonundan görseli seç. Görsel yüklenmeden önce telefonunda küçültülür ve WebP'ye çevrilir.
+3. Görselin üstüne dokunarak **odak noktasını** seç (genelde yüz). Dikey telefonda kırpma bu noktaya göre yapılır.
+   Altındaki "Telefon / Yatay" önizlemeleri sonucu gösterir.
+4. **Kimin?** listesinden kişiyi seç, istersen kısa bir alt yazı yaz, **Kaydet**.
+
+Görseller private (gizli) depoda durur; sadece grup üyeleri, kısa süreli imzalı linklerle görebilir.
+Var olan bir görsele dokunarak düzenleyebilir ya da silebilirsin.
+
+## Metinleri değiştirme (`src/content.js`)
+
+Şehrin adı, ipuçları, DJ anonsları, boş ekran mesajları, yarış cümleleri ve suç örnekleri
+tek dosyada: [`src/content.js`](src/content.js).
+
+1. GitHub'da dosyayı aç → sağ üstteki ✏️ (kalem) simgesi.
+2. Tırnak içindeki yazıları değiştir. Listeye yeni satır eklerken sonuna virgül koymayı unutma:
+   ```js
+   export const LOADING_TIPS = [
+     "Mert'e saat sorma.",
+     'Yeni ipucun buraya.',
+   ];
+   ```
+   Metnin içinde `'` (kesme işareti) varsa dışını çift tırnakla yaz: `"Mert'e"`.
+3. **Commit changes** → birkaç dakika içinde site güncellenir.
+
+## Deploy nasıl işliyor?
+
+```
+sen / Claude → GitHub (main) → Vercel otomatik build alır → https://neon-sahil.vercel.app
+```
+
+- Vercel her gönderimde `npm run build` çalıştırır, çıkan `dist/` klasörünü yayınlar.
+- Build hata verirse eski sürüm yayında kalır. Vercel panelinde **Deployments** sekmesinden logları görebilirsin.
+- Ortam değişkenleri (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) Vercel'de kayıtlı. İkisi de
+  tarayıcıya gitmesi güvenli olan değerler; veriyi veritabanındaki RLS kuralları korur.
+- Telefona kurulu uygulama, yeni sürümü bir sonraki açılışta kendiliğinden alır.
+
+## Supabase projesi uykuya geçerse
+
+Ücretsiz planda proje **7 gün hiç kullanılmazsa duraklatılır**. Belirtisi: uygulama "Bağlantı yok" der, giriş olmaz.
+
+1. https://supabase.com/dashboard → **neon-sahil** projesine tıkla.
+2. **Restore project** düğmesine bas. Birkaç dakika sürer; veriler kaybolmaz.
+
+## iPhone'da ana ekrana ekleme
+
+1. Linki **Safari**'de aç. Instagram veya WhatsApp içinde açıldıysa sağ üstten "Safari'de aç" de.
+2. Alttaki **Paylaş** düğmesine dokun (kare ve yukarı ok).
+3. Listeyi kaydır, **Ana Ekrana Ekle**'yi seç, sağ üstte **Ekle**'ye dokun.
+4. Ana ekrandaki **Neon Sahil** ikonundan aç ve bir kez daha giriş yap.
+   (iPhone, Safari ile ana ekran uygulamasının oturumlarını ayrı tutar.)
+
+Android'de Chrome'da açınca uygulama **Uygulamayı kur** düğmesi gösterir.
+Görünmezse ⋮ menüsünden **Uygulamayı yükle**'yi seç.
+
+## Bildirimleri açma
+
+*(Aşama 4'te gelecek.)* iPhone'da bildirimler **sadece ana ekrana eklenmiş** uygulamada çalışır (iOS 16.4+).
+
+---
+
+## Kodlamayı öğrenenler için: proje yapısı
+
+```
+index.html              Tek sayfa; her şey JavaScript ile çiziliyor
+src/main.js             Açılış akışı: davet linki mi? giriş var mı? üye mi? → doğru ekran
+src/content.js          Bütün metinler
+src/lib/                Yardımcılar
+  supabase.js           Supabase bağlantısı
+  dom.js                el() → güvenli HTML öğesi üretir (kullanıcı metni asla HTML olarak basılmaz)
+  api.js                Veritabanı çağrıları
+  image.js              Görseli tarayıcıda küçültüp WebP'ye çevirir
+  storage.js            Gizli dosyalar için imzalı linkler
+src/ui/                 Ekranlar ve paneller (giriş, kurulum, menü, yönetim, profil)
+src/sw.js               Service worker: çevrimdışı açılış + bildirimler
+src/styles/             CSS (mobil öncelikli)
+public/icons/           Uygulama ikonları (scripts/make-icons.mjs ile koddan üretildi)
+supabase/migrations/    Veritabanı tabloları ve güvenlik kuralları (SQL)
+supabase/functions/     Sunucu kodu (Edge Functions)
+```
+
+### Güvenlik nasıl çalışıyor?
+
+- Bir kişi `profiles` tablosunda satırı varsa **üyedir**. Bu satır sadece geçerli bir davetle oluşur.
+- Her tabloda **RLS** (satır güvenliği) açık: "sadece üyeler okuyabilir" kuralı veritabanının içinde.
+  Uygulamada hata olsa bile veritabanı yabancıya veri vermez.
+- Davet token'ının kendisi saklanmaz, sadece **SHA-256 özeti** saklanır. Veritabanı sızsa bile linkler çalınamaz.
+- Yetkili işlemler (davet oluşturma, üye çıkarma) API'ye kapalı `private` şemasındaki fonksiyonlarda;
+  her biri önce "yönetici misin?" diye bakar.
+- Gizli anahtarlar (service_role / secret) **hiçbir zaman** bu repoda ya da tarayıcıda değil;
+  sadece Supabase Edge Function ortamında.
+
+### Bilgisayarda çalıştırma
+
+```bash
+npm install
+cp .env.example .env   # içine Supabase adresini ve publishable anahtarı yaz
+npm run dev
+```
