@@ -21,6 +21,28 @@ export const REGIONS = {
   bridge: 'Sahil Köprüsü',
 };
 
+// Şehirdeki önemli yerler (harita, görev yeri seçimi, "Oraya git")
+export const PLACE_NAMES = {
+  diner: 'Kasetçi Diner',
+  motel: 'Gün Batımı Motel',
+  gas: 'Son Damla Benzinlik',
+  pier: 'Martı İskelesi (Radyo)',
+  beach: 'Pembe Kumsal',
+  downtown: 'Neon Merkez',
+  police: 'Karakol',
+  bridge: 'Sahil Köprüsü',
+  lighthouse: 'Deniz Feneri',
+};
+
+// Gökdelen çatılarındaki neon tabelalar (kısa tut: en fazla 10 harf)
+export const SIGN_TEXTS = ['NEON', 'KASET', 'DİSKO', 'ARCADE', 'VİDEO', 'BAR 86', 'PALMİYE', 'OTEL', 'SİNEMA', 'RADYO'];
+
+// Billboard'da görsel yokken görünen yazı
+export const BILLBOARD_DEFAULT = ['REKLAM ALANI', 'KİRALIKTIR'];
+
+// Kimsenin istasyonu yokken çalan varsayılan radyo
+export const DEFAULT_RADIO = { name: 'Neon FM 86.0', url: '' };
+
 // Açılış ekranındaki "İPUCU:" satırları (her açılışta biri rastgele seçilir)
 export const LOADING_TIPS = [
   "Mert'e saat sorma.",
