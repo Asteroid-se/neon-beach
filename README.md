@@ -3,7 +3,7 @@
 Arkadaş grubumuzun 80'ler gün batımı temalı, telefonda uygulama gibi çalışan şehri.
 Davetle girilir; davetsiz kimse hiçbir şey göremez.
 
-- **Canlı site:** https://neon-sahil.vercel.app
+- **Canlı site:** https://neon-sahil-eight.vercel.app
 - **Kod:** bu repo (`main` dalına her gönderim siteyi otomatik günceller)
 - **Veritabanı:** Supabase projesi `neon-sahil` (Frankfurt)
 
@@ -54,7 +54,7 @@ tek dosyada: [`src/content.js`](src/content.js).
 ## Deploy nasıl işliyor?
 
 ```
-sen / Claude → GitHub (main) → Vercel otomatik build alır → https://neon-sahil.vercel.app
+sen / Claude → GitHub (main) → Vercel otomatik build alır → https://neon-sahil-eight.vercel.app
 ```
 
 - Vercel her gönderimde `npm run build` çalıştırır, çıkan `dist/` klasörünü yayınlar.
