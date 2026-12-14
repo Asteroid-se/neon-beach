@@ -35,6 +35,30 @@ geri gelmesi için yeni bir davet gerekir. Son yöneticiyi üyeliğe düşüreme
 Görseller private (gizli) depoda durur; sadece grup üyeleri, kısa süreli imzalı linklerle görebilir.
 Var olan bir görsele dokunarak düzenleyebilir ya da silebilirsin.
 
+Açılış ekranı her seferinde rastgele bir görsel seçer (bir öncekinin aynısı gelmez). Son birkaç görsel telefonda
+saklanır, böylece açılış anında görünür. Hiç görsel yoksa neon gün batımı çizimi gösterilir.
+
+## Şehirde neler var? (Aşama 2)
+
+Uygulama her açılışta önce **yükleme ekranını** gösterir (arkadaş görseli + ipucu), sonra "Devam etmek için dokun".
+
+- **Sürüş:** sol alttaki joystick direksiyon, sağda **GAZ** ve **FREN** (dururken frene basılı tutunca geri gider).
+  Bilgisayarda WASD / ok tuşları, boşluk = fren. Yarış için telefonu yan çevirmek daha rahat ama şart değil.
+- **Safehouse:** herkese otomatik bir ev verilir. **Menü → Safehouse'um** ile bina rengi, neon tabela yazısı ve
+  tabela rengini seç, en fazla 6 fotoğraf ekle.
+- **Aranıyor listesi** (karakoldaki 🚨 işareti ya da menü): bir arkadaşın "suçunu" yıldızla öner, diğerleri oylasın.
+  Sanık hariç herkesin yarısından fazlası "suçlu" derse yıldızlar evinin üstünde yanar. Her pazartesi sıfırlanır.
+- **Görev panosu** (diner'daki 📋 işareti): buluşma planı ekle, "Görevi kabul et" ile katıl. Yer seçersen haritada ⭐ çıkar.
+- **Billboardlar:** **Menü → Billboardlar**'dan foto/meme yükle; şehirdeki panolarda sırayla döner.
+  Sarı çerçeveli pano son yarış kazananına ayrıldı (yarışlar Aşama 5'te).
+- **Radyo:** sol üstteki şerit. Kendi istasyonunu kur: ad + Spotify/YouTube linki + DJ anonsları.
+  Uygulama müzik çalmaz, "Dinle" linki Spotify/YouTube'da açar.
+- **Harita:** sağ üstteki yuvarlak haritaya dokun. Bir yer seç → **Oraya git** → sarı ok yol gösterir.
+- **Çevrimiçi arkadaşlar:** aynı anda şehirde olanların arabaları isimleriyle görünür (çarpışma yok).
+- **Gün/gece:** Türkiye saatine göre gündüz pastel, akşam gün batımı, gece neon. Denemek için adresin sonuna
+  `?saat=22` ekleyebilirsin.
+- **Grafik ayarı:** **Menü → Grafik ayarı** → Otomatik / Düşük / Yüksek. Otomatikte telefon takılırsa kendiliğinden düşüğe iner.
+
 ## Metinleri değiştirme (`src/content.js`)
 
 Şehrin adı, ipuçları, DJ anonsları, boş ekran mesajları, yarış cümleleri ve suç örnekleri
@@ -99,7 +123,12 @@ src/lib/                Yardımcılar
   api.js                Veritabanı çağrıları
   image.js              Görseli tarayıcıda küçültüp WebP'ye çevirir
   storage.js            Gizli dosyalar için imzalı linkler
-src/ui/                 Ekranlar ve paneller (giriş, kurulum, menü, yönetim, profil)
+src/ui/                 Ekranlar ve paneller (giriş, kurulum, açılış ekranı, HUD, mini harita)
+  panels/               Görev, suç, safehouse, billboard, radyo, harita, grafik panelleri
+src/city/               3D şehir (Three.js): harita yerleşimi, binalar, trafik, safehouse'lar, işaretler
+src/game/               Motor, araba fiziği, dokunmatik kontroller, çevrimiçi senkron
+src/config/car.js       Araba ve kamera ayarları (hız, drift, tutuş…) — oynayıp deneyebilirsin
+public/splash/          iPhone açılış görselleri (npm run icons ile üretilir)
 src/sw.js               Service worker: çevrimdışı açılış + bildirimler
 src/styles/             CSS (mobil öncelikli)
 public/icons/           Uygulama ikonları (scripts/make-icons.mjs ile koddan üretildi)
