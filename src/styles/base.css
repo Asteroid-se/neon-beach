@@ -1,0 +1,283 @@
+/* ============================================================
+   Neon Sahil — temel stil. Mobil öncelikli; büyük ekranlar sonra.
+   ============================================================ */
+:root {
+  --bg: #1a0b2e;
+  --bg-2: #2b0f45;
+  --panel: rgba(24, 9, 44, 0.92);
+  --panel-border: rgba(255, 60, 172, 0.35);
+  --pink: #ff3cac;
+  --cyan: #2de2e6;
+  --yellow: #f9c80e;
+  --orange: #ff6c11;
+  --purple: #7b2ff7;
+  --text: #fdf2ff;
+  --muted: #c7b3dd;
+  --danger: #ff4365;
+  --ok: #3df58b;
+  --radius: 14px;
+  --tap: 48px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --font-title: 'Monoton', 'Righteous', system-ui, sans-serif;
+  --font-head: 'Righteous', system-ui, sans-serif;
+  --font-body: 'Chakra Petch', system-ui, sans-serif;
+  --font-pager: 'VT323', ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  /* oyun alanında kaydırma, çift dokunma yakınlaştırması ve seçim kapalı */
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  width: 100vw;
+}
+
+input, textarea, select, [contenteditable] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* iOS: 16px altı inputlarda sayfa yakınlaşır, onu engelle */
+input, select, textarea { font-size: 16px; }
+
+h1, h2, h3 { font-family: var(--font-head); font-weight: 400; margin: 0 0 .5em; letter-spacing: .02em; }
+
+a { color: var(--cyan); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- Gün batımı arka planı ---------- */
+.sunset-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, #170a2c 0%, #3b0f5c 34%, #c2185b 58%, #ff6c11 70%, #2b0f45 70.2%, #12061f 100%);
+}
+.sunset-bg .sun {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: min(70vw, 52vh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -38%);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff176 0%, #ffb02e 40%, #ff3cac 85%);
+  box-shadow: 0 0 80px rgba(255, 60, 172, .55);
+  /* 80'ler güneşinin alt kısmındaki yatay çizgiler */
+  -webkit-mask: linear-gradient(#000 0 52%, transparent 52% 55%, #000 55% 63%, transparent 63% 67%, #000 67% 74%, transparent 74% 79%, #000 79% 85%, transparent 85% 91%, #000 91%);
+  mask: linear-gradient(#000 0 52%, transparent 52% 55%, #000 55% 63%, transparent 63% 67%, #000 67% 74%, transparent 74% 79%, #000 79% 85%, transparent 85% 91%, #000 91%);
+}
+.sunset-bg .grid {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 30%;
+  background-image:
+    linear-gradient(rgba(45, 226, 230, .7) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(255, 60, 172, .7) 2px, transparent 2px);
+  background-size: 60px 40px;
+  transform: perspective(240px) rotateX(60deg);
+  transform-origin: top;
+  animation: grid-move 2.4s linear infinite;
+  opacity: .8;
+}
+.sunset-bg .palm {
+  position: absolute;
+  bottom: 28%;
+  width: 34vw;
+  max-width: 260px;
+  opacity: .92;
+  filter: drop-shadow(0 0 6px rgba(255, 60, 172, .4));
+}
+.sunset-bg .palm.left { left: -4vw; }
+.sunset-bg .palm.right { right: -4vw; transform: scaleX(-1); }
+@keyframes grid-move { from { background-position: 0 0; } to { background-position: 0 40px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sunset-bg .grid { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
+
+/* ---------- Neon başlık ---------- */
+.neon-title {
+  font-family: var(--font-title);
+  font-weight: 400;
+  color: #fff;
+  letter-spacing: .04em;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 10px var(--pink),
+    0 0 22px var(--pink),
+    0 0 42px var(--purple);
+  line-height: 1.05;
+  margin: 0;
+}
+.neon-sub {
+  font-family: var(--font-head);
+  color: var(--cyan);
+  text-shadow: 0 0 8px rgba(45, 226, 230, .7);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-size: .8rem;
+}
+
+/* ---------- Butonlar ---------- */
+.btn {
+  min-height: var(--tap);
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 2px solid var(--pink);
+  background: linear-gradient(180deg, rgba(255, 60, 172, .28), rgba(123, 47, 247, .28));
+  color: #fff;
+  font-family: var(--font-head);
+  font-size: 1rem;
+  letter-spacing: .04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 0 14px rgba(255, 60, 172, .35), inset 0 0 10px rgba(255, 60, 172, .2);
+  transition: transform .08s ease, box-shadow .2s ease, opacity .2s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.busy::after {
+  content: '';
+  width: 14px; height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+.btn-cyan { border-color: var(--cyan); background: linear-gradient(180deg, rgba(45, 226, 230, .25), rgba(45, 226, 230, .08)); box-shadow: 0 0 14px rgba(45, 226, 230, .3); }
+.btn-ghost { border-color: rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); box-shadow: none; }
+.btn-danger { border-color: var(--danger); background: rgba(255, 67, 101, .15); box-shadow: none; }
+.btn-green { border-color: #25d366; background: rgba(37, 211, 102, .18); box-shadow: 0 0 12px rgba(37, 211, 102, .3); }
+.btn-block { width: 100%; }
+.btn-sm { min-height: 40px; padding: 0 14px; font-size: .9rem; }
+.icon-btn {
+  width: var(--tap); height: var(--tap);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .2);
+  background: rgba(24, 9, 44, .7);
+  color: #fff;
+  font-size: 1.3rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.link-btn {
+  background: none; border: 0; color: var(--cyan); text-decoration: underline;
+  min-height: var(--tap); cursor: pointer; padding: 0 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Form ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.field-label { font-family: var(--font-head); font-size: .85rem; color: var(--muted); letter-spacing: .05em; }
+.field-hint { font-size: .8rem; color: var(--muted); }
+.input {
+  min-height: var(--tap);
+  width: 100%;
+  border-radius: 10px;
+  border: 2px solid rgba(45, 226, 230, .35);
+  background: rgba(10, 3, 20, .65);
+  color: var(--text);
+  padding: 10px 14px;
+  outline: none;
+}
+.input:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(45, 226, 230, .35); }
+select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--cyan) 50%), linear-gradient(135deg, var(--cyan) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
+.form-error { color: var(--danger); min-height: 1.4em; font-size: .9rem; margin: 4px 0 10px; }
+
+/* ---------- Tam ekran kart (giriş vb.) ---------- */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 20px;
+  padding: 22px 20px;
+  box-shadow: 0 0 40px rgba(255, 60, 172, .2), 0 20px 60px rgba(0, 0, 0, .5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.card p { color: var(--muted); margin: 0 0 14px; }
+.brand { text-align: center; margin-bottom: 18px; position: relative; }
+.brand .neon-title { font-size: clamp(2rem, 10vw, 3.2rem); }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.center { text-align: center; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+
+/* ---------- Toast ---------- */
+#toasts {
+  position: fixed;
+  left: 50%;
+  top: calc(12px + var(--safe-top));
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex; flex-direction: column; gap: 8px;
+  width: min(92vw, 420px);
+  pointer-events: none;
+}
+.toast {
+  background: rgba(24, 9, 44, .96);
+  border: 1px solid var(--cyan);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 0 18px rgba(45, 226, 230, .3);
+  opacity: 0; transform: translateY(-10px);
+  transition: opacity .3s, transform .3s;
+}
+.toast.show { opacity: 1; transform: none; }
+.toast-error { border-color: var(--danger); box-shadow: 0 0 18px rgba(255, 67, 101, .35); }
+.toast-ok { border-color: var(--ok); }
