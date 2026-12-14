@@ -1,0 +1,182 @@
+// Şehir ekranı arayüzü: bölge adı, radyo, mini harita, çevrimiçi sayısı, hız, menü, etkileşim butonu.
+import { el, mount } from '../lib/dom.js';
+import { supabase } from '../lib/supabase.js';
+import { state, isAdmin } from '../lib/state.js';
+import { anySheetOpen, openSheet } from './sheet.js';
+import { openProfile } from './profile.js';
+import { openAdmin } from './admin.js';
+import { avatarEl } from './common.js';
+import { canOfferInstall, renderInstall } from './install.js';
+import { createMinimap } from './minimap.js';
+import { openMissions } from './panels/missions.js';
+import { openCrimes } from './panels/crimes.js';
+import { openSafehouse } from './panels/safehouse.js';
+import { openBillboards } from './panels/billboards.js';
+import { openRadio, radioTicker } from './panels/radio.js';
+import { openMap } from './panels/map.js';
+import { openGraphics } from './panels/graphics.js';
+import { REGIONS } from '../content.js';
+import { clearSplashCache } from './splash.js';
+
+export function renderCity(root, cityApi, { onLogout } = {}) {
+  const regionEl = el('div', { class: 'region-name', text: '' });
+  const clockEl = el('div', { class: 'hud-clock' });
+  const radio = radioTicker({ onOpen: () => openRadio() });
+  const onlineEl = el('button', { class: 'chip online-chip', type: 'button', onclick: openOnline, attrs: { 'aria-label': 'Çevrimiçi üyeler' } });
+  const menuBtn = el('button', { class: 'icon-btn hud-menu', type: 'button', attrs: { 'aria-label': 'Menü' }, text: '☰', onclick: openMenu });
+  const minimap = createMinimap(cityApi, { onOpen: () => openMap(cityApi) });
+  const navChip = el('div', { class: 'chip nav-chip', hidden: true });
+  const speedEl = el('div', { class: 'speedo' }, el('b', { text: '0' }), el('span', { text: 'km/sa' }));
+  const promptBtn = el('button', { class: 'btn interact-btn', type: 'button', hidden: true });
+  const landscapeHint = el('div', { class: 'landscape-hint', text: '↻ Yarış için yan çevir', hidden: true });
+
+  const hud = el('div', { class: 'city-hud' },
+    el('div', { class: 'hud-left' }, regionEl, clockEl, radio.root),
+    el('div', { class: 'hud-right' },
+      el('div', { class: 'row-tight' }, onlineEl, menuBtn),
+      minimap.root,
+      navChip,
+    ),
+    speedEl,
+    promptBtn,
+    landscapeHint,
+  );
+  root.append(hud, cityApi.controls.root);
+
+  // ---- olaylar ----
+  const on = (type, fn) => cityApi.events.addEventListener(type, (e) => fn(e.detail));
+  let regionTimer;
+  on('region', (r) => {
+    regionEl.textContent = REGIONS[r] || '';
+    regionEl.classList.remove('flash');
+    void regionEl.offsetWidth;
+    regionEl.classList.add('flash');
+    clearTimeout(regionTimer);
+  });
+  const setOnline = (list) => {
+    const n = list?.length || 1;
+    onlineEl.textContent = `● ${n} çevrimiçi`;
+  };
+  setOnline(cityApi.online);
+  on('presence', setOnline);
+  on('mpstatus', (s) => onlineEl.classList.toggle('warn', s === 'hata'));
+
+  let current = null;
+  on('marker', (m) => {
+    current = m;
+    promptBtn.hidden = !m;
+    if (m) promptBtn.textContent = `${m.emoji}  ${m.label}`;
+  });
+  promptBtn.addEventListener('click', () => { if (current) runAction(current.action); });
+
+  function runAction(a) {
+    if (!a) return;
+    if (a.type === 'missions') openMissions(cityApi, { focus: a.missionId });
+    else if (a.type === 'crimes') openCrimes();
+    else if (a.type === 'radio') openRadio();
+    else if (a.type === 'billboards') openBillboards();
+    else if (a.type === 'safehouse') openSafehouse(a.memberId, cityApi);
+  }
+
+  on('nav', (t) => {
+    navChip.hidden = !t;
+    if (t) {
+      mount(navChip,
+        el('span', { class: 'nav-label', text: `➜ ${t.label}` }),
+        el('span', { class: 'nav-dist' }),
+        el('button', { class: 'nav-x', type: 'button', text: '✕', attrs: { 'aria-label': 'Rotayı iptal et' }, onclick: () => cityApi.navigateTo(null) }),
+      );
+    }
+  });
+  on('arrived', () => { /* titreşim zaten veriliyor */ });
+
+  let speedAcc = 0;
+  let wasOpen = false;
+  on('frame', ({ speed, navDist }) => {
+    speedAcc += 1;
+    if (speedAcc % 6 === 0) {
+      speedEl.firstChild.textContent = String(Math.round(Math.abs(speed) * 3.6));
+      if (navDist !== null && !navChip.hidden) {
+        const d = navChip.querySelector('.nav-dist');
+        if (d) d.textContent = `${Math.round(navDist)} m`;
+      }
+    }
+    const open = anySheetOpen();
+    if (open !== wasOpen) { wasOpen = open; cityApi.controls.setEnabled(!open); }
+  });
+  cityApi.engine.onUpdate((dt) => minimap.draw(dt));
+
+  // saat
+  const tick = () => {
+    clockEl.textContent = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }).format(new Date());
+  };
+  tick();
+  const clockTimer = setInterval(tick, 15000);
+
+  // dikey ekranda bir kez "yan çevir" önerisi (zorlamadan)
+  const mq = matchMedia('(orientation: portrait) and (pointer: coarse)');
+  if (mq.matches && !sessionStorage.getItem('ns_land_hint')) {
+    sessionStorage.setItem('ns_land_hint', '1');
+    landscapeHint.hidden = false;
+    setTimeout(() => { landscapeHint.hidden = true; }, 4500);
+  }
+
+  function openOnline() {
+    const { body } = openSheet({ title: 'Şehirde kimler var?' });
+    const ids = new Set((cityApi.online || []).map((p) => p.id));
+    ids.add(state.user.id);
+    mount(body, el('div', { class: 'list' },
+      state.members.map((m) => el('div', { class: 'list-item' },
+        avatarEl(m),
+        el('div', { class: 'grow' },
+          el('div', { class: 'title', text: m.display_name }),
+          el('div', { class: 'sub', text: ids.has(m.id) ? (m.id === state.user.id ? 'Sen · çevrimiçi' : 'Çevrimiçi · şehirde dolaşıyor') : 'Çevrimdışı' }),
+        ),
+        el('span', { class: `presence-dot${ids.has(m.id) ? ' on' : ''}` }),
+      )),
+    ));
+  }
+
+  function openMenu() {
+    const { body, close } = openSheet({ title: 'Menü' });
+    const item = (ico, text, fn) => el('button', {
+      class: 'menu-item', type: 'button', onclick: () => { close(); setTimeout(fn, 120); },
+    }, el('span', { class: 'ico', text: ico }), el('span', { text }));
+    mount(body,
+      el('div', { class: 'me-card' },
+        avatarEl(state.profile),
+        el('div', {},
+          el('div', { class: 'name', text: state.profile.display_name }),
+          el('div', { class: 'small muted', text: isAdmin() ? 'Yönetici' : 'Üye' }),
+        ),
+      ),
+      el('div', { class: 'menu-list' },
+        item('🗺️', 'Harita', () => openMap(cityApi)),
+        item('📋', 'Görevler', () => openMissions(cityApi)),
+        item('🚨', 'Aranıyor listesi', () => openCrimes()),
+        item('🏠', "Safehouse'um", () => openSafehouse(state.user.id, cityApi)),
+        item('🖼️', 'Billboardlar', () => openBillboards()),
+        item('📻', 'Radyo', () => openRadio()),
+        item('👤', 'Profilim', openProfile),
+        item('⚙️', 'Grafik ayarı', () => openGraphics(cityApi)),
+        item('🏡', 'Eve ışınlan', () => cityApi.respawnHome()),
+        isAdmin() ? item('🛠️', 'Yönetim', openAdmin) : null,
+        canOfferInstall() ? item('📲', 'Uygulamayı kur', () => {
+          const r = document.getElementById('app');
+          renderInstall(r, { onDone: () => location.reload() });
+        }) : null,
+        item('🚪', 'Çıkış yap', async () => {
+          await clearSplashCache();
+          localStorage.removeItem('ns_car_pos');
+          await supabase.auth.signOut();
+          onLogout?.();
+          location.reload();
+        }),
+      ),
+    );
+  }
+
+  return {
+    destroy() { clearInterval(clockTimer); radio.destroy(); hud.remove(); },
+  };
+}
