@@ -67,6 +67,7 @@ export const EMPTY_STATES = {
   members: 'Burada kimse yok. Şehir hayalet kasabası gibi.',
   splash: 'Hiç görsel yok. Açılış ekranında sadece gün batımı var, o da fena değil.',
   chat: 'Burası Ohio kadar sessiz. İlk mesajı sen at.',
+  pager: 'Frekans sessiz. Biri bir şey yazsın, kimse hayatta mı?',
   missions: "Görev yok. Herkes 'bakarız' moduna geçmiş.",
   billboards: 'Billboard boş. Reklam alanı satılıktır, ruhun karşılığında.',
   crimes: 'Şehirde suç yok. Şüpheli derecede temiz.',
@@ -107,6 +108,46 @@ export const UI = {
     `${name}, ${CITY_NAME}'e davetlisin 🌴 Bu link sadece sana özel ve 7 gün geçerli: ${link}`,
 };
 
+// ---------- Çağrı cihazı (sohbet) ----------
+export const PAGER = {
+  title: 'ÇAĞRI CİHAZI',
+  group: 'GRUP FREKANSI',
+  groupSub: 'Herkes duyar. Dikkatli ol.',
+  dmSub: 'Sadece ikiniz. Ve FBI.',
+  deleted: '💥 Bu mesaj imha edildi',
+  photo: '📷 Fotoğraf',
+  older: 'Daha eski mesajlar',
+  reply: 'Yanıtla',
+  delete: 'Sil',
+  deleteConfirm: 'Mesaj imha edilsin mi? Geri dönüşü yok.',
+  sent: '✓ iletildi',
+  seen: '✓✓ okundu',
+  seenBy: (n) => `👁 ${n} kişi gördü`,
+  today: 'Bugün',
+  yesterday: 'Dün',
+  you: 'Sen',
+  newMessage: (name) => `📟 ${name}`,
+  noMembers: 'Birebir yazacak kimse yok. Önce arkadaş davet et.',
+  dmEmpty: 'Henüz mesaj yok. İlk adımı at, ghostlanmazsın (muhtemelen).',
+};
+
+// Yazma kutusunda dönen ipuçları
+export const PAGER_PLACEHOLDERS = [
+  'Mesaj yaz…',
+  'Bir şeyler yaz, sessizlik garip oldu…',
+  'Plan kur, kimse gelmeyecek ama olsun…',
+  'Buraya yazılanlar mahkemede kullanılabilir…',
+  'Sesli mesaj yok. Şükret.',
+];
+
+// "Yazıyor..." satırı ({isim} otomatik doldurulur)
+export const TYPING_LINES = [
+  '{isim} tuşlara basıyor…',
+  '{isim} roman yazıyor…',
+  '{isim} yazıp siliyor, yazıp siliyor…',
+  '{isim} bir şey itiraf edecek gibi…',
+];
+
 // Hata mesajları (sunucudan gelen kodların Türkçesi)
 export const ERRORS = {
   gecersiz_davet: 'Bu davet linki geçersiz, kullanılmış ya da süresi dolmuş.',
@@ -120,6 +161,8 @@ export const ERRORS = {
   gecersiz_isim: 'İsim 1-32 karakter olmalı.',
   son_yonetici: 'Son yöneticiyi üyeliğe düşüremezsin.',
   kendini_cikaramazsin: 'Kendini gruptan çıkaramazsın.',
+  cok_hizli: 'Yavaş ol kovboy. Dakikada en fazla 30 mesaj.',
+  yanit_gecersiz: 'Yanıtladığın mesaj artık yok.',
   'Invalid login credentials': 'E-posta ya da şifre yanlış.',
   ag: 'Bağlantı sorunu. İnternetini kontrol et.',
   bilinmeyen: 'Bir şeyler ters gitti. Tekrar dene.',
