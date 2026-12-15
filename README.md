@@ -59,6 +59,28 @@ Uygulama her açılışta önce **yükleme ekranını** gösterir (arkadaş gör
   `?saat=22` ekleyebilirsin.
 - **Grafik ayarı:** **Menü → Grafik ayarı** → Otomatik / Düşük / Yüksek. Otomatikte telefon takılırsa kendiliğinden düşüğe iner.
 
+## Çağrı cihazı (sohbet) — Aşama 3
+
+Sağ üstteki **📟** butonu (ya da **Menü → Çağrı cihazı**). Okunmamış mesaj sayısı butonun köşesinde yazar.
+
+- **📡 Grup frekansı:** herkesin gördüğü grup sohbeti. Altında her arkadaşınla **birebir kanal** var;
+  birebir mesajları sadece siz ikiniz görebilirsiniz (veritabanı kuralıyla, yönetici bile göremez).
+- **Mesaja dokun:** tepki ver (😂🔥💀🫡❤️👀), **↩ Yanıtla**, kendi mesajınsa **💥 Sil**.
+  Silinen mesajın yerinde "Bu mesaj imha edildi" yazar; fotoğrafı depodan da silinir.
+- **📷 Fotoğraf:** telefonunda küçültülüp gönderilir. Birebir fotoğrafları sadece o sohbetteki iki kişi açabilir.
+- **Okundu bilgisi:** son mesajının altında birebirde "✓✓ okundu", grupta "👁 3 kişi gördü".
+- **"Yazıyor…"** satırı karşı taraf yazarken görünür.
+- Telefonda sohbet tam ekran açılır ve bu sırada şehir durur (pil için). Bilgisayarda sağda yan panel olarak açılır,
+  şehir arkada akmaya devam eder.
+- Sohbet kapalıyken mesaj gelirse ekranın üstünde kısa bir bildirim çıkar ve telefon titrer.
+  Uygulama kapalıyken gelen bildirimler (push) Aşama 4'te.
+- Spam sınırı: kişi başı dakikada 30 mesaj.
+- **Sistem mesajları** (📰 sarı çerçeveli): yarış sonuçları, gazete gibi otomatik duyurular için ayrıldı.
+  Bunları sadece sunucu yazabilir, kimse taklit edemez.
+
+Ayarlar (sayfa başına mesaj sayısı, foto boyutu, tepki emojileri): [`src/config/chat.js`](src/config/chat.js).
+Metinler (yazıyor şakaları, boş ekran yazıları): `src/content.js` içinde `PAGER`, `PAGER_PLACEHOLDERS`, `TYPING_LINES`.
+
 ## Metinleri değiştirme (`src/content.js`)
 
 Şehrin adı, ipuçları, DJ anonsları, boş ekran mesajları, yarış cümleleri ve suç örnekleri
@@ -128,6 +150,9 @@ src/ui/                 Ekranlar ve paneller (giriş, kurulum, açılış ekran�
 src/city/               3D şehir (Three.js): harita yerleşimi, binalar, trafik, safehouse'lar, işaretler
 src/game/               Motor, araba fiziği, dokunmatik kontroller, çevrimiçi senkron
 src/config/car.js       Araba ve kamera ayarları (hız, drift, tutuş…) — oynayıp deneyebilirsin
+src/config/chat.js      Çağrı cihazı ayarları
+src/chat/data.js        Sohbet verisi: mesajlar, tepkiler, okundu, "yazıyor…" (Realtime)
+src/ui/pager/           Çağrı cihazı ekranı (liste, sohbet, yazma kutusu)
 public/splash/          iPhone açılış görselleri (npm run icons ile üretilir)
 src/sw.js               Service worker: çevrimdışı açılış + bildirimler
 src/styles/             CSS (mobil öncelikli)
