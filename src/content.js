@@ -134,9 +134,9 @@ export const PAGER = {
 // Yazma kutusunda dönen ipuçları
 export const PAGER_PLACEHOLDERS = [
   'Mesaj yaz…',
-  'Bir şeyler yaz, sessizlik garip oldu…',
-  'Plan kur, kimse gelmeyecek ama olsun…',
-  'Buraya yazılanlar mahkemede kullanılabilir…',
+  'Sessizlik garip oldu…',
+  'Plan kur, kimse gelmez…',
+  'Mahkemede kullanılabilir…',
   'Sesli mesaj yok. Şükret.',
 ];
 
