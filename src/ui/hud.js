@@ -1,5 +1,5 @@
 // Şehir ekranı arayüzü: bölge adı, radyo, mini harita, çevrimiçi sayısı, hız, menü, etkileşim butonu.
-import { el, mount } from '../lib/dom.js';
+import { el, mount, toast } from '../lib/dom.js';
 import { supabase } from '../lib/supabase.js';
 import { state, isAdmin } from '../lib/state.js';
 import { anySheetOpen, openSheet } from './sheet.js';
@@ -15,7 +15,10 @@ import { openBillboards } from './panels/billboards.js';
 import { openRadio, radioTicker } from './panels/radio.js';
 import { openMap } from './panels/map.js';
 import { openGraphics } from './panels/graphics.js';
-import { REGIONS } from '../content.js';
+import { REGIONS, PAGER } from '../content.js';
+import { openPager, onPagerState, isPagerOpen, isPagerFullscreen, pagerThread } from './pager/pager.js';
+import { startChat, onChat, totalUnread } from '../chat/data.js';
+import { vibrate } from '../lib/device.js';
 import { clearSplashCache } from './splash.js';
 
 export function renderCity(root, cityApi, { onLogout } = {}) {
@@ -24,6 +27,8 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   const radio = radioTicker({ onOpen: () => openRadio() });
   const onlineEl = el('button', { class: 'chip online-chip', type: 'button', onclick: openOnline, attrs: { 'aria-label': 'Çevrimiçi üyeler' } });
   const menuBtn = el('button', { class: 'icon-btn hud-menu', type: 'button', attrs: { 'aria-label': 'Menü' }, text: '☰', onclick: openMenu });
+  const pagerBadge = el('span', { class: 'hud-badge', hidden: true });
+  const pagerBtn = el('button', { class: 'icon-btn hud-pager', type: 'button', attrs: { 'aria-label': 'Çağrı cihazı' }, onclick: () => openPager() }, el('span', { text: '📟' }), pagerBadge);
   const minimap = createMinimap(cityApi, { onOpen: () => openMap(cityApi) });
   const navChip = el('div', { class: 'chip nav-chip', hidden: true });
   const speedEl = el('div', { class: 'speedo' }, el('b', { text: '0' }), el('span', { text: 'km/sa' }));
@@ -33,7 +38,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   const hud = el('div', { class: 'city-hud' },
     el('div', { class: 'hud-left' }, regionEl, clockEl, radio.root),
     el('div', { class: 'hud-right' },
-      el('div', { class: 'row-tight' }, onlineEl, menuBtn),
+      el('div', { class: 'row-tight' }, onlineEl, pagerBtn, menuBtn),
       minimap.root,
       navChip,
     ),
@@ -55,7 +60,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   });
   const setOnline = (list) => {
     const n = list?.length || 1;
-    onlineEl.textContent = `● ${n} çevrimiçi`;
+    mount(onlineEl, el('span', { text: `● ${n}` }), el('span', { class: 'online-label', text: ' çevrimiçi' }));
   };
   setOnline(cityApi.online);
   on('presence', setOnline);
@@ -101,10 +106,32 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
         if (d) d.textContent = `${Math.round(navDist)} m`;
       }
     }
-    const open = anySheetOpen();
+    const open = anySheetOpen() || isPagerFullscreen();
     if (open !== wasOpen) { wasOpen = open; cityApi.controls.setEnabled(!open); }
   });
   cityApi.engine.onUpdate((dt) => minimap.draw(dt));
+
+  // ---- Çağrı cihazı ----
+  const paintBadge = () => {
+    const n = totalUnread();
+    pagerBadge.hidden = !n;
+    pagerBadge.textContent = n > 99 ? '99+' : String(n);
+  };
+  onChat((type, m) => {
+    if (type === 'unread') paintBadge();
+    if (type === 'incoming' && !(isPagerOpen() && pagerThread() === m.thread_key)) {
+      const who = m.kind === 'system' ? '📰' : state.members.find((x) => x.id === m.sender)?.display_name ?? '?';
+      const where = m.thread_key === 'grup' ? '' : ' (özel)';
+      toast(`${PAGER.newMessage(who)}${where}: ${m.body ? m.body.slice(0, 60) : PAGER.photo}`);
+      vibrate([25, 40, 25]);
+    }
+  });
+  onPagerState((s) => {
+    // tam ekran sohbet açıkken şehir çizilmez (pil); masaüstünde yan panelde şehir akmaya devam eder
+    cityApi.engine.setPaused(s !== 'closed' && isPagerFullscreen());
+    if (s === 'closed') cityApi.controls.setEnabled(!anySheetOpen());
+  });
+  startChat().then(paintBadge);
 
   // saat
   const tick = () => {
@@ -151,6 +178,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
         ),
       ),
       el('div', { class: 'menu-list' },
+        item('📟', 'Çağrı cihazı', () => openPager()),
         item('🗺️', 'Harita', () => openMap(cityApi)),
         item('📋', 'Görevler', () => openMissions(cityApi)),
         item('🚨', 'Aranıyor listesi', () => openCrimes()),

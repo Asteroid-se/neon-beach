@@ -12,6 +12,7 @@ import '@fontsource/vt323/latin.css';
 import './styles/base.css';
 import './styles/ui.css';
 import './styles/city.css';
+import './styles/pager.css';
 
 import './lib/install.js'; // "kur" olayını erkenden yakala
 import { registerSW } from 'virtual:pwa-register';

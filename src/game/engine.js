@@ -100,10 +100,13 @@ export function createEngine(container, { quality }) {
     qualityListeners.forEach((f) => f(q));
   }
 
-  const onVis = () => {
-    if (document.hidden) { running = false; cancelAnimationFrame(raf); }
-    else if (started) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
-  };
+  let paused = false;
+  function resumeLoop() {
+    if (!started || paused || document.hidden || running) return;
+    running = true; last = performance.now(); raf = requestAnimationFrame(frame);
+  }
+  function stopLoop() { running = false; cancelAnimationFrame(raf); }
+  const onVis = () => { if (document.hidden) stopLoop(); else resumeLoop(); };
   document.addEventListener('visibilitychange', onVis);
   let started = false;
 
@@ -116,10 +119,13 @@ export function createEngine(container, { quality }) {
     onFps(fn) { fpsListeners.add(fn); return () => fpsListeners.delete(fn); },
     onQuality(fn) { qualityListeners.add(fn); return () => qualityListeners.delete(fn); },
     renderOnce() { renderer.render(scene, camera); },
+    /** Tam ekran panel açıkken şehri dondur (pil için) */
+    setPaused(v) { paused = v; if (v) stopLoop(); else resumeLoop(); },
+    get paused() { return paused; },
     start() {
       if (started) return;
-      started = true; running = !document.hidden; last = performance.now();
-      if (running) raf = requestAnimationFrame(frame);
+      started = true;
+      resumeLoop();
     },
     /** GPU'ya önceden yükle (ilk karedeki takılmayı azaltır) */
     compile() { renderer.compile(scene, camera); },
