@@ -42,6 +42,57 @@ export default {
       "\"{aciklama}\" · {yildiz}⭐ Annene söylemedik. Henüz."
     ]
   },
+  "yaris": {
+    "acildi": {
+      "baslik": [
+        "🏁 {isim} bahisli yarış açtı",
+        "🏁 Yarış var: {pist}",
+        "🏁 {pist} pistinde bahis açıldı"
+      ],
+      "govde": [
+        "Bitiş: {zaman}. Dileğini yaz, en iyi turunu at.",
+        "Bitiş: {zaman}. Kazananın dileği billboard'a çıkar. Kaybeden susar.",
+        "Bitiş: {zaman}. Gaz pedalını ısıt.",
+        "Bitiş: {zaman}. \"Lag vardı\" bahanesi önceden reddedilmiştir."
+      ]
+    },
+    "son_saat": {
+      "baslik": [
+        "⏳ {pist}: son 1 saat",
+        "⏳ Yarış bitiyor: {pist}",
+        "⏳ Son çağrı: {pist}"
+      ],
+      "govde": [
+        "Rekorunu geliştirmek için son şans.",
+        "Bir saat sonra billboard sahibini buluyor.",
+        "Lider rahat uyumasın.",
+        "Şimdi tur atmazsan bir hafta dinlersin."
+      ]
+    },
+    "bitti": {
+      "baslik": [
+        "🏆 {kazanan} kazandı: {pist}",
+        "🏆 {pist} bitti",
+        "🏆 Kazanan belli: {kazanan}"
+      ],
+      "govde": [
+        "Dilek: \"{dilek}\". Gereği yapılsın.",
+        "Billboard'a çıktı: \"{dilek}\". İtiraz kabul edilmez.",
+        "\"{dilek}\" artık şehir kanunu.",
+        "Diğerleri \"lag vardı\" diyor. Dilek: \"{dilek}\"."
+      ]
+    },
+    "bos": {
+      "baslik": [
+        "🏁 {pist} bitti",
+        "🏁 Yarış sessizce bitti"
+      ],
+      "govde": [
+        "Kimse tur atmadı. Bahisler kumbaraya.",
+        "Katılımcılar trafikte kaldı. Kazanan yok."
+      ]
+    }
+  },
   "test": {
     "baslik": [
       "📟 Test bildirimi",

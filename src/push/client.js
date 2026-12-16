@@ -139,7 +139,7 @@ export function parseTarget(url) {
       if (t === 'grup' || /^dm:[0-9a-f-]{36}:[0-9a-f-]{36}$/.test(t)) return { type: 'sohbet', thread: t };
       return { type: 'sohbet', thread: null };
     }
-    if (ac === 'gorevler' || ac === 'suclar') return { type: ac };
+    if (ac === 'gorevler' || ac === 'suclar' || ac === 'yarislar') return { type: ac };
     return null;
   } catch { return null; }
 }
