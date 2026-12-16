@@ -1,5 +1,7 @@
 // Şehrin sabit kısmı: zemin, deniz, binalar, palmiyeler, lambalar, simge yapılar.
 import * as THREE from 'three';
+import { faceCamera } from './facing.js';
+import { applySeeThrough } from '../game/seethrough.js';
 import { MeshBuilder } from './builder.js';
 import {
   BOUNDS, ROADS, SHORE_X, BEACH_X, CANAL, BRIDGE, PIER, LANDMARKS, PLOTS, rng, generateBuildings,
@@ -23,6 +25,7 @@ export function buildWorld({ quality: initialQ }) {
   });
   const plainMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const neonMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+  [wallMat, plainMat, neonMat].forEach(applySeeThrough);
   const glowTex = glowTexture();
 
   // ---------- Zemin (tek büyük doku) ----------
@@ -110,7 +113,7 @@ export function buildWorld({ quality: initialQ }) {
       const color = NEON_COLORS[b.sign % NEON_COLORS.length];
       const s = makeSign(text, color, Math.min(18, b.w * 1.1), 4.6, { font: 'Monoton' });
       s.position.set(b.x, b.h + 4, b.z);
-      s.rotation.y = -Math.PI / 4;
+      faceCamera(s);
       // tabela iskeleti
       roofs.box(b.x - 2, b.h + 0.8, b.z, 0.4, 2, 0.4, '#333333');
       roofs.box(b.x + 2, b.h + 0.8, b.z, 0.4, 2, 0.4, '#333333');
@@ -129,7 +132,7 @@ export function buildWorld({ quality: initialQ }) {
   addPole(roofs, 76, -50, 14);
   const motelSign = makeSign('MOTEL', '#ff3cac', 12, 4, { frame: true, font: 'Monoton' });
   motelSign.position.set(76, 16, -50);
-  motelSign.rotation.y = -Math.PI / 4;
+  faceCamera(motelSign);
   group.add(motelSign);
   signs.push({ mesh: motelSign, flicker: true, phase: 1.3 });
 
@@ -142,7 +145,7 @@ export function buildWorld({ quality: initialQ }) {
   }
   const dinerSign = makeSign(PLACE_NAMES.diner.toUpperCase(), '#2de2e6', 22, 4.4, { frame: true });
   dinerSign.position.set(14, 10.5, 30);
-  dinerSign.rotation.y = -Math.PI / 4;
+  faceCamera(dinerSign);
   group.add(dinerSign);
   signs.push({ mesh: dinerSign, flicker: false, phase: 0 });
 
@@ -161,7 +164,7 @@ export function buildWorld({ quality: initialQ }) {
   addPole(roofs, 64, 64, 13);
   const gasSign = makeSign('BENZİN', '#ff6c11', 10, 3.4, { frame: true });
   gasSign.position.set(64, 14.6, 64);
-  gasSign.rotation.y = -Math.PI / 4;
+  faceCamera(gasSign);
   group.add(gasSign);
   signs.push({ mesh: gasSign, flicker: true, phase: 4.2 });
 
@@ -182,7 +185,7 @@ export function buildWorld({ quality: initialQ }) {
   });
   const policeSign = makeSign(PLACE_NAMES.police.toUpperCase(), '#4d7cff', 14, 3.6, { frame: true });
   policeSign.position.set(92, 13.5, 114);
-  policeSign.rotation.y = -Math.PI / 4;
+  faceCamera(policeSign);
   group.add(policeSign);
   signs.push({ mesh: policeSign, flicker: false, phase: 0 });
 
@@ -219,7 +222,7 @@ export function buildWorld({ quality: initialQ }) {
   animated.push((dt, t) => { beacon.visible = Math.floor(t * 1.5) % 2 === 0; });
   const radioSign = makeSign('RADYO', '#f9c80e', 10, 3.2, { frame: true });
   radioSign.position.set(tx - 4, 22, tz + 3);
-  radioSign.rotation.y = -Math.PI / 4;
+  faceCamera(radioSign);
   group.add(radioSign);
   signs.push({ mesh: radioSign, flicker: true, phase: 2.2 });
 
@@ -263,7 +266,7 @@ export function buildWorld({ quality: initialQ }) {
 
   // ---------- Palmiyeler (instanced) ----------
   const palmGeo = palmGeometry();
-  const palmMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const palmMat = applySeeThrough(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const palmSpots = [];
   for (let x = -190; x < 120; x += 13) palmSpots.push([x, -20]);              // bulvar refüjü
   for (let z = -190; z < 150; z += 11) palmSpots.push([BEACH_X + 3 + r() * 4, z]); // sahil yolu kenarı
@@ -358,9 +361,15 @@ function addPole(b, x, z, h) {
 /** Neon tabela (düzlem + parlayan yazı dokusu) */
 export function makeSign(text, color, w, h, opts = {}) {
   const cv = neonTextCanvas(text, color, { width: 512, height: Math.round(512 * (h / w)), ...opts });
-  const mat = new THREE.MeshBasicMaterial({ map: canvasTexture(cv), transparent: true, depthWrite: false, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  const mat = new THREE.MeshBasicMaterial({ map: canvasTexture(cv), transparent: true, depthWrite: false });
+  const geo = new THREE.PlaneGeometry(w, h);
+  const mesh = new THREE.Mesh(geo, mat);
   mesh.renderOrder = 2;
+  // arka yüz: aynı yazı, ters çevrilmeden okunur (kamera döndüğünde de)
+  const back = new THREE.Mesh(geo, mat);
+  back.rotation.y = Math.PI;
+  back.renderOrder = 2;
+  mesh.add(back);
   return mesh;
 }
 

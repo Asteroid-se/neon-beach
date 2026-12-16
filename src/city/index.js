@@ -18,6 +18,8 @@ import { city, loadCityData, subscribeCityData, unsubscribeCityData, onCityData,
 import { state } from '../lib/state.js';
 import { vibrate } from '../lib/device.js';
 import { PLACE_NAMES } from '../content.js';
+import { setFacing } from './facing.js';
+import { attachGestures } from '../game/gestures.js';
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 const POS_KEY = 'ns_car_pos';
@@ -62,12 +64,8 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
 
   // Çarpışma
   const rects = buildColliders(world.buildings);
-  for (const s of billboards.spots) {
-    for (const k of [-1, 1]) {
-      const x = s.x + k * 3.77, z = s.z + k * 3.77;
-      rects.push({ x1: x - 0.6, x2: x + 0.6, z1: z - 0.6, z2: z + 0.6 });
-    }
-  }
+  // billboardlar tek orta direkli
+  for (const s of billboards.spots) rects.push({ x1: s.x - 0.8, x2: s.x + 0.8, z1: s.z - 0.8, z2: s.z + 0.8 });
   const grid = new ColliderGrid(rects);
 
   // Oyuncunun arabası
@@ -174,6 +172,8 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
 
   // ---------- Kontroller ----------
   const controls = createControls();
+  const offGestures = attachGestures(engine.renderer.domElement, engine.rig);
+  let frozen = false; // fotoğraf modunda şehir durur (kamera serbest)
 
   // ---------- Gün döngüsü ----------
   let env = environmentAt(istanbulHour());
@@ -201,6 +201,12 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
   const up = new THREE.Vector3(0, 1, 0);
 
   engine.onUpdate((dt, t) => {
+    setFacing(engine.rig.facing());
+    if (frozen) {
+      engine.updateCamera(dt, physics);
+      world.update(dt, t, env);
+      return;
+    }
     const input = controls.read();
     physics.step(dt, input, grid.near(physics.x, physics.z));
     if (physics.hit > 7 && t - lastHit > 0.4) { vibrate(Math.min(60, physics.hit * 3)); lastHit = t; }
@@ -210,7 +216,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     car.userData.body.rotation.z = THREE.MathUtils.lerp(car.userData.body.rotation.z, physics.drifting ? -Math.sign(input.steer) * 0.06 : 0, dt * 6);
     if (car.userData.beam) car.userData.beam.material.opacity = env.lamps * 0.45;
     if (car.userData.glow) car.userData.glow.material.opacity = 0.25 + env.neon * 0.4;
-    engine.follow(physics.x, physics.z, physics.vx, physics.vz, dt);
+    engine.updateCamera(dt, physics);
 
     world.update(dt, t, env);
     traffic.update(dt, t);
@@ -250,7 +256,8 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     }
   });
 
-  engine.follow(physics.x, physics.z, 0, 0, 0, true);
+  setFacing(engine.rig.facing());
+  engine.updateCamera(0, { ...physics, vx: 0, vz: 0, heading: physics.heading, speed: 0, x: physics.x, z: physics.z }, true);
   car.position.set(physics.x, 0, physics.z);
   car.quaternion.setFromAxisAngle(up, physics.heading);
   engine.compile();
@@ -278,10 +285,15 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
       markers.setNav(target);
       emit('nav', target);
     },
-    respawnHome() { spawnAtHome(); engine.follow(physics.x, physics.z, 0, 0, 0, true); },
+    respawnHome() { spawnAtHome(); engine.updateCamera(0, physics, true); },
+    rig: engine.rig,
+    /** Fotoğraf modu: şehir durur, sadece kamera hareket eder */
+    setFrozen(v) { frozen = v; },
+    get frozen() { return frozen; },
     start() { engine.start(); },
     destroy() {
       offData();
+      offGestures();
       unsubscribeCityData();
       mp.destroy();
       controls.destroy();

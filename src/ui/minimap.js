@@ -5,7 +5,8 @@ import { toPx, toPy, MAP_SIZE } from '../city/textures.js';
 import { city } from '../city/data.js';
 import { state } from '../lib/state.js';
 
-const ROT = -Math.PI / 4; // kuzeydoğu yukarıda (kamerayla aynı)
+const DEFAULT_ROT = -Math.PI / 4; // kuzeydoğu yukarıda (başlangıç kamerasıyla aynı)
+const rotOf = (cityApi) => cityApi.rig?.mapRotation?.() ?? DEFAULT_ROT;
 const SMALL = 512;        // küçültülmüş zemin dokusu
 
 let small = null;
@@ -30,14 +31,14 @@ function dot(g, x, y, r, fill, stroke = 'rgba(0,0,0,.6)') {
   g.lineWidth = Math.max(1, r * 0.35); g.strokeStyle = stroke; g.stroke();
 }
 
-function drawPoints(g, scale, { car, remotes = [], nav }) {
+function drawPoints(g, scale, { car, remotes = [], nav, rot = DEFAULT_ROT }) {
   const s = 1 / scale;
   // safehouse'lar
   for (const sh of city.safehouses) {
     if (sh.plot_index === null) continue;
     const p = PLOTS[sh.plot_index];
     const mine = sh.member_id === state.user?.id;
-    g.save(); g.translate(mx(p.x), my(p.z)); g.rotate(-ROT);
+    g.save(); g.translate(mx(p.x), my(p.z)); g.rotate(-rot);
     g.fillStyle = sh.building_color; g.strokeStyle = mine ? '#fff' : 'rgba(0,0,0,.7)'; g.lineWidth = 1.5 * s;
     const r = (mine ? 6 : 4.5) * s;
     g.beginPath(); g.moveTo(0, -r * 1.3); g.lineTo(r, -r * 0.2); g.lineTo(r, r); g.lineTo(-r, r); g.lineTo(-r, -r * 0.2); g.closePath();
@@ -88,12 +89,23 @@ export function createMinimap(cityApi, { onOpen }) {
     g.fillStyle = '#2f1d6a';
     g.fillRect(0, 0, W, W);
     const scale = W / (SMALL * SPAN / (BOUNDS.maxX - BOUNDS.minX));
+    const rot = rotOf(cityApi);
     g.translate(W / 2, W / 2);
-    g.rotate(ROT);
+    g.rotate(rot);
     g.scale(scale, scale);
     g.translate(-mx(car.x), -my(car.z));
     g.drawImage(base, 0, 0);
-    drawPoints(g, scale / dpr, { car, remotes: cityApi.remotePositions(), nav: cityApi.markers.nav });
+    drawPoints(g, scale / dpr, { car, remotes: cityApi.remotePositions(), nav: cityApi.markers.nav, rot });
+    // pusula: kuzeyin (−z) olduğu kenarda "K"
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const r = W / 2 - 9 * dpr;
+    const kx = W / 2 + Math.sin(rot) * r, ky = W / 2 - Math.cos(rot) * r;
+    g.beginPath(); g.arc(kx, ky, 7.5 * dpr, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(20,8,40,.85)'; g.fill();
+    g.lineWidth = 1.5 * dpr; g.strokeStyle = '#ff3cac'; g.stroke();
+    g.fillStyle = '#fff'; g.font = `bold ${10 * dpr}px "Chakra Petch", sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('K', kx, ky + 0.5 * dpr);
   }
   return { root: wrap, draw };
 }
@@ -118,13 +130,14 @@ export function renderFullMap(container, cityApi, { onPick }) {
     const diag = SMALL * Math.SQRT2 * 0.9;
     const scale = Math.min(cv.width, cv.height) / diag;
     const cx = mx((BOUNDS.minX + 175) / 2), cz = my((BOUNDS.minZ + BOUNDS.maxZ) / 2);
+    const rot = rotOf(cityApi);
     g.translate(cv.width / 2, cv.height / 2);
-    g.rotate(ROT);
+    g.rotate(rot);
     g.scale(scale, scale);
     g.translate(-cx, -cz);
     g.drawImage(base, 0, 0);
-    drawPoints(g, scale / dpr / 1.3, { car: cityApi.physics, remotes: cityApi.remotePositions(), nav: cityApi.markers.nav });
-    view = { scale, cx, cz };
+    drawPoints(g, scale / dpr / 1.3, { car: cityApi.physics, remotes: cityApi.remotePositions(), nav: cityApi.markers.nav, rot });
+    view = { scale, cx, cz, rot };
   }
 
   cv.addEventListener('click', (e) => {
@@ -133,7 +146,7 @@ export function renderFullMap(container, cityApi, { onPick }) {
     // ekran → harita koordinatı (ters dönüşüm)
     let x = (e.clientX - r.left) * dpr - cv.width / 2;
     let y = (e.clientY - r.top) * dpr - cv.height / 2;
-    const c = Math.cos(-ROT), s = Math.sin(-ROT);
+    const c = Math.cos(-view.rot), s = Math.sin(-view.rot);
     [x, y] = [x * c - y * s, x * s + y * c];
     const px = x / view.scale + view.cx, py = y / view.scale + view.cz;
     const wx = BOUNDS.minX + (px / SMALL) * (BOUNDS.maxX - BOUNDS.minX);

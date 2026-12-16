@@ -1,6 +1,7 @@
 // Şehirdeki dev reklam panoları: üyelerin fotoğrafları/memeleri döner.
 // Biri "son yarış kazananı" için ayrılmış (yarışlar Aşama 5'te).
 import * as THREE from 'three';
+import { faceCamera } from './facing.js';
 import { signedUrl } from '../lib/storage.js';
 import { BILLBOARD_DEFAULT } from '../content.js';
 
@@ -53,10 +54,11 @@ export function createBillboards() {
   for (const sp of SPOTS) {
     const g = new THREE.Group();
     g.position.set(sp.x, 0, sp.z);
-    g.rotation.y = -Math.PI / 4;
-    const pole1 = new THREE.Mesh(new THREE.BoxGeometry(0.6, sp.h, 0.6), frameMat);
-    pole1.position.set(-W / 3, sp.h / 2, -0.4);
-    const pole2 = pole1.clone(); pole2.position.x = W / 3;
+    // tek orta direk: kamera dönünce pano direğin etrafında döner, çarpışma kutusu değişmez
+    const pole1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, sp.h, 1.1), frameMat);
+    pole1.position.set(0, sp.h / 2, 0);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(W * 0.7, 0.5, 0.5), frameMat);
+    arm.position.set(0, sp.h - 0.2, 0);
     const frame = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, H + 0.8, 0.5), frameMat);
     frame.position.set(0, sp.h + H / 2, -0.35);
     const canvas = document.createElement('canvas');
@@ -64,12 +66,16 @@ export function createBillboards() {
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex }));
-    screen.position.set(0, sp.h + H / 2, 0);
+    screen.position.set(0, sp.h + H / 2, 0.01);
+    const screenBack = new THREE.Mesh(screen.geometry, screen.material);
+    screenBack.position.set(0, sp.h + H / 2, -0.71);
+    screenBack.rotation.y = Math.PI;
     // üst neon çizgi
     const neon = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, 0.3, 0.3), new THREE.MeshBasicMaterial({ color: sp.race ? 0xf9c80e : 0xff3cac }));
-    neon.position.set(0, sp.h + H + 0.55, -0.2);
-    g.add(pole1, pole2, frame, screen, neon);
+    neon.position.set(0, sp.h + H + 0.55, -0.35);
+    g.add(pole1, arm, frame, screen, screenBack, neon);
     group.add(g);
+    faceCamera(g);
     const ctx = canvas.getContext('2d');
     drawPlaceholder(ctx, sp.race ? ['SON YARIŞ', 'Kazanan: henüz yok'] : BILLBOARD_DEFAULT, sp.race ? '#f9c80e' : '#ff3cac');
     tex.needsUpdate = true;

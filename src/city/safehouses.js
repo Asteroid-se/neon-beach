@@ -1,5 +1,7 @@
 // Üyelerin safehouse'ları: renkli 80'ler villası + neon tabela + wanted yıldızları.
 import * as THREE from 'three';
+import { faceCamera } from './facing.js';
+import { applySeeThrough } from '../game/seethrough.js';
 import { MeshBuilder } from './builder.js';
 import { PLOTS } from './map.js';
 import { starsCanvas, canvasTexture } from './textures.js';
@@ -29,7 +31,7 @@ export function createSafehouses({ wallMat, neonMat }) {
   for (const p of PLOTS) {
     const s = makeSign('SATILIK', '#f9c80e', 7, 2.2, { frame: true });
     s.position.set(p.x, 3, p.z);
-    s.rotation.y = -Math.PI / 4;
+    faceCamera(s);
     group.add(s);
     forSale[p.index] = s;
   }
@@ -39,7 +41,7 @@ export function createSafehouses({ wallMat, neonMat }) {
     const g = new THREE.Group();
     g.position.set(p.x, 0, p.z);
     const facing = p.z < 80 ? 0 : Math.PI; // ön yüz yola baksın
-    const mat = wallMat.clone();
+    const mat = applySeeThrough(wallMat.clone());
     mat.color = new THREE.Color(sh.building_color);
     const house = new THREE.Mesh(geo, mat);
     house.rotation.y = facing;
@@ -52,7 +54,7 @@ export function createSafehouses({ wallMat, neonMat }) {
     const text = (sh.sign_text || member?.display_name || '').toUpperCase().slice(0, 16) || 'EV';
     const sign = makeSign(text, sh.sign_color, 11, 3, {});
     sign.position.set(0, 12, 0);
-    sign.rotation.y = -Math.PI / 4;
+    faceCamera(sign);
     g.add(sign);
     // wanted yıldızları
     let starSprite = null;

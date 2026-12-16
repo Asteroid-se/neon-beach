@@ -31,3 +31,33 @@ export const CAMERA = {
   lookAhead: 0.45,      // hıza göre ileri bakış (saniye)
   smooth: 5,            // takip yumuşaklığı
 };
+
+// Kamera modları (Aşama 5A)
+export const CAMERA_MODES = {
+  rotateTime: 0.4,      // 90° dönüş süresi (saniye)
+  zoomMin: 0.6,         // en yakın (mesafe çarpanı)
+  zoomMax: 1.5,         // en uzak
+  seeThroughRadius: 0.17, // arabanın etrafındaki saydam alan (ekranın kısa kenarına oranla)
+  seeThroughMargin: 4,  // arabadan en az bu kadar (metre) önde olan bina parçaları saydamlaşır
+};
+
+// Takip kamerası (arabanın arkası, alçak açı)
+export const CHASE = {
+  distance: 11,         // dururken arkadaki mesafe
+  distancePerSpeed: 0.22, // hız (m/s) başına ek mesafe
+  height: 4.2,
+  heightPerSpeed: 0.05,
+  lookAhead: 7,         // arabanın ne kadar önüne bakılsın
+  fov: 62,
+  fovPerSpeed: 0.25,    // hızlanınca görüş açısı biraz açılır
+  smooth: 6,
+  farHigh: 650,         // görüş mesafesi (Grafik: Yüksek)
+  farLow: 380,          // görüş mesafesi (Grafik: Düşük)
+};
+
+// Fotoğraf modu serbest kamera
+export const PHOTO = {
+  minRadius: 6, maxRadius: 160,
+  minPhi: 0.12, maxPhi: 1.45, // yukarıdan bakış açısı sınırları (radyan)
+  exportMax: 2048,      // kaydedilen fotoğrafın uzun kenarı en fazla
+};
