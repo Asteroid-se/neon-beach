@@ -15,7 +15,8 @@ import { openBillboards } from './panels/billboards.js';
 import { openRadio, radioTicker } from './panels/radio.js';
 import { openMap } from './panels/map.js';
 import { openGraphics } from './panels/graphics.js';
-import { REGIONS, PAGER } from '../content.js';
+import { REGIONS, PAGER, CAMERA_UI } from '../content.js';
+import { openPhotoMode, isPhotoMode } from './photo.js';
 import { openPager, onPagerState, isPagerOpen, isPagerFullscreen, pagerThread } from './pager/pager.js';
 import { startChat, onChat, totalUnread } from '../chat/data.js';
 import { vibrate } from '../lib/device.js';
@@ -31,6 +32,10 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   const menuBtn = el('button', { class: 'icon-btn hud-menu', type: 'button', attrs: { 'aria-label': 'Menü' }, text: '☰', onclick: openMenu });
   const pagerBadge = el('span', { class: 'hud-badge', hidden: true });
   const pagerBtn = el('button', { class: 'icon-btn hud-pager', type: 'button', attrs: { 'aria-label': 'Çağrı cihazı' }, onclick: () => openPager() }, el('span', { text: '📟' }), pagerBadge);
+  const camBtn = el('button', { class: 'icon-btn hud-cam', type: 'button', attrs: { 'aria-label': CAMERA_UI.button }, text: '🎥', onclick: openCameraMenu });
+  const rotL = el('button', { class: 'icon-btn cam-rot-btn', type: 'button', attrs: { 'aria-label': CAMERA_UI.rotateLeft }, text: '↺', onclick: () => cityApi.rig.rotate(-1) });
+  const rotR = el('button', { class: 'icon-btn cam-rot-btn', type: 'button', attrs: { 'aria-label': CAMERA_UI.rotateRight }, text: '↻', onclick: () => cityApi.rig.rotate(1) });
+  const rotRow = el('div', { class: 'cam-rot' }, rotL, rotR);
   const minimap = createMinimap(cityApi, { onOpen: () => openMap(cityApi) });
   const navChip = el('div', { class: 'chip nav-chip', hidden: true });
   const speedEl = el('div', { class: 'speedo' }, el('b', { text: '0' }), el('span', { text: 'km/sa' }));
@@ -40,8 +45,8 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   const hud = el('div', { class: 'city-hud' },
     el('div', { class: 'hud-left' }, regionEl, clockEl, radio.root),
     el('div', { class: 'hud-right' },
-      el('div', { class: 'row-tight' }, onlineEl, pagerBtn, menuBtn),
-      minimap.root,
+      el('div', { class: 'row-tight' }, onlineEl, pagerBtn, camBtn, menuBtn),
+      el('div', { class: 'map-col' }, minimap.root, rotRow),
       navChip,
     ),
     speedEl,
@@ -108,10 +113,33 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
         if (d) d.textContent = `${Math.round(navDist)} m`;
       }
     }
-    const open = anySheetOpen() || isPagerFullscreen();
+    const open = anySheetOpen() || isPagerFullscreen() || isPhotoMode();
     if (open !== wasOpen) { wasOpen = open; cityApi.controls.setEnabled(!open); }
   });
   cityApi.engine.onUpdate((dt) => minimap.draw(dt));
+
+  // ---- Kamera ----
+  const paintCam = () => {
+    const m = cityApi.rig.mode;
+    rotRow.hidden = m !== 'sehir';
+    camBtn.textContent = CAMERA_UI.modes[m]?.icon || '🎥';
+  };
+  const offCam = cityApi.rig.onChange(paintCam);
+  paintCam();
+  function openCameraMenu() {
+    const { body, close } = openSheet({ title: `🎥 ${CAMERA_UI.button}` });
+    const opt = (key) => el('button', {
+      class: 'menu-item', type: 'button', attrs: { 'aria-pressed': String(cityApi.rig.mode === key) },
+      onclick: () => {
+        close();
+        if (key === 'foto') setTimeout(() => openPhotoMode(cityApi), 150);
+        else cityApi.rig.setMode(key);
+      },
+    }, el('span', { class: 'ico', text: CAMERA_UI.modes[key].icon }),
+    el('span', {}, el('div', { text: CAMERA_UI.modes[key].name }), el('div', { class: 'small muted', text: CAMERA_UI.modes[key].sub })));
+    mount(body, el('div', { class: 'menu-list' }, opt('sehir'), opt('takip'), opt('foto')),
+      el('p', { class: 'small muted', style: { marginTop: '12px' }, text: CAMERA_UI.hintRotate }));
+  }
 
   // ---- Çağrı cihazı ----
   const paintBadge = () => {
@@ -219,6 +247,6 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   }
 
   return {
-    destroy() { clearInterval(clockTimer); offTarget(); radio.destroy(); hud.remove(); },
+    destroy() { clearInterval(clockTimer); offTarget(); offCam(); radio.destroy(); hud.remove(); },
   };
 }

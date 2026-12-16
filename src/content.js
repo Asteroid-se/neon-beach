@@ -149,6 +149,43 @@ export const TYPING_LINES = [
 ];
 
 // Hata mesajları (sunucudan gelen kodların Türkçesi)
+// ---------- Kamera ve fotoğraf modu ----------
+export const CAMERA_UI = {
+  button: 'Kamera',
+  modes: {
+    sehir: { icon: '🏙️', name: 'Şehir', sub: 'Yukarıdan bakış. ↺ ↻ ile ya da iki parmakla döndür, sıkıştırıp yaklaş.' },
+    takip: { icon: '🚗', name: 'Takip', sub: 'Arabanın arkasında. Yarış kamerası.' },
+    foto: { icon: '📸', name: 'Fotoğraf modu', sub: 'Şehir durur. Açıyı bul, filtre seç, çek.' },
+  },
+  rotateLeft: 'Sola döndür',
+  rotateRight: 'Sağa döndür',
+  hintRotate: 'İki parmakla yana kaydır: döndür · Sıkıştır: yaklaş · Çift dokun: sıfırla',
+};
+
+export const PHOTO_UI = {
+  exit: 'Çık',
+  shoot: 'Çek',
+  frame: 'Çerçeve',
+  hint: 'Tek parmak: etrafında dön · İki parmak: kaydır ve yaklaş',
+  hintDesktop: 'Sürükle: dön · Sağ tık/Shift + sürükle: kaydır · Tekerlek: yaklaş',
+  filters: { yok: 'Doğal', vhs: 'VHS', gunbatimi: 'Gün batımı', neon: 'Neon', sb: 'S/B' },
+  save: '💾 Kaydet',
+  share: '📤 Paylaş',
+  billboard: '🖼️ Billboard\'a as',
+  again: '↩ Yeni çekim',
+  captionPh: 'Billboard altyazısı (isteğe bağlı)',
+  billboardDone: 'Billboard\'da. Artık bütün şehir bunu görmek zorunda.',
+  saved: [
+    'Kaydedildi. Galerin artık daha estetik.',
+    'Fotoğraf kaydedildi. 1986\'dan beri böyle kare görülmedi.',
+    'Kaydedildi. Profil fotoğrafı yapmazsan ayıp.',
+    'Kare cebinde. Filtreyi kimseye söyleme.',
+  ],
+  shareTitle: 'Neon Sahil\'den bir kare',
+  shareFail: 'Paylaşılamadı. Kaydet\'i dene.',
+  frameDate: (d) => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }),
+};
+
 // ---------- Bildirimler (push) ----------
 // Telefona düşen bildirimlerin metinleri. Listelerden rastgele biri seçilir.
 // {isim}, {metin}, {baslik}, {zaman}, {aciklama}, {yildiz} yerine gerçek bilgi gelir.
