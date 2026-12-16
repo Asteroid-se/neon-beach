@@ -73,13 +73,42 @@ Sağ üstteki **📟** butonu (ya da **Menü → Çağrı cihazı**). Okunmamı�
 - Telefonda sohbet tam ekran açılır ve bu sırada şehir durur (pil için). Bilgisayarda sağda yan panel olarak açılır,
   şehir arkada akmaya devam eder.
 - Sohbet kapalıyken mesaj gelirse ekranın üstünde kısa bir bildirim çıkar ve telefon titrer.
-  Uygulama kapalıyken gelen bildirimler (push) Aşama 4'te.
+  Uygulama kapalıyken gelen bildirimler için aşağıdaki **Bildirimler** bölümüne bak.
 - Spam sınırı: kişi başı dakikada 30 mesaj.
 - **Sistem mesajları** (📰 sarı çerçeveli): yarış sonuçları, gazete gibi otomatik duyurular için ayrıldı.
   Bunları sadece sunucu yazabilir, kimse taklit edemez.
 
 Ayarlar (sayfa başına mesaj sayısı, foto boyutu, tepki emojileri): [`src/config/chat.js`](src/config/chat.js).
 Metinler (yazıyor şakaları, boş ekran yazıları): `src/content.js` içinde `PAGER`, `PAGER_PLACEHOLDERS`, `TYPING_LINES`.
+
+## Bildirimler (push) — Aşama 4
+
+Uygulama kapalıyken bile telefona bildirim gelir: yeni mesaj, yeni görev, hakkında suç önerisi.
+
+**Açmak için:** **Menü → 🔔 Bildirimler → "📟 Çağrı cihazını aç"**. Telefon izin sorar, "İzin ver" de.
+İzin sadece bu butona basınca istenir, uygulama kendiliğinden sormaz.
+
+- **iPhone:** bildirim sadece **ana ekrana eklenmiş** uygulamada çalışır (iOS 16.4 ve üstü).
+  Safari'de açtıysan önce Paylaş → Ana Ekrana Ekle, sonra ana ekrandaki ikondan aç.
+- **Ne zaman gelir:**
+  - Grup mesajında gönderen hariç herkese, özel mesajda sadece alıcıya.
+  - Yeni görevde görevi açan hariç herkese.
+  - Hakkında suç önerildiğinde sadece sana. Kimin önerdiği yazmaz.
+- **Spam koruması:** Aynı sohbetten 20 saniyede en fazla 1 bildirim gelir; telefonda aynı sohbetin bildirimleri üst üste binmez.
+- **Düğmeler:** Mesaj / görev / suç bildirimlerini ayrı ayrı açıp kapatabilirsin.
+- **Test bildirimi gönder:** Sadece sana gelir, dakikada bir kullanılabilir.
+- **Cihazlar:** Bildirim alan cihazların listelenir, istemediğini "Kaldır" ile çıkarırsın (en fazla 5 cihaz).
+  Kapanmış ya da silinmiş cihazlar kendiliğinden listeden düşer.
+- **Bildirime dokununca** uygulama ilgili ekranda açılır (sohbet, görevler, aranıyor listesi).
+- **Uygulama ikonundaki sayı** okunmamış mesajları gösterir; okuyunca sıfırlanır.
+
+**Nasıl çalışır (merak edene):** Veritabanında bir olay olunca bildirim kuyruğa yazılır ve `push-gonder`
+fonksiyonu dürtülür. Fonksiyon bildirimi şifreleyip Apple/Google push servisine yollar.
+İmza anahtarının gizli yarısı (`VAPID_PRIVATE_KEY`) sadece Supabase'de fonksiyonun gizli ayarındadır;
+kodda ve GitHub'da yoktur. Açık yarısı `src/config/push.js` içinde, gizli değildir.
+
+**Bildirim metinleri:** `src/content.js` → `PUSH_TEXTS` (panel yazıları `NOTIFY`). Değiştirdikten sonra
+`npm run push-metinleri` çalıştırılıp fonksiyon yeniden yüklenmeli. Claude'a "bildirim metinlerini güncelle" demen yeterli.
 
 ## Metinleri değiştirme (`src/content.js`)
 
@@ -129,7 +158,8 @@ Görünmezse ⋮ menüsünden **Uygulamayı yükle**'yi seç.
 
 ## Bildirimleri açma
 
-*(Aşama 4'te gelecek.)* iPhone'da bildirimler **sadece ana ekrana eklenmiş** uygulamada çalışır (iOS 16.4+).
+Uygulamayı kurduktan sonra **Menü → 🔔 Bildirimler → Çağrı cihazını aç**. Ayrıntılar yukarıdaki *Bildirimler (push)* bölümünde.
+iPhone'da bildirimler **sadece ana ekrana eklenmiş** uygulamada çalışır (iOS 16.4+).
 
 ---
 
@@ -151,6 +181,9 @@ src/city/               3D şehir (Three.js): harita yerleşimi, binalar, trafik
 src/game/               Motor, araba fiziği, dokunmatik kontroller, çevrimiçi senkron
 src/config/car.js       Araba ve kamera ayarları (hız, drift, tutuş…) — oynayıp deneyebilirsin
 src/config/chat.js      Çağrı cihazı ayarları
+src/config/push.js      Bildirim ayarları (VAPID açık anahtarı, olay listesi)
+src/push/client.js      Bildirim izni, abonelik, cihazlar, ikon rozeti
+supabase/functions/push-gonder/  Bildirimleri şifreleyip gönderen sunucu fonksiyonu
 src/chat/data.js        Sohbet verisi: mesajlar, tepkiler, okundu, "yazıyor…" (Realtime)
 src/ui/pager/           Çağrı cihazı ekranı (liste, sohbet, yazma kutusu)
 public/splash/          iPhone açılış görselleri (npm run icons ile üretilir)
