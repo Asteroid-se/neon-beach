@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "push-metinleri": "node scripts/push-metinleri.mjs"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "5.3.1",
