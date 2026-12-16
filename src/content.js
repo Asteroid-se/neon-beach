@@ -82,6 +82,98 @@ export const RACE_RESULT_LINES = [
   'Fotofinişte {kazanan}. Hakemler rüşvet almadıklarını iddia ediyor.',
 ];
 
+// Kimse tur atmadan biten yarış ({pist})
+export const RACE_EMPTY_LINES = [
+  '{pist} yarışı bitti. Kimse tur atmadı. Bahisler kumbaraya gitti.',
+  '{pist}: katılımcılar trafikte kaldı. Yarış iptal değil, sadece hüzünlü.',
+  '{pist} yarışında kazanan yok. Pist bile sıkıldı.',
+  '{pist} bitti, kimse gelmedi. "Geliyorum" diyenler hâlâ yolda.',
+];
+
+// Haftanın drift rekoru ({isim}, {skor})
+export const DRIFT_RECORD_LINES = [
+  '🌀 {isim} haftanın drift rekorunu kırdı: {skor} aura. Lastikler taziye kabul ediyor.',
+  '🌀 {isim} {skor} aura ile yan yan gitti. Fizik kuralları istifa etti.',
+  '🌀 Yeni drift rekoru: {isim}, {skor} aura. Sigorta şirketi telefonu kapattı.',
+  '🌀 {isim} asfaltı kaligrafiye çevirdi: {skor} aura.',
+  '🌀 {skor} aura! {isim} artık düz gitmeyi unuttu.',
+];
+
+// Yarış ve drift ekranları
+export const RACE_UI = {
+  title: '🏁 Yarışlar',
+  tabs: { pistler: 'Pistler', bahisli: 'Bahisli', drift: 'Drift' },
+  drive: 'Sür',
+  driveRace: 'Yarışta sür',
+  ghost: 'Hayalet',
+  ghostModes: { kendi: 'Kendi rekorum', grup: 'Grup rekoru', yok: 'Yok' },
+  myBest: 'Rekorun',
+  groupTop: 'Grubun en iyi 5\'i',
+  noLaps: 'Henüz tur yok. İlk rekor bedava.',
+  length: (m) => `${m} m`,
+  countdownGo: 'BAS!',
+  gate: (i, n) => `Kapı ${i}/${n}`,
+  lap: (n) => `Tur ${n}`,
+  best: 'En iyi',
+  offTrack: 'PİST DIŞI · ceza işliyor',
+  invalid: 'Kapı atlandı · tur geçersiz. Başlangıca dön.',
+  finish: '🏁 Bitir',
+  teleported: 'Pist başına ışınlandın. Kemerleri bağla.',
+  lapSaved: 'Tur kaydedildi',
+  lapPb: '🔥 Kişisel rekor!',
+  lapRecord: '👑 Grup rekoru!',
+  lapInvalid: 'Geçersiz tur',
+  lapError: 'Tur kaydedilemedi',
+  resultsTitle: (name) => `🏁 ${name} · sonuçlar`,
+  resultsEmpty: 'Hiç tur tamamlanmadı. Pist seni tanımadı bile.',
+  again: 'Tekrar sür',
+  close: 'Kapat',
+  penalty: (s) => `+${s} sn ceza`,
+  // bahisli
+  openRaces: 'Açık yarışlar',
+  noOpen: 'Açık bahisli yarış yok. Birileri cesaret etsin.',
+  newRace: 'Yeni bahisli yarış aç',
+  pickTrack: 'Pist',
+  endsAt: 'Bitiş',
+  presets: [['1 saat', 60], ['3 saat', 180], ['1 gün', 1440]],
+  custom: 'Başka zaman',
+  create: 'Yarışı aç',
+  created: 'Yarış açıldı. Herkese haber gitti.',
+  endsIn: (t) => `Bitiş ${t}`,
+  by: (n) => `${n} açtı`,
+  wishPh: 'Kazanırsam… (ör. herkes bana döner ısmarlar)',
+  wishLabel: 'Dileğin (kazanırsan billboard\'a çıkar)',
+  join: 'Yarışa gir',
+  saveWish: 'Dileği güncelle',
+  joined: 'Kaydoldun. Şimdi git tur at.',
+  entrants: 'Katılanlar',
+  noEntrants: 'Henüz kimse girmedi.',
+  leader: 'Lider',
+  finished: 'Biten yarışlar',
+  winner: (n) => `🏆 ${n}`,
+  noWinner: 'Kazanan yok',
+  billboardTitle: 'SON YARIŞIN KAZANANI',
+  billboardEmpty: ['SON YARIŞ', 'Kazanan: henüz yok'],
+  // drift
+  driftTitle: 'Bu haftanın drift tablosu',
+  driftEmpty: 'Bu hafta kimse yan gitmedi. Şehir fazla düz.',
+  driftHow: 'Hızlıyken direksiyonu sonuna kadar kır, frene dokun: araba kayar. Kesintisiz drift çarpanı büyütür, sert çarpışma zinciri sıfırlar.',
+  driftMine: 'Haftalık en iyin',
+};
+
+export const DRIFT_UI = {
+  label: 'DRIFT',
+  unit: 'aura',
+  bank: (n) => `+${n} aura`,
+  record: '🌀 Haftanın drift rekoru!',
+  broke: [
+    '💥 Zincir koptu. Aura buharlaştı.',
+    '💥 Duvar kazandı.',
+    '💥 Drift bitti, kaporta başladı.',
+    '💥 O aura artık sigortanın.',
+  ],
+};
+
 // Suç önerisi örnekleri (form doldururken ilham olsun diye)
 export const CRIME_EXAMPLES = [
   "Grup sohbetinde 'geliyorum' yazıp 40 dakika sonra evden çıkmak",
@@ -234,6 +326,39 @@ export const PUSH_TEXTS = {
       '"{aciklama}" · {yildiz}⭐ Annene söylemedik. Henüz.',
     ],
   },
+  yaris: {
+    acildi: {
+      baslik: ['🏁 {isim} bahisli yarış açtı', '🏁 Yarış var: {pist}', '🏁 {pist} pistinde bahis açıldı'],
+      govde: [
+        'Bitiş: {zaman}. Dileğini yaz, en iyi turunu at.',
+        'Bitiş: {zaman}. Kazananın dileği billboard\'a çıkar. Kaybeden susar.',
+        'Bitiş: {zaman}. Gaz pedalını ısıt.',
+        'Bitiş: {zaman}. "Lag vardı" bahanesi önceden reddedilmiştir.',
+      ],
+    },
+    son_saat: {
+      baslik: ['⏳ {pist}: son 1 saat', '⏳ Yarış bitiyor: {pist}', '⏳ Son çağrı: {pist}'],
+      govde: [
+        'Rekorunu geliştirmek için son şans.',
+        'Bir saat sonra billboard sahibini buluyor.',
+        'Lider rahat uyumasın.',
+        'Şimdi tur atmazsan bir hafta dinlersin.',
+      ],
+    },
+    bitti: {
+      baslik: ['🏆 {kazanan} kazandı: {pist}', '🏆 {pist} bitti', '🏆 Kazanan belli: {kazanan}'],
+      govde: [
+        'Dilek: "{dilek}". Gereği yapılsın.',
+        'Billboard\'a çıktı: "{dilek}". İtiraz kabul edilmez.',
+        '"{dilek}" artık şehir kanunu.',
+        'Diğerleri "lag vardı" diyor. Dilek: "{dilek}".',
+      ],
+    },
+    bos: {
+      baslik: ['🏁 {pist} bitti', '🏁 Yarış sessizce bitti'],
+      govde: ['Kimse tur atmadı. Bahisler kumbaraya.', 'Katılımcılar trafikte kaldı. Kazanan yok.'],
+    },
+  },
   test: {
     baslik: ['📟 Test bildirimi', '📟 Bip bip!', '📟 Çağrı cihazı çalışıyor'],
     govde: [
@@ -255,7 +380,7 @@ export const NOTIFY = {
   test: 'Test bildirimi gönder',
   testSent: 'Gönderildi. Birkaç saniye içinde düşer.',
   testWait: 'Dakikada bir test. Çağrı cihazının da dinlenmeye hakkı var.',
-  events: { mesaj: '💬 Yeni mesaj', gorev: '📋 Yeni görev', suc: '🚨 Hakkımda suç önerisi' },
+  events: { mesaj: '💬 Yeni mesaj', gorev: '📋 Yeni görev', suc: '🚨 Hakkımda suç önerisi', yaris: '🏁 Bahisli yarışlar' },
   devices: 'Bildirim alan cihazların',
   thisDevice: 'bu cihaz',
   remove: 'Kaldır',
@@ -286,5 +411,19 @@ export const ERRORS = {
   'Invalid login credentials': 'E-posta ya da şifre yanlış.',
   ag: 'Bağlantı sorunu. İnternetini kontrol et.',
   cihaz_yok: 'Önce bu cihazda çağrı cihazını aç.',
+  oturum_yok: 'Yarış oturumu bulunamadı. Pistten çıkıp yeniden başla.',
+  tur_gecersiz: 'Tur verisi bozuk geldi. Bir daha dene.',
+  cok_hizli_tur: 'Bu tur fizik kurallarına göre imkânsız. Işınlanma yasak.',
+  tur_cok_uzun: 'Tur 3 dakikayı geçti. Bu yarış değil, gezinti.',
+  zaman_tutmuyor: 'Turun süresi saatle tutmadı. Sunucu kandırılmaz.',
+  hiz_tutmuyor: 'Bu hızda giden araba yok. Turbo hilesi reddedildi.',
+  kapi_atlandi: 'Kapılardan biri atlanmış. Kestirme yok.',
+  yaris_bitti: 'Bu yarış bitmiş. Bir sonrakine.',
+  yarisa_kayitli_degil: 'Önce dileğini yazıp yarışa gir.',
+  yaris_zamani: 'Bitiş en erken 10 dakika, en geç 7 gün sonra olabilir.',
+  cok_yaris: 'Aynı anda en fazla 3 açık yarış olabilir.',
+  gecersiz_dilek: 'Dilek 1-60 karakter olmalı.',
+  drift_gecersiz: 'Drift puanı tutmadı.',
+  gecersiz: 'Geçersiz istek.',
   bilinmeyen: 'Bir şeyler ters gitti. Tekrar dene.',
 };

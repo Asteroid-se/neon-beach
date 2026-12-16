@@ -154,6 +154,7 @@
   font-size: .92rem; text-align: center;
 }
 .pg-system-ico { font-size: 1.2rem; }
+.pg-system-sub { display: block; margin-top: 4px; color: var(--yellow); font-weight: 600; }
 .pg-reacts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
 .pg-react { min-height: 32px; padding: 0 8px; border-radius: 16px; border: 1px solid rgba(125, 255, 160, .3); background: rgba(0, 0, 0, .35); color: #fff; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; font-size: .95rem; }
 .pg-react span { font-family: var(--font-pager); font-size: 1rem; color: var(--lcd); }

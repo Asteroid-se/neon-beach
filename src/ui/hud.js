@@ -23,6 +23,8 @@ import { vibrate } from '../lib/device.js';
 import { clearSplashCache } from './splash.js';
 import { openNotifications } from './panels/notifications.js';
 import { syncPush, setAppBadge, onOpenTarget } from '../push/client.js';
+import { openRaces, driveTrack } from './panels/races.js';
+import { createRaceHud } from './race-hud.js';
 
 export function renderCity(root, cityApi, { onLogout } = {}) {
   const regionEl = el('div', { class: 'region-name', text: '' });
@@ -53,7 +55,8 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
     promptBtn,
     landscapeHint,
   );
-  root.append(hud, cityApi.controls.root);
+  const raceHud = createRaceHud(cityApi, { onAgain: (sum) => driveTrack(cityApi, sum.track.id, sum.raceId) });
+  root.append(hud, raceHud.root, cityApi.controls.root);
 
   // ---- olaylar ----
   const on = (type, fn) => cityApi.events.addEventListener(type, (e) => fn(e.detail));
@@ -76,7 +79,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   let current = null;
   on('marker', (m) => {
     current = m;
-    promptBtn.hidden = !m;
+    promptBtn.hidden = !m || cityApi.race.active;
     if (m) promptBtn.textContent = `${m.emoji}  ${m.label}`;
   });
   promptBtn.addEventListener('click', () => { if (current) runAction(current.action); });
@@ -88,6 +91,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
     else if (a.type === 'radio') openRadio();
     else if (a.type === 'billboards') openBillboards();
     else if (a.type === 'safehouse') openSafehouse(a.memberId, cityApi);
+    else if (a.type === 'races') openRaces(cityApi, { track: a.track });
   }
 
   on('nav', (t) => {
@@ -172,6 +176,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
       openPager({ thread: ok ? t.thread : null });
     } else if (t.type === 'gorevler') openMissions(cityApi);
     else if (t.type === 'suclar') openCrimes();
+    else if (t.type === 'yarislar') openRaces(cityApi, { tab: 'bahisli' });
   });
 
   // saat
@@ -222,6 +227,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
         item('📟', 'Çağrı cihazı', () => openPager()),
         item('🗺️', 'Harita', () => openMap(cityApi)),
         item('📋', 'Görevler', () => openMissions(cityApi)),
+        item('🏁', 'Yarışlar', () => openRaces(cityApi)),
         item('🚨', 'Aranıyor listesi', () => openCrimes()),
         item('🏠', "Safehouse'um", () => openSafehouse(state.user.id, cityApi)),
         item('🖼️', 'Billboardlar', () => openBillboards()),
@@ -247,6 +253,6 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   }
 
   return {
-    destroy() { clearInterval(clockTimer); offTarget(); offCam(); radio.destroy(); hud.remove(); },
+    destroy() { clearInterval(clockTimer); offTarget(); offCam(); radio.destroy(); raceHud.destroy(); hud.remove(); },
   };
 }

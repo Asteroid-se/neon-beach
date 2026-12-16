@@ -11,7 +11,7 @@ import {
 } from '../../chat/data.js';
 import { CHAT } from '../../config/chat.js';
 import { PAGER, PAGER_PLACEHOLDERS, TYPING_LINES, EMPTY_STATES } from '../../content.js';
-import { shortClock, dayKey, dayLabel } from './format.js';
+import { shortClock, dayKey, dayLabel, systemText } from './format.js';
 
 const member = (id) => state.members.find((m) => m.id === id);
 const nameOf = (id) => (id === state.user.id ? PAGER.you : member(id)?.display_name ?? '?');
@@ -102,8 +102,10 @@ export function renderThread(screen, key) {
 
   function buildNode(m, prev) {
     if (m.kind === 'system') {
+      const sys = systemText(m);
       return el('div', { class: 'pg-msg system', dataset: { id: m.id } },
-        el('div', { class: 'pg-system' }, el('span', { class: 'pg-system-ico', text: '📰' }), el('span', { text: m.body || '' })),
+        el('div', { class: 'pg-system' }, el('span', { class: 'pg-system-ico', text: sys.ico }),
+          el('span', {}, el('span', { text: sys.text }), sys.sub ? el('span', { class: 'pg-system-sub', text: sys.sub }) : null)),
         el('div', { class: 'pg-meta', text: shortClock(m.created_at) }),
       );
     }

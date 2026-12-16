@@ -31,8 +31,17 @@ function dot(g, x, y, r, fill, stroke = 'rgba(0,0,0,.6)') {
   g.lineWidth = Math.max(1, r * 0.35); g.strokeStyle = stroke; g.stroke();
 }
 
-function drawPoints(g, scale, { car, remotes = [], nav, rot = DEFAULT_ROT }) {
+function drawPoints(g, scale, { car, remotes = [], nav, rot = DEFAULT_ROT, race = null }) {
   const s = 1 / scale;
+  // yarış: pist çizgisi ve sıradaki kapı
+  if (race) {
+    g.strokeStyle = race.color; g.globalAlpha = 0.75; g.lineWidth = 3 * s; g.lineJoin = 'round';
+    g.beginPath();
+    race.path.forEach(([x, z], i) => (i ? g.lineTo(mx(x), my(z)) : g.moveTo(mx(x), my(z))));
+    g.closePath(); g.stroke(); g.globalAlpha = 1;
+    g.strokeStyle = '#fff'; g.lineWidth = 2.5 * s;
+    g.beginPath(); g.arc(mx(race.next[0]), my(race.next[1]), 6 * s, 0, Math.PI * 2); g.stroke();
+  }
   // safehouse'lar
   for (const sh of city.safehouses) {
     if (sh.plot_index === null) continue;
@@ -95,7 +104,7 @@ export function createMinimap(cityApi, { onOpen }) {
     g.scale(scale, scale);
     g.translate(-mx(car.x), -my(car.z));
     g.drawImage(base, 0, 0);
-    drawPoints(g, scale / dpr, { car, remotes: cityApi.remotePositions(), nav: cityApi.markers.nav, rot });
+    drawPoints(g, scale / dpr, { car, remotes: cityApi.remotePositions(), nav: cityApi.markers.nav, rot, race: cityApi.race?.mapInfo() });
     // pusula: kuzeyin (−z) olduğu kenarda "K"
     g.setTransform(1, 0, 0, 1, 0, 0);
     const r = W / 2 - 9 * dpr;
@@ -136,7 +145,7 @@ export function renderFullMap(container, cityApi, { onPick }) {
     g.scale(scale, scale);
     g.translate(-cx, -cz);
     g.drawImage(base, 0, 0);
-    drawPoints(g, scale / dpr / 1.3, { car: cityApi.physics, remotes: cityApi.remotePositions(), nav: cityApi.markers.nav, rot });
+    drawPoints(g, scale / dpr / 1.3, { car: cityApi.physics, remotes: cityApi.remotePositions(), nav: cityApi.markers.nav, rot, race: cityApi.race?.mapInfo() });
     view = { scale, cx, cz, rot };
   }
 

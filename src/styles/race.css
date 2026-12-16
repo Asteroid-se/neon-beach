@@ -1,0 +1,112 @@
+/* ============ Aşama 5B: yarış ve drift ============ */
+.race-layer { position: absolute; inset: 0; pointer-events: none; z-index: 12; }
+.race-layer button { pointer-events: auto; }
+
+/* yarış göstergesi: sol üst, radyonun altında */
+.race-hud {
+  position: absolute; top: calc(122px + var(--safe-top)); left: calc(12px + var(--safe-left));
+  display: flex; flex-direction: column; gap: 4px; max-width: min(250px, 62vw);
+  padding: 8px 10px; border-radius: 14px; background: rgba(15, 5, 30, .72);
+  border: 1px solid rgba(255, 255, 255, .14);
+}
+.rh-top { display: flex; align-items: center; gap: 10px; }
+.rh-time {
+  font-family: var(--font-pager); font-size: 2rem; line-height: 1; color: #fff; min-width: 4.6ch;
+  text-shadow: 0 0 10px var(--cyan);
+}
+.rh-time.pen { color: #ffd0d8; text-shadow: 0 0 10px var(--danger); }
+.rh-finish { min-height: 48px; padding: 0 14px; font-size: .95rem; }
+.rh-info { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .82rem; color: var(--muted); font-family: var(--font-head); }
+.rh-ghost { color: #9fe8ff; }
+.rh-warn { font-size: .8rem; font-weight: 700; color: var(--yellow); }
+.rh-warn.bad { color: var(--danger); }
+
+.rh-count {
+  position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%);
+  font-family: var(--font-title); font-size: clamp(4rem, 22vw, 8rem); color: #fff;
+  text-shadow: 0 0 14px var(--pink), 0 0 34px var(--pink);
+}
+.rh-count.pop { animation: rh-pop .9s ease-out; }
+@keyframes rh-pop { from { transform: translate(-50%, -50%) scale(1.8); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-50%, -50%) scale(1); } }
+
+.rh-flash, .drift-flash {
+  position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  padding: 6px 14px; border-radius: 12px; background: rgba(15, 5, 30, .78);
+  font-family: var(--font-head); font-size: 1.05rem; color: #fff; border: 1px solid var(--cyan);
+  animation: rh-in .3s ease-out;
+}
+.rh-flash { top: 26%; }
+.drift-flash { top: 40%; }
+.rh-flash.gold, .drift-flash.gold { border-color: var(--yellow); color: var(--yellow); box-shadow: 0 0 18px rgba(249, 200, 14, .45); }
+.rh-flash.bad, .drift-flash.bad { border-color: var(--danger); color: #ffd0d8; }
+.drift-flash.ok { border-color: var(--pink); color: #ffd1ea; }
+@keyframes rh-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translateX(-50%); } }
+
+/* drift sayacı: arabanın üstünde */
+.drift-hud {
+  position: absolute; left: 50%; top: 33%; transform: translateX(-50%);
+  display: flex; align-items: baseline; gap: 6px; white-space: nowrap;
+  font-family: var(--font-head); color: #fff; opacity: .75; transition: opacity .2s;
+  text-shadow: 0 0 8px var(--pink), 0 2px 2px rgba(0, 0, 0, .6);
+}
+.drift-hud.live { opacity: 1; }
+.drift-hud b { font-family: var(--font-pager); font-size: 1.9rem; font-weight: 400; color: #ffd1ea; }
+.dr-label { font-size: .9rem; letter-spacing: .12em; color: var(--pink); }
+.dr-unit { font-size: .85rem; color: var(--muted); }
+.dr-mult { font-size: 1.2rem; color: var(--yellow); text-shadow: 0 0 8px var(--yellow); }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .race-hud { top: calc(118px + var(--safe-top)); }
+  .rh-count { top: 40%; }
+  .rh-flash { top: 18%; }
+  .drift-hud { top: 24%; }
+  .drift-flash { top: 36%; }
+}
+
+/* sonuç ekranı ve tablolar */
+.rr-laps, .rr-top, .rc-entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rr-lap, .rr-top li, .rc-entries li {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 10px;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08);
+}
+.rr-lap b, .rr-top b, .rc-entries b { margin-left: auto; font-family: var(--font-pager); font-size: 1.15rem; font-weight: 400; }
+.rr-lap.best { border-color: var(--yellow); }
+.rr-lap.bad { opacity: .6; }
+.rr-n { color: var(--muted); font-size: .85rem; min-width: 4ch; }
+.rr-pen { font-size: .78rem; color: #ffb3c1; }
+.rr-tag { font-size: 1.1rem; }
+.rr-rank { min-width: 2ch; text-align: center; }
+.rr-name { font-family: var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rr-top li.me, .rc-entries li.me { border-color: var(--cyan); }
+.rr-h { margin: 18px 0 8px; font-size: 1rem; }
+.rr-actions { margin-top: 16px; }
+.rr-actions .btn { flex: 1; }
+
+/* yarışlar paneli */
+.rc-tabs { display: flex; gap: 6px; margin-bottom: 12px; position: sticky; top: 0; z-index: 1; background: var(--panel); padding-bottom: 6px; }
+.rc-tab {
+  flex: 1; min-height: 48px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .15);
+  background: rgba(255, 255, 255, .05); color: var(--text); font-family: var(--font-head); cursor: pointer;
+}
+.rc-tab.on { border-color: var(--pink); background: rgba(255, 60, 172, .18); box-shadow: 0 0 12px rgba(255, 60, 172, .3); }
+.rc-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 12px; }
+.rc-chip {
+  min-height: 48px; padding: 0 14px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .05); color: var(--text); cursor: pointer; font-size: .9rem;
+}
+.rc-chip.on { border-color: var(--cyan); background: rgba(45, 226, 230, .16); }
+.rc-track, .rc-race {
+  margin-bottom: 14px; padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, .04);
+  border: 1px solid color-mix(in srgb, var(--tc, #fff) 45%, transparent);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.rc-track.focus { box-shadow: 0 0 18px color-mix(in srgb, var(--tc, #fff) 50%, transparent); }
+.rc-track-head { display: flex; align-items: center; gap: 10px; }
+.rc-track-head .grow { flex: 1; min-width: 0; }
+.rc-emoji { font-size: 1.8rem; }
+.rc-name { font-family: var(--font-head); font-size: 1.1rem; color: var(--tc, #fff); }
+.rc-drive { min-height: 48px; flex-shrink: 0; }
+.rc-pb { color: var(--yellow); }
+.rc-wish { font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+.rc-entries li .grow { flex: 1; min-width: 0; }
+.rc-done { margin-bottom: 6px; }
