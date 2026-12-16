@@ -110,6 +110,30 @@ kodda ve GitHub'da yoktur. Açık yarısı `src/config/push.js` içinde, gizli d
 **Bildirim metinleri:** `src/content.js` → `PUSH_TEXTS` (panel yazıları `NOTIFY`). Değiştirdikten sonra
 `npm run push-metinleri` çalıştırılıp fonksiyon yeniden yüklenmeli. Claude'a "bildirim metinlerini güncelle" demen yeterli.
 
+## Kamera ve fotoğraf modu — Aşama 5A
+
+Sağ üstteki **kamera düğmesine** (🏙️ / 🚗) bas, üç mod çıkar. Seçtiğin mod o cihazda hatırlanır.
+
+- **🏙️ Şehir (izometrik):**
+  - Mini haritanın altındaki **↺ ↻** ile görünümü 90° döndür. İki parmakla yatay kaydırmak da döndürür.
+  - Mini harita da döner. Kenardaki **K** harfi kuzeyi gösterir.
+  - İki parmakla **sıkıştır**: yakınlaş / uzaklaş (sınırlı). **Çift dokun**: varsayılan görünüme dön.
+  - Araba binanın arkasında kalırsa önündeki bina noktalı şekilde **saydamlaşır**.
+  - Bilgisayarda: tekerlek yakınlaştırır, **Q / E** döndürür.
+- **🚗 Takip:** Kamera arabanın arkasına geçer, hızlandıkça geri çekilir. Grafik "Düşük"te sis daha yakın, uzak binalar çizilmez.
+- **📸 Fotoğraf:** Oyun durur, HUD gizlenir.
+  - Tek parmakla kamerayı arabanın etrafında çevir, iki parmakla kaydır ve yakınlaş.
+  - Altta filtreler: **Doğal, VHS, Gün batımı, Neon, S/B**. Ekranda gördüğün = kaydedilen.
+  - **🖼️ Çerçeve:** Fotoğrafa şehir adı ve tarih yazar.
+  - Pembe düğmeyle çek. Sonra **Kaydet**, **Paylaş** ya da altına yazı yazıp **Billboard'a as** (tek dokunuş).
+  - **✕ Çık** ile oyuna dönersin. Fotoğraf modunda görüntü daha keskin çizilir, oyun durduğu için kasmaz.
+- Joystick her zaman **arabaya göre** çalışır: görünümü döndürsen de sola it = araba sola döner.
+- Tabelalar ve billboard'lar görünüm dönünce kameraya döner, arkadan da okunur.
+
+**Ayarlar:** `src/config/car.js` → `CAMERA_MODES` (dönüş süresi, yakınlaşma sınırı, saydamlık yarıçapı),
+`CHASE` (takip mesafesi, yükseklik, görüş açısı), `PHOTO` (fotoğraf kamerası sınırları, en büyük çıktı boyutu).
+Metinler: `src/content.js` → `CAMERA_UI`, `PHOTO_UI`.
+
 ## Metinleri değiştirme (`src/content.js`)
 
 Şehrin adı, ipuçları, DJ anonsları, boş ekran mesajları, yarış cümleleri ve suç örnekleri
@@ -179,6 +203,12 @@ src/ui/                 Ekranlar ve paneller (giriş, kurulum, açılış ekran�
   panels/               Görev, suç, safehouse, billboard, radyo, harita, grafik panelleri
 src/city/               3D şehir (Three.js): harita yerleşimi, binalar, trafik, safehouse'lar, işaretler
 src/game/               Motor, araba fiziği, dokunmatik kontroller, çevrimiçi senkron
+  camera.js             Kamera modları: şehir (döner izometrik), takip, fotoğraf
+  gestures.js           İki parmak döndürme, sıkıştırma, çift dokunma; fotoğrafta kamera çevirme
+  seethrough.js         Arabanın önündeki binaları saydamlaştıran shader eki
+  postfx.js             Fotoğraf filtreleri (VHS, gün batımı, neon, S/B)
+src/city/facing.js      Tabela ve billboard'ları kameraya döndürür
+src/ui/photo.js         Fotoğraf modu ekranı (çek, kaydet, paylaş, billboard'a as)
 src/config/car.js       Araba ve kamera ayarları (hız, drift, tutuş…) — oynayıp deneyebilirsin
 src/config/chat.js      Çağrı cihazı ayarları
 src/config/push.js      Bildirim ayarları (VAPID açık anahtarı, olay listesi)
