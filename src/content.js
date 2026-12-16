@@ -149,6 +149,89 @@ export const TYPING_LINES = [
 ];
 
 // Hata mesajları (sunucudan gelen kodların Türkçesi)
+// ---------- Bildirimler (push) ----------
+// Telefona düşen bildirimlerin metinleri. Listelerden rastgele biri seçilir.
+// {isim}, {metin}, {baslik}, {zaman}, {aciklama}, {yildiz} yerine gerçek bilgi gelir.
+// NOT: Bunları değiştirdikten sonra bildirim fonksiyonunun da yeniden yüklenmesi gerekir
+// (`npm run push-metinleri` + fonksiyon deploy'u). Claude'a "bildirim metinlerini güncelle" demen yeter.
+export const PUSH_TEXTS = {
+  mesaj: {
+    grupBaslik: '📡 {isim} · Grup frekansı',
+    ozelBaslik: '📟 {isim} (özel)',
+    sistemBaslik: '📰 Neon Sahil',
+    foto: [
+      '📷 Fotoğraf attı. Muhtemelen yemek.',
+      '📷 Bir fotoğraf geldi. Kanıt olabilir.',
+      '📷 Görsel delil sunuldu.',
+      '📷 Fotoğraf. Açmadan önce etrafına bak.',
+      '📷 Yine ekran görüntüsü. Biri yakalandı.',
+    ],
+  },
+  gorev: {
+    baslik: [
+      '📋 Yeni görev: {baslik}',
+      '📋 Operasyon var: {baslik}',
+      '📋 {isim} plan kurdu: {baslik}',
+      '📋 Görev düştü: {baslik}',
+    ],
+    govde: [
+      '{zaman}. Gelmeyen bir sonraki görevin konusu olur.',
+      '{zaman}. "Yoldayım" deyip evden çıkmamak suçtur.',
+      '{zaman}. Bahane kabul edilmez, sadece mazeret.',
+      '{zaman}. Kabul et ya da sonsuza dek sorgulan.',
+      '{zaman}. Bu bildirimi görmezden gelmek de bir seçim.',
+    ],
+  },
+  suc: {
+    baslik: [
+      '🚨 Hakkında suç önerildi',
+      '🚨 Neon Sahil polisi seni arıyor',
+      '🚨 Dosyan açıldı',
+      '🚨 Biri seni ihbar etti',
+    ],
+    govde: [
+      '"{aciklama}" · {yildiz}⭐ Oylama başladı. Avukatını ara.',
+      '"{aciklama}" · {yildiz}⭐ Kim önerdi? Söylemiyoruz. Çok şey bilen kişi az yaşar.',
+      '"{aciklama}" · {yildiz}⭐ Saklanacak safehouse arıyorsan, zaten biliyorlar.',
+      '"{aciklama}" · {yildiz}⭐ İtiraz hakkın var. Dinleyen yok ama var.',
+      '"{aciklama}" · {yildiz}⭐ Annene söylemedik. Henüz.',
+    ],
+  },
+  test: {
+    baslik: ['📟 Test bildirimi', '📟 Bip bip!', '📟 Çağrı cihazı çalışıyor'],
+    govde: [
+      'Bunu görüyorsan çağrı cihazın çalışıyor. Artık kaçamazsın.',
+      'Sinyal tamam. Bundan sonra "görmedim" bahanesi geçersiz.',
+      'Bip. Bu bir test. Gerçek bir acil durumda yine de kimse gelmez.',
+      'Frekans açık. Gruptakiler artık seni her an rahatsız edebilir.',
+    ],
+  },
+};
+
+// Bildirim ayarları paneli
+export const NOTIFY = {
+  title: '🔔 Bildirimler',
+  intro: 'Uygulama kapalıyken bile telefonuna mesaj, görev ve suç bildirimi gelsin.',
+  enable: '📟 Çağrı cihazını aç',
+  enabling: 'Bağlanıyor…',
+  enabled: 'Bu cihaz bildirim alıyor ✓',
+  test: 'Test bildirimi gönder',
+  testSent: 'Gönderildi. Birkaç saniye içinde düşer.',
+  testWait: 'Dakikada bir test. Çağrı cihazının da dinlenmeye hakkı var.',
+  events: { mesaj: '💬 Yeni mesaj', gorev: '📋 Yeni görev', suc: '🚨 Hakkımda suç önerisi' },
+  devices: 'Bildirim alan cihazların',
+  thisDevice: 'bu cihaz',
+  remove: 'Kaldır',
+  removeConfirm: 'Bu cihaz artık bildirim almasın mı?',
+  noDevices: 'Henüz hiçbir cihaz bağlı değil. Ses yok, sessizlik var. Şimdilik.',
+  denied: 'Bildirim izni kapalı. iPhone\'da Ayarlar → Bildirimler → Neon Sahil yolundan açabilirsin.',
+  deniedWeb: 'Bildirim izni kapalı. Adres çubuğundaki kilit/ayar simgesinden bu site için bildirimlere izin ver, sonra tekrar dene.',
+  subscribeFail: 'Push servisine bağlanılamadı. İnternetini kontrol edip biraz sonra tekrar dene.',
+  iosHome: 'iPhone\'da bildirim için uygulamayı ana ekrana eklemen lazım: Safari\'de Paylaş → Ana Ekrana Ekle, sonra oradan aç.',
+  iosOld: 'Bildirim için iOS 16.4 veya üstü gerekiyor. Telefonun biraz 1986\'da kalmış.',
+  unsupported: 'Bu tarayıcı bildirimleri desteklemiyor. Chrome, Safari (ana ekran) veya Firefox dene.',
+};
+
 export const ERRORS = {
   gecersiz_davet: 'Bu davet linki geçersiz, kullanılmış ya da süresi dolmuş.',
   cok_fazla_deneme: 'Çok fazla deneme yaptın. 15 dakika sonra tekrar dene.',
@@ -165,5 +248,6 @@ export const ERRORS = {
   yanit_gecersiz: 'Yanıtladığın mesaj artık yok.',
   'Invalid login credentials': 'E-posta ya da şifre yanlış.',
   ag: 'Bağlantı sorunu. İnternetini kontrol et.',
+  cihaz_yok: 'Önce bu cihazda çağrı cihazını aç.',
   bilinmeyen: 'Bir şeyler ters gitti. Tekrar dene.',
 };

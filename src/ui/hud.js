@@ -20,6 +20,8 @@ import { openPager, onPagerState, isPagerOpen, isPagerFullscreen, pagerThread } 
 import { startChat, onChat, totalUnread } from '../chat/data.js';
 import { vibrate } from '../lib/device.js';
 import { clearSplashCache } from './splash.js';
+import { openNotifications } from './panels/notifications.js';
+import { syncPush, setAppBadge, onOpenTarget } from '../push/client.js';
 
 export function renderCity(root, cityApi, { onLogout } = {}) {
   const regionEl = el('div', { class: 'region-name', text: '' });
@@ -116,6 +118,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
     const n = totalUnread();
     pagerBadge.hidden = !n;
     pagerBadge.textContent = n > 99 ? '99+' : String(n);
+    setAppBadge(n);
   };
   onChat((type, m) => {
     if (type === 'unread') paintBadge();
@@ -132,6 +135,16 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
     if (s === 'closed') cityApi.controls.setEnabled(!anySheetOpen());
   });
   startChat().then(paintBadge);
+
+  // ---- Bildirimler: aboneliği tazele, bildirime dokununca ilgili ekranı aç ----
+  syncPush();
+  const offTarget = onOpenTarget((t) => {
+    if (t.type === 'sohbet') {
+      const ok = t.thread === 'grup' || (t.thread && t.thread.includes(state.user.id));
+      openPager({ thread: ok ? t.thread : null });
+    } else if (t.type === 'gorevler') openMissions(cityApi);
+    else if (t.type === 'suclar') openCrimes();
+  });
 
   // saat
   const tick = () => {
@@ -185,6 +198,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
         item('🏠', "Safehouse'um", () => openSafehouse(state.user.id, cityApi)),
         item('🖼️', 'Billboardlar', () => openBillboards()),
         item('📻', 'Radyo', () => openRadio()),
+        item('🔔', 'Bildirimler', openNotifications),
         item('👤', 'Profilim', openProfile),
         item('⚙️', 'Grafik ayarı', () => openGraphics(cityApi)),
         item('🏡', 'Eve ışınlan', () => cityApi.respawnHome()),
@@ -205,6 +219,6 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   }
 
   return {
-    destroy() { clearInterval(clockTimer); radio.destroy(); hud.remove(); },
+    destroy() { clearInterval(clockTimer); offTarget(); radio.destroy(); hud.remove(); },
   };
 }
