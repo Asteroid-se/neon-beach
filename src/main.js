@@ -13,6 +13,7 @@ import './styles/base.css';
 import './styles/ui.css';
 import './styles/city.css';
 import './styles/pager.css';
+import './styles/race.css';
 
 import './lib/install.js'; // "kur" olayını erkenden yakala
 import { registerSW } from 'virtual:pwa-register';
@@ -130,6 +131,7 @@ async function startCity() {
     ]);
     splash.setProgress(0.12);
     const cityApi = await createCity(stage, { onProgress: (p) => splash.setProgress(0.12 + p * 0.88) });
+    if (import.meta.env.DEV) window.__city = cityApi; // sadece geliştirme: otomatik testler için
     renderCity(stage, cityApi);
     await splash.finish();
     cityApi.start();

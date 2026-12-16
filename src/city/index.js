@@ -20,6 +20,10 @@ import { vibrate } from '../lib/device.js';
 import { PLACE_NAMES } from '../content.js';
 import { setFacing } from './facing.js';
 import { attachGestures } from '../game/gestures.js';
+import { createRace } from '../race/race.js';
+import { createDrift } from '../race/drift.js';
+import { submitDrift, latestFinishedRace } from '../race/data.js';
+import { TRACKS, trackGates } from '../config/race.js';
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 const POS_KEY = 'ns_car_pos';
@@ -101,6 +105,11 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
 
   function syncMarkers() {
     markers.removeWhere(() => true);
+    // pistlerin başlangıç kapıları
+    for (const t of TRACKS) {
+      const [x, z] = trackGates(t)[0];
+      markers.add({ id: `pist:${t.id}`, x, z, emoji: '🏁', color: t.color, label: t.name, action: { type: 'races', track: t.id }, small: true });
+    }
     for (const [key, a] of Object.entries(PLACE_ACTIONS)) {
       const p = PLACES[key];
       markers.add({ id: `place:${key}`, x: p.x, z: p.z, emoji: a.emoji, color: a.color, label: a.label, action: a.action ? { type: a.action } : null, small: !a.action });
@@ -135,7 +144,23 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     })));
   }
   syncAll();
-  const offData = onCityData((kind) => { syncAll(); emit('data', kind); });
+  // sarı billboard: son bahisli yarışın kazananı ve dileği
+  async function syncRaceBoard() {
+    try {
+      const r = await latestFinishedRace();
+      billboards.setRaceWinner(r && {
+        name: state.members.find((m) => m.id === r.winner_id)?.display_name || '?',
+        wish: r.winner_wish || '', ms: r.winner_ms,
+        track: TRACKS.find((t) => t.id === r.track_id)?.name || '',
+      });
+    } catch { /* ağ yoksa eski kalır */ }
+  }
+  syncRaceBoard();
+  const offData = onCityData((kind) => {
+    if (kind === 'races') { syncRaceBoard(); emit('data', kind); return; }
+    if (kind === 'race_entries') { emit('data', kind); return; }
+    syncAll(); emit('data', kind);
+  });
   subscribeCityData();
   onProgress(0.9);
 
@@ -175,6 +200,18 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
   const offGestures = attachGestures(engine.renderer.domElement, engine.rig);
   let frozen = false; // fotoğraf modunda şehir durur (kamera serbest)
 
+  // ---------- Yarış ve drift ----------
+  const race = createRace({ scene: engine.scene, glowTex: world.glowTex, emit });
+  const drift = createDrift({
+    onBank: (score, ms) => {
+      emit('drift', { type: 'bank', score });
+      submitDrift(score, ms)
+        .then((r) => emit('drift', { type: 'saved', score, record: r.haftalik_rekor, best: r.en_iyi }))
+        .catch((e) => emit('drift', { type: 'error', error: e }));
+    },
+    onBreak: (lost) => emit('drift', { type: 'break', lost }),
+  });
+
   // ---------- Gün döngüsü ----------
   let env = environmentAt(istanbulHour());
   function applyEnv() {
@@ -207,8 +244,10 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
       world.update(dt, t, env);
       return;
     }
-    const input = controls.read();
+    const input = race.filterInput(controls.read());
     physics.step(dt, input, grid.near(physics.x, physics.z));
+    race.update(dt, physics);
+    if (race.session?.phase !== 'countdown') drift.update(dt, physics);
     if (physics.hit > 7 && t - lastHit > 0.4) { vibrate(Math.min(60, physics.hit * 3)); lastHit = t; }
     car.position.set(physics.x, 0, physics.z);
     car.quaternion.setFromAxisAngle(up, physics.heading);
@@ -223,7 +262,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     safehouses.update(dt, t, env);
     billboards.update(dt, t, env);
     const navDist = markers.update(dt, t, physics);
-    emit('frame', { speed: physics.speed, navDist });
+    emit('frame', { speed: physics.speed, navDist, drift: drift.state, race: race.hud() });
 
     // diğer oyuncular
     for (const p of online) {
@@ -285,10 +324,21 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
       markers.setNav(target);
       emit('nav', target);
     },
-    respawnHome() { spawnAtHome(); engine.updateCamera(0, physics, true); },
+    respawnHome() { race.stop(); spawnAtHome(); engine.updateCamera(0, physics, true); },
+    race: {
+      get active() { return race.active; },
+      hud: () => race.hud(),
+      mapInfo: () => race.mapInfo(),
+      async start(trackId, opts) {
+        drift.reset();
+        await race.start(trackId, physics, opts);
+        engine.updateCamera(0, physics, true);
+      },
+      stop: () => race.stop(),
+    },
     rig: engine.rig,
     /** Fotoğraf modu: şehir durur, sadece kamera hareket eder */
-    setFrozen(v) { frozen = v; },
+    setFrozen(v) { frozen = v; if (v) drift.reset(); },
     get frozen() { return frozen; },
     start() { engine.start(); },
     destroy() {

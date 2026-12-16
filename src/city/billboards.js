@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { faceCamera } from './facing.js';
 import { signedUrl } from '../lib/storage.js';
-import { BILLBOARD_DEFAULT } from '../content.js';
+import { BILLBOARD_DEFAULT, RACE_UI } from '../content.js';
+import { fmtTime } from '../race/geometry.js';
 
 const SPOTS = [
   { x: 30, z: -4, h: 9 },     // diner otoparkı
@@ -29,6 +30,36 @@ function drawPlaceholder(g, lines, accent = '#ff3cac') {
   g.font = '30px "Chakra Petch", sans-serif';
   g.fillStyle = '#ffe3f1';
   if (lines[1]) g.fillText(lines[1], CW / 2, CH * 0.62);
+}
+
+// Sarı billboard: son bahisli yarışın kazananı ve dileği (metin canvas'a çizilir, HTML değil)
+function drawRaceWinner(g, w, lines) {
+  const gr = g.createLinearGradient(0, 0, 0, CH);
+  gr.addColorStop(0, '#3a1500'); gr.addColorStop(1, '#f9c80e');
+  g.fillStyle = gr; g.fillRect(0, 0, CW, CH);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#fff6c2';
+  g.font = '30px "Chakra Petch", sans-serif';
+  g.fillText(`🏁 ${w.track} · ${lines.title}`, CW / 2, 48);
+  g.shadowColor = '#ff3cac'; g.shadowBlur = 18;
+  g.fillStyle = '#fff';
+  g.font = '64px "Righteous", sans-serif';
+  const name = w.name.length > 16 ? `${w.name.slice(0, 15)}…` : w.name;
+  g.fillText(name, CW / 2, 128);
+  g.shadowBlur = 0;
+  // dilek: en fazla 2 satır
+  g.font = '600 40px "Chakra Petch", sans-serif';
+  g.fillStyle = '#1a0730';
+  const words = `“${w.wish}”`.split(' ');
+  const rows = [''];
+  for (const wd of words) {
+    const tryRow = rows[rows.length - 1] ? `${rows[rows.length - 1]} ${wd}` : wd;
+    if (g.measureText(tryRow).width > CW - 60 && rows[rows.length - 1]) rows.push(wd); else rows[rows.length - 1] = tryRow;
+  }
+  rows.slice(0, 2).forEach((r, i) => g.fillText(r, CW / 2, 214 + i * 50));
+  g.font = '26px "Chakra Petch", sans-serif';
+  g.fillStyle = '#3a1500';
+  if (w.timeText) g.fillText(w.timeText, CW / 2, CH - 34);
 }
 
 function drawImage(g, img, caption, owner) {
@@ -77,7 +108,7 @@ export function createBillboards() {
     group.add(g);
     faceCamera(g);
     const ctx = canvas.getContext('2d');
-    drawPlaceholder(ctx, sp.race ? ['SON YARIŞ', 'Kazanan: henüz yok'] : BILLBOARD_DEFAULT, sp.race ? '#f9c80e' : '#ff3cac');
+    drawPlaceholder(ctx, sp.race ? RACE_UI.billboardEmpty : BILLBOARD_DEFAULT, sp.race ? '#f9c80e' : '#ff3cac');
     tex.needsUpdate = true;
     boards.push({ ...sp, ctx, tex, screen, idx: -1 });
   }
@@ -137,6 +168,14 @@ export function createBillboards() {
         const k = 0.55 + env.neon * 0.45;
         boards.forEach((b) => b.screen.material.color.setScalar(k));
       }
+    },
+    /** Sarı billboard'u güncelle (null → kazanan yok) */
+    setRaceWinner(w) {
+      const b = boards.find((x) => x.race);
+      if (!b) return;
+      if (!w) drawPlaceholder(b.ctx, RACE_UI.billboardEmpty, '#f9c80e');
+      else drawRaceWinner(b.ctx, { ...w, timeText: w.ms ? `${fmtTime(w.ms)} sn` : '' }, { title: RACE_UI.billboardTitle });
+      b.tex.needsUpdate = true;
     },
     spots: SPOTS,
   };

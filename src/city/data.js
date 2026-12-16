@@ -49,6 +49,9 @@ const loaders = {
   async radio_stations() {
     city.radios = check(await supabase.from('radio_stations').select('*'));
   },
+  // yarışlar kendi panelinde yüklenir; burada sadece "değişti" haberi yayılır
+  async races() {},
+  async race_entries() {},
 };
 
 // Bir tablo değişince ilgili bağımlılar da yenilensin
