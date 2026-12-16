@@ -134,6 +134,36 @@ Sağ üstteki **kamera düğmesine** (🏙️ / 🚗) bas, üç mod çıkar. Se�
 `CHASE` (takip mesafesi, yükseklik, görüş açısı), `PHOTO` (fotoğraf kamerası sınırları, en büyük çıktı boyutu).
 Metinler: `src/content.js` → `CAMERA_UI`, `PHOTO_UI`.
 
+## Yarış ve drift — Aşama 5B
+
+**Menü → 🏁 Yarışlar** ya da şehirdeki **🏁 işaretlerinden** birine gidip dokun.
+Üç pist var: **🌴 Palmiye Turu** (530 m), **🏖️ Sahil Sprinti** (680 m), **🌊 Kanal Kıvrımı** (1040 m).
+
+- **Sür ▶:** Pistin başına ışınlanırsın, **3-2-1-BAS!** sonra süre başlar.
+  - Parlayan **neon kapılardan** sırayla geç (mini haritada beyaz halka sıradaki kapı).
+  - Kapı atlarsan tur **geçersiz** olur; başlangıç kapısına dönünce yeni tur başlar.
+  - Yoldan çıkarsan **PİST DIŞI**: dışarıda geçen süre kadar ceza eklenir.
+  - Tur bitince yenisi kendiliğinden başlar. **🏁 Bitir** ile sonuç ekranını görürsün.
+- **👻 Hayalet:** Kendi rekorun ya da grubun rekoru yarı saydam araba olarak yanında gider (ya da kapalı).
+- **Rekorlar:** Her pistte kendi rekorun ve grubun en iyi 5'i panelde görünür.
+- **Bahisli yarış:** "Bahisli" sekmesinde **+ Yeni bahisli yarış aç** → pist ve bitiş zamanı seç (1 saat, 3 saat, 1 gün ya da başka zaman).
+  - Katılmak için **dileğini** yaz (1-60 harf; küfürler *** olur) → **Yarışa gir** → **Yarışta sür**.
+  - Bitişe kadar attığın **en iyi tur** sayılır. Bitince kazananın dileği kumsaldaki **sarı billboard'a** çıkar ve grup sohbetine duyuru düşer.
+  - Bildirimler: yarış açılınca, son 1 saat kala ve bitince (Bildirimler panelinden kapatılabilir).
+- **Drift:** Hızlıyken direksiyonu sonuna kadar kır ve frene dokun. Araba kayınca **DRIFT … aura** sayacı çıkar.
+  - Kesintisiz drift **×2, ×3 … ×5** çarpanı açar. Kısa aralar zinciri bozmaz; sert çarpışma zinciri sıfırlar.
+  - Zincir bitince puan kaydedilir. **Haftanın drift rekoru** grup sohbetine yazılır (saatte en fazla bir kez).
+
+**Hile koruması (merak edene):** Tur süresini telefon değil sunucu hesaplar. Telefon turun saniyede 10 noktalık
+izini (hayalet) yollar. Sunucu kapı sırasını, iki nokta arası hızı, pist dışı cezasını, pistin en kısa süresini,
+gerçekte geçen zamanı ve yarışın bitiş saatini kendisi kontrol eder. Drift puanı da süreye oranla sınırlıdır.
+
+**Ayarlar:** `src/config/race.js` → `TRACKS` (pist köşe noktaları, ad, renk), `RACE` (kapı genişliği, ceza, süre sınırları),
+`DRIFT` (çarpan, zincir arası süre, puan katsayısı). Pist şeklini değiştirirsen sunucunun da bilmesi gerekir:
+`npm run pistler` çıktısı veritabanına uygulanır. Claude'a "pistleri güncelle" demen yeter.
+Metinler: `src/content.js` → `RACE_UI`, `DRIFT_UI`, `RACE_RESULT_LINES`, `RACE_EMPTY_LINES`, `DRIFT_RECORD_LINES`,
+bildirimler `PUSH_TEXTS.yaris`.
+
 ## Metinleri değiştirme (`src/content.js`)
 
 Şehrin adı, ipuçları, DJ anonsları, boş ekran mesajları, yarış cümleleri ve suç örnekleri
@@ -209,6 +239,10 @@ src/game/               Motor, araba fiziği, dokunmatik kontroller, çevrimiçi
   postfx.js             Fotoğraf filtreleri (VHS, gün batımı, neon, S/B)
 src/city/facing.js      Tabela ve billboard'ları kameraya döndürür
 src/ui/photo.js         Fotoğraf modu ekranı (çek, kaydet, paylaş, billboard'a as)
+src/config/race.js      Pistler, yarış ve drift ayarları
+src/race/               Yarış motoru: kapılar, tur zamanlama, hayalet araba, drift puanı, veritabanı çağrıları
+src/ui/race-hud.js      Yarış göstergesi, geri sayım, drift sayacı, sonuç ekranı
+src/ui/panels/races.js  Yarışlar paneli (pistler, bahisli yarışlar, drift tablosu)
 src/config/car.js       Araba ve kamera ayarları (hız, drift, tutuş…) — oynayıp deneyebilirsin
 src/config/chat.js      Çağrı cihazı ayarları
 src/config/push.js      Bildirim ayarları (VAPID açık anahtarı, olay listesi)
