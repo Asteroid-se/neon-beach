@@ -173,6 +173,7 @@ export function createEngine(container, { quality }) {
     get quality() { return q; },
     get fps() { return fps; },
     get pixelRatio() { return pixelRatio(); },
+    get fpsCap() { return capFps(); },
     /** Kare hızı sınırı: sebep başına en fazla FPS; null → kaldır */
     limitFps(reason, max) { if (max) caps.set(reason, max); else caps.delete(reason); },
     follow, updateCamera, applyEnv, setQuality, resize,

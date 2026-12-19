@@ -25,6 +25,7 @@ import { openNotifications } from './panels/notifications.js';
 import { syncPush, setAppBadge, onOpenTarget } from '../push/client.js';
 import { openRaces, driveTrack } from './panels/races.js';
 import { createRaceHud } from './race-hud.js';
+import { perfEnabled, createPerfMeter } from './perf-meter.js';
 
 const PANEL_FPS = 20;
 
@@ -59,6 +60,8 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   );
   const raceHud = createRaceHud(cityApi, { onAgain: (sum) => driveTrack(cityApi, sum.track.id, sum.raceId) });
   root.append(hud, raceHud.root, cityApi.controls.root);
+  const perf = perfEnabled() ? createPerfMeter(cityApi.engine) : null;
+  if (perf) root.append(perf.root);
 
   // ---- olaylar ----
   const on = (type, fn) => cityApi.events.addEventListener(type, (e) => fn(e.detail));
@@ -260,6 +263,6 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   }
 
   return {
-    destroy() { clearInterval(clockTimer); offTarget(); offCam(); radio.destroy(); raceHud.destroy(); hud.remove(); },
+    destroy() { clearInterval(clockTimer); offTarget(); offCam(); radio.destroy(); raceHud.destroy(); perf?.destroy(); perf?.root.remove(); hud.remove(); },
   };
 }
