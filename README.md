@@ -164,6 +164,27 @@ gerçekte geçen zamanı ve yarışın bitiş saatini kendisi kontrol eder. Drif
 Metinler: `src/content.js` → `RACE_UI`, `DRIFT_UI`, `RACE_RESULT_LINES`, `RACE_EMPTY_LINES`, `DRIFT_RECORD_LINES`,
 bildirimler `PUSH_TEXTS.yaris`.
 
+## Performans ve grafik ayarı
+
+Menü → ⚙️ Grafik ile dört seçenek var:
+
+| Seçenek | Ne yapar |
+|---|---|
+| **Otomatik** (önerilen) | Telefonlar **Orta**, bilgisayarlar **Yüksek**, zayıf cihazlar **Düşük** başlar. Takılırsa önce çözünürlüğü adım adım kısar; yine yetmezse bir alt kademeye iner. |
+| **Yüksek** | En keskin görüntü, kenar yumuşatma, butonlarda cam bulanıklığı, en çok palmiye ve trafik. |
+| **Orta** | Çoğu telefon için dengeli; bulanıklık yok, biraz daha az detay. |
+| **Düşük** | Pil dostu: tek kat çözünürlük, yarı palmiye, ışık havuzları yok, küçük zemin dokusu. |
+
+Arka planda kendiliğinden olanlar:
+- **Dinamik çözünürlük:** FPS 50'nin altına düşünce görüntü biraz yumuşar, akıcılık geri gelir; iyileşince yeniden keskinleşir.
+- **Pil tasarrufu:** Araba duruyorsa ve ekrana dokunmuyorsan şehir saniyede 30 kare çizilir; bir panel açıkken 20. Sürmeye başlayınca hemen normale döner. Fotoğraf modunda sınır yoktur.
+- **Hızlı açılış:** Giriş ekranındayken şehir kodu arka planda iner.
+
+**Telefonunda ölçmek için:** Siteyi tarayıcıda `https://neon-sahil-eight.vercel.app/?perf=1` adresiyle bir kez aç.
+Sağda yeşil bir kutu çıkar: FPS, (varsa) kare sınırı, grafik kademesi, çözünürlük, çizim
+sayısı. Ayar cihazda hatırlanır; ana ekrandaki uygulamada da görünür. Kapatmak için `?perf=0`.
+Boştayken "30 FPS (sınır 30)" görmen normaldir, pil tasarrufudur.
+
 ## Metinleri değiştirme (`src/content.js`)
 
 Şehrin adı, ipuçları, DJ anonsları, boş ekran mesajları, yarış cümleleri ve suç örnekleri
@@ -243,6 +264,11 @@ src/config/race.js      Pistler, yarış ve drift ayarları
 src/race/               Yarış motoru: kapılar, tur zamanlama, hayalet araba, drift puanı, veritabanı çağrıları
 src/ui/race-hud.js      Yarış göstergesi, geri sayım, drift sayacı, sonuç ekranı
 src/ui/panels/races.js  Yarışlar paneli (pistler, bahisli yarışlar, drift tablosu)
+src/config/graphics.js  Grafik kademeleri (Düşük/Orta/Yüksek), dinamik çözünürlük eşikleri
+src/ui/perf-meter.js    ?perf=1 performans göstergesi
+docs/yol-haritasi.md    Aşama 3–10 yol haritası (planların kaynağı)
+docs/tasarim/nova-edge/ Nova Edge imza tasarım sistemi (ileride arayüze uygulanacak)
+handoff.md              Oturum devri: hedef, durum, dosyalar, değişenler, başarısızlar, sıradaki adım
 src/config/car.js       Araba ve kamera ayarları (hız, drift, tutuş…) — oynayıp deneyebilirsin
 src/config/chat.js      Çağrı cihazı ayarları
 src/config/push.js      Bildirim ayarları (VAPID açık anahtarı, olay listesi)
