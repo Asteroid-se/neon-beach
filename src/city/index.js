@@ -27,6 +27,8 @@ import { TRACKS, trackGates } from '../config/race.js';
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 const POS_KEY = 'ns_car_pos';
+const IDLE_AFTER = 1.5;  // saniye hareketsizlikten sonra
+const IDLE_FPS = 30;
 
 /** Etkileşimli yerler: hangi panel açılır */
 export const PLACE_ACTIONS = {
@@ -236,10 +238,18 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
   let saveTimer = 0;
   let lastHit = 0;
   const up = new THREE.Vector3(0, 1, 0);
+  // Boşta kare sınırı: araba durmuş, dokunuş yok, yarış/drift yok → 30 FPS (pil ve ısınma)
+  let idleFor = 0, lastTouch = 0;
+  const markTouch = () => { lastTouch = performance.now(); };
+  window.addEventListener('pointerdown', markTouch, { passive: true });
+  window.addEventListener('pointermove', markTouch, { passive: true });
+  window.addEventListener('keydown', markTouch);
+  window.addEventListener('wheel', markTouch, { passive: true });
 
   engine.onUpdate((dt, t) => {
     setFacing(engine.rig.facing());
     if (frozen) {
+      idleFor = 0; engine.limitFps('bosta', null); // fotoğraf modunda kamera akıcı kalsın
       engine.updateCamera(dt, physics);
       world.update(dt, t, env);
       return;
@@ -248,6 +258,10 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     physics.step(dt, input, grid.near(physics.x, physics.z));
     race.update(dt, physics);
     if (race.session?.phase !== 'countdown') drift.update(dt, physics);
+    const still = Math.abs(physics.speed) < 0.3 && !input.throttle && !input.brake && !input.steer
+      && !race.active && !(drift.state?.score > 0) && !engine.rig.rotating && performance.now() - lastTouch > 1500;
+    idleFor = still ? idleFor + dt : 0;
+    engine.limitFps('bosta', idleFor > IDLE_AFTER ? IDLE_FPS : null);
     if (physics.hit > 7 && t - lastHit > 0.4) { vibrate(Math.min(60, physics.hit * 3)); lastHit = t; }
     car.position.set(physics.x, 0, physics.z);
     car.quaternion.setFromAxisAngle(up, physics.heading);
@@ -342,6 +356,10 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     get frozen() { return frozen; },
     start() { engine.start(); },
     destroy() {
+      window.removeEventListener('pointerdown', markTouch);
+      window.removeEventListener('pointermove', markTouch);
+      window.removeEventListener('keydown', markTouch);
+      window.removeEventListener('wheel', markTouch);
       offData();
       offGestures();
       unsubscribeCityData();

@@ -26,6 +26,8 @@ import { syncPush, setAppBadge, onOpenTarget } from '../push/client.js';
 import { openRaces, driveTrack } from './panels/races.js';
 import { createRaceHud } from './race-hud.js';
 
+const PANEL_FPS = 20;
+
 export function renderCity(root, cityApi, { onLogout } = {}) {
   const regionEl = el('div', { class: 'region-name', text: '' });
   const clockEl = el('div', { class: 'hud-clock' });
@@ -108,6 +110,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
 
   let speedAcc = 0;
   let wasOpen = false;
+  let wasCapped = false;
   on('frame', ({ speed, navDist }) => {
     speedAcc += 1;
     if (speedAcc % 6 === 0) {
@@ -117,8 +120,12 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
         if (d) d.textContent = `${Math.round(navDist)} m`;
       }
     }
-    const open = anySheetOpen() || isPagerFullscreen() || isPhotoMode();
+    const photo = isPhotoMode();
+    const open = anySheetOpen() || isPagerFullscreen() || photo;
     if (open !== wasOpen) { wasOpen = open; cityApi.controls.setEnabled(!open); }
+    // Panel şehrin üstünü kapatıyor: arkada 20 FPS yeter (fotoğraf modunda kamera akıcı kalmalı)
+    const panelCap = open && !photo;
+    if (panelCap !== wasCapped) { wasCapped = panelCap; cityApi.engine.limitFps('panel', panelCap ? PANEL_FPS : null); }
   });
   cityApi.engine.onUpdate((dt) => minimap.draw(dt));
 
