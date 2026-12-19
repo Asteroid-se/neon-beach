@@ -12,6 +12,8 @@ export const city = {
   missionMembers: [],
   billboards: [],
   radios: [],
+  designs: [],   // garaj: { member_id, design }
+  horns: [],     // kişisel kornalar: { member_id, path, mime, duration_ms, updated_at }
   loaded: false,
 };
 
@@ -49,6 +51,12 @@ const loaders = {
   async radio_stations() {
     city.radios = check(await supabase.from('radio_stations').select('*'));
   },
+  async car_designs() {
+    city.designs = check(await supabase.from('car_designs').select('member_id, design'));
+  },
+  async horns() {
+    city.horns = check(await supabase.from('horns').select('member_id, path, mime, duration_ms, updated_at'));
+  },
   // yarışlar kendi panelinde yüklenir; burada sadece "değişti" haberi yayılır
   async races() {},
   async race_entries() {},
@@ -56,7 +64,7 @@ const loaders = {
 
 // Bir tablo değişince ilgili bağımlılar da yenilensin
 const DEPENDS = { crimes: ['crime_votes'], missions: ['mission_members'] };
-const KIND = { crime_votes: 'crimes', mission_members: 'missions', radio_stations: 'radios', profiles: 'members' };
+const KIND = { crime_votes: 'crimes', mission_members: 'missions', radio_stations: 'radios', profiles: 'members', car_designs: 'designs' };
 
 export async function reload(table) {
   await loaders[table]();
@@ -65,7 +73,7 @@ export async function reload(table) {
 }
 
 export async function loadCityData(onProgress = () => {}) {
-  const order = ['profiles', 'safehouses', 'crimes', 'crime_votes', 'missions', 'mission_members', 'billboards', 'radio_stations'];
+  const order = ['profiles', 'safehouses', 'crimes', 'crime_votes', 'missions', 'mission_members', 'billboards', 'radio_stations', 'car_designs', 'horns'];
   let i = 0;
   // Bağımsız olanlar paralel, bağımlılar sırayla
   await Promise.all([
@@ -75,6 +83,8 @@ export async function loadCityData(onProgress = () => {}) {
     loaders.missions().then(() => loaders.mission_members()).then(() => { i += 2; onProgress(i / order.length); }),
     loaders.billboards().then(() => onProgress(++i / order.length)),
     loaders.radio_stations().then(() => onProgress(++i / order.length)),
+    loaders.car_designs().then(() => onProgress(++i / order.length)),
+    loaders.horns().then(() => onProgress(++i / order.length)),
   ]);
   city.loaded = true;
   emit('all');
@@ -101,6 +111,8 @@ export function unsubscribeCityData() {
 
 // ---------- Hesaplananlar ----------
 export function memberById(id) { return state.members.find((m) => m.id === id); }
+export function designRow(memberId) { return city.designs.find((d) => d.member_id === memberId)?.design ?? null; }
+export function hornOf(memberId) { return city.horns.find((h) => h.member_id === memberId) ?? null; }
 export function safehouseOf(memberId) { return city.safehouses.find((s) => s.member_id === memberId); }
 
 /** Bu hafta onaylanmış suçların toplamı (en fazla 5 yıldız) */

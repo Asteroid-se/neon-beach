@@ -80,6 +80,15 @@ export function createCameraRig(camera) {
 
   function exitPhoto() { setMode(prevMode === 'foto' ? 'sehir' : prevMode); }
 
+  /** Garaj: arabaya yakın, hafif alçak açıdan yörünge (çıkış: exitPhoto) */
+  function showroom(car) {
+    setMode('foto');
+    pivot.set(car.x, 1.1, car.z);
+    orbit.radius = 15;
+    orbit.phi = 1.1;
+    orbit.theta = car.heading + 2.4; // sol arka çapraz: plaka ve spoiler görünsün
+  }
+
   /** car: { x, z, vx, vz, heading, speed } */
   function update(dt, car, snap = false) {
     if (anim) {
@@ -163,7 +172,7 @@ export function createCameraRig(camera) {
   }
 
   const api = {
-    update, setLayout, rotate, setZoom, resetView, setMode, exitPhoto,
+    update, setLayout, rotate, setZoom, resetView, setMode, exitPhoto, showroom,
     orbitBy, dolly, pan, mapRotation, facing,
     setQuality(q) { quality = q; },
     get mode() { return mode; },

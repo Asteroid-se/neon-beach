@@ -395,3 +395,87 @@ html[data-gfx="high"] .ph-chip { backdrop-filter: blur(6px); -webkit-backdrop-fi
 @media (orientation: landscape) and (max-height: 500px) {
   .perf-meter { top: calc(120px + env(safe-area-inset-top)); bottom: auto; }
 }
+
+/* ---------- Aşama 6: korna butonu ---------- */
+.hud-horn {
+  position: absolute;
+  right: calc(20px + var(--safe-right));
+  bottom: calc(168px + var(--safe-bottom));
+  width: 52px; height: 52px;
+  font-size: 1.45rem;
+  border-color: rgba(249, 200, 14, .6);
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.hud-horn:active { transform: scale(.94); }
+.hud-horn.pulse { animation: horn-pulse .6s ease-out; }
+@keyframes horn-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(249, 200, 14, .75); }
+  100% { box-shadow: 0 0 0 22px rgba(249, 200, 14, 0); }
+}
+.interact-btn { max-width: min(62vw, 360px); }
+@media (orientation: landscape) and (max-height: 500px) {
+  .hud-horn { right: calc(28px + var(--safe-right)); bottom: calc(112px + var(--safe-bottom)); width: 48px; height: 48px; }
+}
+
+/* ---------- Garaj ---------- */
+body.garage-on .city-hud, body.garage-on .controls, body.garage-on .perf-meter { display: none !important; }
+.garage {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  height: min(54dvh, 480px);
+  display: flex; flex-direction: column;
+  background: var(--panel);
+  border-top: 1px solid var(--panel-border);
+  border-radius: 20px 20px 0 0;
+  padding-bottom: var(--safe-bottom);
+  transform: translateY(105%);
+  transition: transform .26s ease-out;
+}
+.garage.open { transform: none; }
+.gr-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px 4px; }
+.gr-head h2 { flex: 1; margin: 0; font-size: 1.2rem; color: #fff; text-shadow: 0 0 10px var(--pink); }
+.gr-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 6px 14px 8px; scrollbar-width: none; flex-shrink: 0; }
+.gr-tabs::-webkit-scrollbar { display: none; }
+.gr-tab {
+  min-height: 40px; padding: 0 14px; border-radius: 999px; flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .05);
+  color: var(--muted); font-family: var(--font-head); font-size: .9rem; cursor: pointer;
+}
+.gr-tab[aria-selected='true'] { color: #fff; border-color: var(--cyan); background: rgba(45, 226, 230, .16); box-shadow: 0 0 10px rgba(45, 226, 230, .35); }
+.gr-body { flex: 1; overflow-y: auto; padding: 4px 14px 10px; overscroll-behavior: contain; }
+.gr-foot { display: flex; gap: 10px; padding: 8px 14px 10px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.gr-foot .btn { flex: 1; }
+.gr-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 10px; padding: 4px 0 10px; }
+.gr-swatch {
+  width: 48px; height: 48px; border-radius: 50%; justify-self: center;
+  border: 2px solid rgba(255, 255, 255, .25); cursor: pointer; color: var(--muted); font-size: 1.2rem;
+  background: rgba(255, 255, 255, .05);
+}
+.gr-swatch[aria-pressed='true'] { border: 3px solid #fff; transform: scale(1.08); }
+.gr-custom { display: flex; align-items: center; gap: 10px; min-height: 48px; color: var(--muted); }
+.gr-color { width: 48px; height: 48px; border: 2px solid rgba(255, 255, 255, .25); border-radius: 12px; background: none; padding: 2px; cursor: pointer; }
+.gr-opt-row { display: flex; align-items: center; gap: 8px; }
+.gr-opt { flex: 1; }
+.gr-opt .grow { flex: 1; text-align: left; }
+.gr-opt[aria-pressed='true'] { border-color: var(--cyan); }
+.gr-play { flex-shrink: 0; font-size: 1rem; }
+.gr-plate { font-family: var(--font-head); font-size: 1.4rem; letter-spacing: .12em; text-transform: uppercase; text-align: center; }
+.gr-sub { font-family: var(--font-head); color: #fff; margin: 12px 0 6px; }
+.card-inset .gr-sub { margin-top: 0; }
+.gr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.gr-actions .btn { flex: 1 1 auto; }
+.gr-rec.live { border-color: var(--danger); background: rgba(255, 67, 101, .25); animation: rec-blink 1s steps(2) infinite; }
+@keyframes rec-blink { 50% { box-shadow: 0 0 22px rgba(255, 67, 101, .7); } }
+@media (orientation: landscape) {
+  .garage {
+    left: auto; top: 0; bottom: 0; width: min(42vw, 420px); height: auto;
+    border-radius: 20px 0 0 20px; border-top: 0; border-left: 1px solid var(--panel-border);
+    padding: var(--safe-top) var(--safe-right) var(--safe-bottom) 0;
+    transform: translateX(105%);
+  }
+}
+
+/* ---------- Ses ayarı ---------- */
+.snd-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.snd-range { width: 100%; height: 48px; accent-color: var(--cyan); }

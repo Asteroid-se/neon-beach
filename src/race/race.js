@@ -12,7 +12,7 @@ const STEP = 1 / RACE.sampleHz;
 const up = new THREE.Vector3(0, 1, 0);
 
 function ghostCar(glowTex) {
-  const g = makeCar('#9fe8ff', { glowTex, underglow: false });
+  const g = makeCar('#9fe8ff', { glowTex, underglow: false, plate: false });
   g.traverse((o) => {
     if (o.material) {
       o.material = o.material.clone();
