@@ -8,6 +8,7 @@ import {
 } from './map.js';
 import { drawGroundMap, windowTextures, neonTextCanvas, canvasTexture, waveTexture, glowTexture } from './textures.js';
 import { SIGN_TEXTS, PLACE_NAMES } from '../content.js';
+import { QUALITY } from '../config/graphics.js';
 
 const NEON_COLORS = ['#ff3cac', '#2de2e6', '#f9c80e', '#3df58b', '#ff6c11', '#b388ff'];
 
@@ -274,12 +275,12 @@ export function buildWorld({ quality: initialQ }) {
   for (let i = 0; i < 18; i++) palmSpots.push([-180 + r() * 300, CANAL.z2 + 6 + r() * 22]);  // ada parkı
   for (const p of PLOTS) palmSpots.push([p.x + 9, p.z + (p.z < 80 ? -10 : 10)]); // evin arkası: arabayı kapatmasın
   for (let x = 60; x < 118; x += 12) palmSpots.push([x, -126]);
-  const palmCount = Math.floor(palmSpots.length * (quality === 'low' ? 0.5 : 1));
+  const palmCount = Math.floor(palmSpots.length * QUALITY[quality].palms);
   const palms = new THREE.InstancedMesh(palmGeo, palmMat, palmCount);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3();
   const order = palmSpots.map((p, i) => [p, i]).sort((a, b) => ((a[1] * 7919) % 97) - ((b[1] * 7919) % 97)).map((x) => x[0]);
   for (let i = 0; i < palmCount; i++) {
-    const [x, z] = quality === 'low' ? order[i] : palmSpots[i];
+    const [x, z] = QUALITY[quality].palms < 1 ? order[i] : palmSpots[i];
     q.setFromAxisAngle(v.set(0, 1, 0), r() * Math.PI * 2);
     const k = 0.85 + r() * 0.4;
     m.compose(v.set(x, 0, z), q, s.set(k, k, k));
@@ -321,7 +322,7 @@ export function buildWorld({ quality: initialQ }) {
     waterMat.color.copy(env.water);
     canal.material.color.copy(env.water);
     headMat.color.setRGB(0.4 + env.lamps * 0.6, 0.35 + env.lamps * 0.55, 0.3 + env.lamps * 0.4);
-    pools.visible = env.lamps > 0.05 && quality !== 'low';
+    pools.visible = env.lamps > 0.05 && QUALITY[quality].lampPools;
     poolMat.opacity = env.lamps * 0.55;
     for (const sg of signs) sg.base = 0.4 + env.neon * 0.6;
   }

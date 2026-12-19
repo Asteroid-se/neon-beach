@@ -1,7 +1,7 @@
 // Three.js motoru: renderer, kamera, ışıklar, döngü, FPS izleme.
 import * as THREE from 'three';
 import { CAMERA, CAMERA_MODES } from '../config/car.js';
-import { QUALITY, FPS_TARGET, getGraphicsSetting } from '../config/graphics.js';
+import { QUALITY, FPS_TARGET, DYN_RES, getGraphicsSetting, lowerTier } from '../config/graphics.js';
 import { createCameraRig } from './camera.js';
 import { createPostFX } from './postfx.js';
 import { updateSeeThrough } from './seethrough.js';
@@ -11,7 +11,11 @@ export function createEngine(container, { quality }) {
   const renderer = new THREE.WebGLRenderer({ antialias: QUALITY[q].antialias, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   let photoRes = false;   // fotoğraf modunda çözünürlük yükselir (oyun duruk)
-  const pixelRatio = () => (photoRes ? 2 : Math.min(window.devicePixelRatio || 1, QUALITY[q].pixelRatio));
+  // Dinamik çözünürlük: piksel oranı kademenin [minRatio, pixelRatio] aralığında FPS'e göre gezer
+  const maxRatio = () => Math.min(window.devicePixelRatio || 1, QUALITY[q].pixelRatio);
+  const minRatio = () => Math.min(maxRatio(), QUALITY[q].minRatio);
+  let ratio = maxRatio();
+  const pixelRatio = () => (photoRes ? 2 : ratio);
   renderer.setPixelRatio(pixelRatio());
   renderer.domElement.className = 'city-canvas';
   container.appendChild(renderer.domElement);
@@ -54,7 +58,7 @@ export function createEngine(container, { quality }) {
     // takip kamerası ufku görür: düşük grafikte sis daha yakın
     const chase = rig.mode === 'takip';
     scene.fog.near = chase ? Math.min(fogBase.near, 90) : fogBase.near;
-    scene.fog.far = chase ? Math.min(fogBase.far, q === 'low' ? 300 : 420) : fogBase.far;
+    scene.fog.far = chase ? Math.min(fogBase.far, q === 'low' ? 300 : q === 'medium' ? 360 : 420) : fogBase.far;
     updateSeeThrough(renderer, camera, car.x, car.z, rig.mode === 'sehir', CAMERA_MODES.seeThroughRadius / rig.zoom, CAMERA_MODES.seeThroughMargin);
   }
   function follow(x, z, vx, vz, dt, snap = false) {
@@ -75,31 +79,65 @@ export function createEngine(container, { quality }) {
     sun.intensity = env.sunI * Math.PI * 0.5;
   }
 
-  // ---- Döngü + FPS izleme ----
+  // ---- Döngü + FPS izleme + dinamik çözünürlük + kare sınırı ----
   const updaters = new Set();
   let running = false, last = 0, raf = 0;
-  let fpsAcc = 0, fpsFrames = 0, lowStreak = 0;
   const fpsListeners = new Set();
   let fps = 60;
+  let winTime = 0, winFrames = 0, winCapped = false, warm = 2;
+  let upStreak = 0, lowStreak = 0, noGain = 0, fpsAtStep = 0, dynLocked = false;
+  const caps = new Map(); // sebep → en fazla FPS (boşta, panel açık…)
+  const capFps = () => (caps.size ? Math.min(...caps.values()) : 0);
+
+  function setRatio(r) {
+    r = Math.max(minRatio(), Math.min(maxRatio(), r));
+    if (Math.abs(r - ratio) < 0.01) return false;
+    ratio = r;
+    if (!photoRes) { renderer.setPixelRatio(ratio); resize(); }
+    return true;
+  }
+
+  // Her ölçüm penceresinde: düşükse kıs, uzun süre yüksekse aç; en dipte de düşükse alt kademe
+  function evaluate(f) {
+    if (warm > 0) { warm--; return; }
+    if (winCapped || photoRes || document.hidden) { upStreak = 0; return; }
+    if (f < DYN_RES.down) {
+      upStreak = 0;
+      // Kısmak işe yaramıyorsa (ekran 30 Hz, işlemci darboğazı) boşuna bulanıklaştırma
+      if (fpsAtStep && f < fpsAtStep + 2) noGain++; else noGain = 0;
+      if (noGain >= 2) dynLocked = true;
+      if (!dynLocked && setRatio(ratio - DYN_RES.step)) { fpsAtStep = f; warm = 1; return; }
+      if (f < FPS_TARGET && getGraphicsSetting() === 'auto' && lowerTier(q) !== q) {
+        lowStreak++;
+        if (lowStreak >= DYN_RES.tierDownWindows) setQuality(lowerTier(q));
+      } else lowStreak = 0;
+    } else {
+      lowStreak = 0; noGain = 0; fpsAtStep = 0;
+      if (f > DYN_RES.up && ++upStreak >= DYN_RES.upWindows) {
+        upStreak = 0;
+        if (setRatio(ratio + DYN_RES.step)) warm = 1;
+      }
+    }
+  }
 
   function frame(now) {
     if (!running) return;
     raf = requestAnimationFrame(frame);
+    const cap = capFps();
+    // Kare sınırı: hedef aralık dolmadıysa bu kareyi atla (pil/ısınma)
+    if (cap && now - last < 1000 / cap - 3) return;
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
     for (const fn of updaters) fn(dt, now / 1000);
     draw(now / 1000);
 
-    fpsAcc += dt; fpsFrames++;
-    if (fpsAcc >= 2) {
-      fps = fpsFrames / fpsAcc;
-      fpsAcc = 0; fpsFrames = 0;
-      fpsListeners.forEach((f) => f(fps));
-      // otomatik mod: 3 ölçüm üst üste düşükse düşük kaliteye geç
-      if (getGraphicsSetting() === 'auto' && q === 'high' && !document.hidden && !photoRes) {
-        lowStreak = fps < FPS_TARGET ? lowStreak + 1 : 0;
-        if (lowStreak >= 3) { lowStreak = 0; setQuality('low'); }
-      }
+    winTime += dt; winFrames++;
+    if (cap) winCapped = true;
+    if (winTime >= DYN_RES.window) {
+      fps = winFrames / winTime;
+      fpsListeners.forEach((fn) => fn(fps));
+      evaluate(fps);
+      winTime = 0; winFrames = 0; winCapped = false;
     }
   }
 
@@ -110,9 +148,11 @@ export function createEngine(container, { quality }) {
 
   const qualityListeners = new Set();
   function setQuality(nq) {
-    if (nq === q) return;
+    if (nq === q || !QUALITY[nq]) return;
     q = nq;
     rig.setQuality(q);
+    ratio = maxRatio();
+    dynLocked = false; noGain = 0; fpsAtStep = 0; lowStreak = 0; upStreak = 0; warm = 2;
     renderer.setPixelRatio(pixelRatio());
     resize();
     qualityListeners.forEach((f) => f(q));
@@ -121,7 +161,7 @@ export function createEngine(container, { quality }) {
   let paused = false;
   function resumeLoop() {
     if (!started || paused || document.hidden || running) return;
-    running = true; last = performance.now(); raf = requestAnimationFrame(frame);
+    running = true; last = performance.now(); warm = 2; winTime = 0; winFrames = 0; raf = requestAnimationFrame(frame);
   }
   function stopLoop() { running = false; cancelAnimationFrame(raf); }
   const onVis = () => { if (document.hidden) stopLoop(); else resumeLoop(); };
@@ -132,6 +172,9 @@ export function createEngine(container, { quality }) {
     renderer, scene, camera, rig,
     get quality() { return q; },
     get fps() { return fps; },
+    get pixelRatio() { return pixelRatio(); },
+    /** Kare hızı sınırı: sebep başına en fazla FPS; null → kaldır */
+    limitFps(reason, max) { if (max) caps.set(reason, max); else caps.delete(reason); },
     follow, updateCamera, applyEnv, setQuality, resize,
     /** Fotoğraf filtresi: null → kapalı */
     setFilter(name) {
