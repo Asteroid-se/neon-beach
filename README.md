@@ -164,6 +164,53 @@ gerçekte geçen zamanı ve yarışın bitiş saatini kendisi kontrol eder. Drif
 Metinler: `src/content.js` → `RACE_UI`, `DRIFT_UI`, `RACE_RESULT_LINES`, `RACE_EMPTY_LINES`, `DRIFT_RECORD_LINES`,
 bildirimler `PUSH_TEXTS.yaris`.
 
+## Ses, garaj ve kişisel korna — Aşama 6
+
+**Ses:** Bütün sesler kodla üretilir, ses dosyası yoktur. Motorun sesi hızlandıkça incelir ve vites atınca düşer.
+Drift'te lastik cayırdar, duvara çarpınca tok bir ses gelir. Gece neon vızıltısı duyulur, sahile yaklaşınca dalga sesi çıkar.
+- Ses, açılış ekranındaki **"dokun"** ile başlar. iPhone ancak bir dokunuşla ses açılmasına izin verir.
+- **Menü → 🔊 Ses:** ses seviyesi, **Sessiz** ve **Ortam sesleri** (neon, dalga) seçenekleri, bir de **Kornamı dene** butonu var.
+- Uygulama arka plana geçince ses kendiliğinden durur, geri dönünce devam eder.
+- **iPhone notu:** Yandaki **sessiz anahtarı** açıksa oyunun sesi gelmez; bu bilerek böyle. Spotify'da müzik çalıyorsa oyun sesi
+  müziğin üstüne karışır, müziği durdurmaz.
+
+**Garaj (Menü → 🔧 Garaj):** Garaj açılınca şehir durur ve kamera arabanın etrafında yavaşça döner.
+Parmağınla çevirebilirsin. Seçtiğin her şey arabada anında görünür.
+- **Renk:** 12 hazır renk ya da **Özel renk**. Araba rengi, haritadaki ve sohbetteki rengin olur.
+- **Alt neon:** arabanın altındaki ışık. ∅ seçersen ışık kapanır.
+- **Jant:** Klasik, Yıldız, Tel jant, Disk. **Spoiler:** Yok, Dudak, Kanat, GT.
+- **Plaka:** en fazla 9 karakter: harf, rakam, boşluk ve tire. Küfür filtresine takılan plaka kaydedilmez.
+- **💾 Kaydet** tasarımı kaydeder. Çevrimiçi arkadaşların yeni arabanı birkaç saniye içinde görür.
+  **Vazgeç** ya da ✕ ile çıkarsan değişiklikler geri alınır.
+
+**Kişisel korna (Garaj → Korna sekmesi):**
+1. **🎙️ Kaydet** butonuna bas ve kornanı söyle. Kayıt 2,5 saniyede kendiliğinden durur; istersen erken durdurabilirsin.
+   İlk seferde telefon mikrofon izni ister.
+2. Kayıt bir kez kendiliğinden çalar. **▶ Dinle** ile tekrar dinleyebilir, **↩ Yeniden** ile baştan kaydedebilirsin.
+3. **✅ Bunu kullan** dediğinde kayıt yüklenir ve kornan "Kendi sesim" olur.
+- Kaydın yoksa ya da başka bir korna seçersen 5 hazır korna var: Klasik, Kamyon, Kaz, Disko, Vapur.
+  Her birinin yanındaki ▶ ile dinleyebilirsin.
+- Şehirde sağ alttaki **📯** butonuna bas. Korna kendi telefonunda ve **40 metre içindeki** çevrimiçi arkadaşlarının
+  telefonunda çalar, arabanın alt neonu bir an parlar.
+- Kornaya 1,5 saniyede en fazla bir kez basılabilir. Spam yapan arkadaşın kornasını da telefonun 1,4 saniyede birden sık çalmaz.
+- Arkadaşların kornaları şehir açılınca önceden indirilir ve telefonda saklanır, böylece korna gecikmeden çalar.
+  Bir telefon bir kaydı açamazsa (ör. eski bir iPhone, Android'de yapılmış bir kaydı açamayabilir) o telefonda yerine Klasik korna çalar.
+
+**Güvenlik (merak edene):**
+- Tasarımı telefon değil sunucu doğrular: seçenek listeleri, renk biçimi, plaka karakterleri ve küfür filtresi sunucuda bakılır.
+- Ses kayıtları **gizli** `kornalar` klasöründe durur. Herkes sadece kendi klasörüne yükleyebilir; dosya en fazla 200 KB olabilir
+  ve sadece ses türünde kabul edilir.
+- Sunucu, kaydedilen yolun gerçekten senin klasörün olduğunu, dosyanın gerçekten var olduğunu ve sürenin 2,6 saniyeyi geçmediğini kontrol eder.
+- Siteye yalnızca kendi sayfasında mikrofon izni verilir (`Permissions-Policy: microphone=(self)`).
+
+**Ayarlar:**
+- `src/config/audio.js`
+  - `AUDIO`: ses katmanlarının seviyesi, motor frekansları.
+  - `HORN`: duyulma yarıçapı (40 m), spam sınırı, kayıt süresi.
+- `src/config/garage.js`: renk listeleri ve parçalar. Her parçanın `unlock` alanı Aşama 9'daki ekonomi için hazır.
+  Yeni jant, spoiler ya da korna kimliği eklersen sunucunun da öğrenmesi gerekir; Claude'a "garaja parça ekle" demen yeter.
+- Metinler: `src/content.js` içinde `AUDIO_UI`, `GARAGE_UI`, `HORN_UI`.
+
 ## Performans ve grafik ayarı
 
 Menü → ⚙️ Grafik ile dört seçenek var:
@@ -266,6 +313,12 @@ src/ui/race-hud.js      Yarış göstergesi, geri sayım, drift sayacı, sonuç 
 src/ui/panels/races.js  Yarışlar paneli (pistler, bahisli yarışlar, drift tablosu)
 src/config/graphics.js  Grafik kademeleri (Düşük/Orta/Yüksek), dinamik çözünürlük eşikleri
 src/ui/perf-meter.js    ?perf=1 performans göstergesi
+src/audio/              Sesler (Web Audio, hepsi sentez): motor/lastik/çarpma/ortam, hazır kornalar, korna kaydı ve korna bankası
+src/config/audio.js     Ses seviyeleri, korna yarıçapı, spam sınırı, kayıt süresi
+src/config/garage.js    Garaj renkleri ve parçaları (jant, spoiler, korna)
+src/garage/             Tasarım doğrulama ve kaydetme
+src/ui/panels/garage.js Garaj ekranı (canlı önizleme + korna kaydı)
+src/ui/panels/sound.js  Ses ayarı paneli
 docs/yol-haritasi.md    Aşama 3–10 yol haritası (planların kaynağı)
 docs/tasarim/nova-edge/ Nova Edge imza tasarım sistemi (ileride arayüze uygulanacak)
 handoff.md              Oturum devri: hedef, durum, dosyalar, değişenler, başarısızlar, sıradaki adım

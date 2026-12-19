@@ -2,7 +2,7 @@
 
 > Her iş bitiminde güncellenir. Yeni bir oturum (ya da sohbet özetlendiğinde) önce bu
 > dosyayı, sonra `docs/yol-haritasi.md` ve `README.md`'yi okumalı.
-> Son güncelleme: 2026-12-19 (optimizasyon turu bitti)
+> Son güncelleme: 2026-12-19 (Aşama 6 bitti)
 
 ## 01 HEDEF
 Arkadaş grubunun 80'ler neon, izometrik 2.5D şehir PWA'sı "Neon Sahil"i yol haritasındaki
@@ -10,83 +10,122 @@ aşamalarla (`docs/yol-haritasi.md`, Aşama 3 → 10) tamamlamak. Her seferinde 
 önce plan → kullanıcı onayı → kod → deploy → security advisor temiz → README rehberi →
 test listesi → bu dosyayı güncelle.
 
-Sıra (kullanıcı onayladı, 2026-12-19): **Optimizasyon (bitti)** → **Aşama 6 — Ses, garaj ve
-kişisel kornalar** (plan onaylı, görevler S6-1…S6-5) → **SONRA: Nova Edge imza tasarımı**
-(ayrı plan + onay; yapı Nova Edge'e benzer, renkler Vice City kalır).
+Sıra (kullanıcı onayladı, 2026-12-19): Optimizasyon (bitti) → Aşama 6 (bitti) →
+**SONRA: Nova Edge imza tasarımı** (ayrı plan + onay; yapı Nova Edge'e benzer, renkler Vice City kalır)
+→ yol haritasında Aşama 7.
 
 ## 02 ŞU ANKİ DURUM
-- Aşama 1–5 ve optimizasyon turu canlıda: https://neon-sahil-eight.vercel.app
-  Son deploy `dpl_BavvL5h1L3X4sDf93rYaQDGJs19L` READY (commit `6c3c936`).
-- Optimizasyon sonuçları (swiftshader, 390×844):
-  - Yüksek + 2× çözünürlük: 23 FPS → dinamik çözünürlük 1.25×'e inince 54 FPS.
-  - Orta: 1.25×'te 52–54 FPS'te sabitlendi (gidip gelme yok).
-  - Çizim/sn: sürüşte 60, boşta 30, panel açıkken 20.
-  - Canlı: şehir parçası giriş ekranında iniyor; giriş → şehir hazır 2,6 sn; konsol hatası yok.
-- Supabase: security advisor yalnız bilinen INFO/WARN; performance yalnız 2 kullanılmayan index INFO.
-- **Geçici test üyesi var:** "Test Bir" (`t1.city.test@example.com`, şifre scratchpad `passD`).
-  Aşama 6 testleri (korna yakınlığı için 2 kullanıcı) için bırakıldı. Aşama 6 sonunda
-  kullanıcıyı ve tüm verisini (storage dahil) **sil**; davet satırı `private.invites` id
-  `fd19582a-f12d-47a1-bcae-06f1f36d031f`.
-- Kullanıcının elle yapacakları hâlâ açık: telefonda bildirimleri yeniden açmak, GitHub reposunu private yapmak.
+- Aşama 1–6 canlıda: https://neon-sahil-eight.vercel.app
+  - Aşama 6 deploy'u `dpl_8B7dqrAsnS2UE3KcDiWmSavuQtqZ` READY (commit `2c93ba1`). README/handoff commit'i de ayrıca deploy olur.
+- Canlı duman testi geçti: `Permissions-Policy: microphone=(self)`, dokunuşla ses `running`,
+  korna butonu 52×52, Menü'de Garaj ve Ses var, garajın korna sekmesi açılıyor, konsol hatası yok.
+- Geliştirme ortamındaki 2 kullanıcılı test (`s6.mjs`) 390×844 ve 844×390'da tamamen geçti.
+  Kapsadığı adımlar:
+  - Dokunuşla ses açılıyor.
+  - A kornaya basınca B duyuyor (12 m), 80 m'de duymuyor.
+  - Spam sınırı çalışıyor: art arda 3 basış → `[true,false,false]`.
+  - Ses ayarı localStorage'a yazılıyor.
+  - Garaj: renk, neon, jant, spoiler ve plaka seçimi; kaydet → B, A'nın yeni tasarımını canlı görüyor.
+  - Küfürlü plaka reddediliyor.
+  - Sahte mikrofonla kayıt, "Bunu kullan" → B, A'nın 2,38 sn'lik kaydını çalıyor.
+- Sunucu kuralları testi (`sec6.mjs`) 23/23 geçti. Kapsadığı kurallar:
+  - Tasarım doğrulaması, plaka uzunluğu, HTML ve küfür, doğrudan insert reddi.
+  - Bucket: başka klasör, 200 KB üstü ve yanlış tür reddediliyor.
+  - `horn_save`: olmayan dosya, uzun süre ve başkasının yolu reddediliyor.
+- Supabase güvenlik raporu: değişmedi; yalnız bilinen 4 INFO (private tablolar) ve sızdırılmış şifre WARN'ı (Pro özelliği) var.
+  Performans: 2 kullanılmayan index INFO.
+- Test üyeleri **silindi**: "Test Bir", "Test İki", davet satırları, kornalar klasöründeki dosya.
+  Veritabanında tek üye `mustafa` var; car_designs/horns/kornalar boş.
+- Kullanıcının elle yapacakları hâlâ açık:
+  - Telefonda bildirimleri yeniden açmak.
+  - GitHub reposunu private yapmak.
+  - Aşama 6'yı gerçek telefonda denemek (özellikle iPhone mikrofon ve ses).
 
 ## 03 İLGİLİ DOSYALAR
-- Yol haritası: `docs/yol-haritasi.md` (kullanıcının belgesi, kaynak bu)
-- Kullanım rehberi + proje yapısı: `README.md`
-- Claude izinleri: `.claude/settings.json` (Supabase MCP öneki bu oturumda `mcp__Supabase__`)
-- Optimizasyon için: `src/config/graphics.js`, `src/game/engine.js`, `src/city/markers.js`,
-  `src/ui/race-hud.js`, `src/ui/hud.js`, `src/ui/panels/graphics.js`, `src/main.js`,
-  `src/styles/{base,ui,city}.css`, `src/city/textures.js`
-- Aşama 6 için: `src/city/car-model.js`, `src/city/index.js` (uzak arabalar),
-  `src/game/multiplayer.js` (`sehir:canli` broadcast), `src/ui/splash.js` (ses kilidi),
-  `src/ui/hud.js` (menü), `src/content.js`, `vercel.json` (mikrofon izni), yeni migration
-- Kullanıcının imza tasarım sistemi: `docs/tasarim/nova-edge/` (README + tokens.css)
-- Ölçüm aracı (repoda değil): `/tmp/claude-0/s/497919235703/scratchpad/perfharness/`
-  (proje köküne `.perf/` olarak kopyalanıp `vite` ile açılır; girişsiz sahne istatistiği)
+- Yol haritası: `docs/yol-haritasi.md` (kaynak bu). Kullanım rehberi: `README.md` ("Ses, garaj ve kişisel korna — Aşama 6").
+- Claude izinleri: `.claude/settings.json` (Supabase MCP öneki bu oturumda `mcp__Supabase__`).
+- Aşama 6:
+  - DB: `supabase/migrations/20261219100000_asama6_garaj_korna.sql`
+    - `car_designs`, `horns`, bucket `kornalar`.
+    - `private.garage_save`, `horn_save`, `horn_delete` ve public sarmalayıcıları.
+  - Ses: `src/audio/core.js` (bağlam, kilit açma, ayarlar `ns_audio`, arka planda durdurma)
+    - `src/audio/city-sounds.js`: motor, lastik, çarpma, neon, dalga, `setRain()` (Aşama 10 için hazır).
+    - `src/audio/horns.js`: 5 hazır korna.
+    - `src/audio/horn-bank.js`: önceden yükleme, Cache Storage `ns-horns-v1`, çözülemezse hazır kornaya düşer.
+    - `src/audio/recorder.js`: MediaRecorder.
+  - Garaj:
+    - `src/config/garage.js`: listeler SQL ile aynı olmalı.
+    - `src/garage/design.js`, `src/garage/data.js`.
+    - `src/city/car-model.js`: `makeCar(design)`, `applyDesign`, `setShowroom`, `disposeCar`.
+    - `src/ui/panels/garage.js`.
+    - `src/game/camera.js`: `showroom()`.
+  - Şehir: `src/city/index.js` (`designFor`, `syncDesigns`, `hearHorn`, `honk`, `previewDesign`), `src/city/data.js` (`car_designs`, `horns` yükleyicileri).
+  - `src/game/multiplayer.js`: `korna` yayını, `sendHorn`, `retrack`.
+  - Arayüz:
+    - `src/ui/hud.js`: 📯 butonu, Menü → Garaj/Ses.
+    - `src/ui/panels/sound.js`.
+    - `src/styles/city.css`: `.hud-horn`, `.garage`, `.snd-*`.
+  - Metinler: `src/content.js` → `AUDIO_UI`, `GARAGE_UI`, `HORN_UI`, yeni `ERRORS`. Ayar: `src/config/audio.js`.
+- Kullanıcının imza tasarım sistemi: `docs/tasarim/nova-edge/` (README + tokens.css).
+- Test betikleri (repoda değil, scratchpad): `s6.mjs` (2 kullanıcı, DEV), `s6live.mjs` (canlı DOM), `sec6.mjs` (RPC/bucket),
+  `signup2.mjs`, `cleanup6.mjs`. Yeni test kullanıcısı için davet: `private.invites`'a `private.hash_token(token)` ile satır
+  eklenip `davet-kabul` fonksiyonu çağrılır. İş bitince kullanıcı, davet satırı ve storage silinir.
 
 ## 04 NELER DEĞİŞTİ
-Optimizasyon turu (commit `76c6a8e` … `6c3c936`):
-- **Opt 1** `src/config/graphics.js`, `src/game/engine.js`, `src/ui/panels/graphics.js`, `src/city/world.js`:
-  Düşük/Orta/Yüksek; dinamik çözünürlük (`DYN_RES`), işe yaramıyorsa kilitlenir (`dynLocked`);
-  otomatikte dipte de yavaşsa alt kademe. Telefonlar Orta başlar.
-- **Opt 2** `engine.limitFps(sebep, fps)`; `src/city/index.js` boşta 30 ('bosta'), `src/ui/hud.js` panel 20 ('panel').
-- **Opt 3** `html[data-gfx]` özniteliği; blur sadece Yüksek'te. Neredeyse opak panellerde blur kaldırıldı.
-- **Opt 4** `markers.js` 3 malzemenin hepsi dispose; `race-hud.js` sadece değişince yazar.
-- **Opt 5** `main.js` `loadCityChunks()/prefetchCity()`; `engine.compile()` artık async (compileAsync);
-  Düşük'te zemin dokusu 1024 px.
-- **Opt 6** `src/ui/perf-meter.js` (`?perf=1` / `?perf=0`, localStorage `ns_perf`).
-- README: "Performans ve grafik ayarı" bölümü + yapı listesine yeni dosyalar.
-- Önceki: `.claude/settings.json`, `docs/yol-haritasi.md`, `docs/tasarim/nova-edge/`, bu dosya.
+Aşama 6 (commit `afeb5f7` … `2c93ba1` + README/handoff):
+- **DB** `asama6_garaj_korna` uygulandı:
+  - Tasarım ≤2 KB, anahtar listesi sabit, tipler kontrol ediliyor.
+  - Plaka 1–9 karakter, `clean_text` ile süzülüyor.
+  - Kaydedince `profiles.color` = gövde rengi.
+  - Korna yolu `<uid>/<zaman>.(m4a|aac|webm|ogg)`, dosya var olmalı, ≤200 KB, 200–2600 ms.
+  - Realtime yayınına iki tablo eklendi.
+- **Ses:** Web Audio sentezi, ses dosyası yok.
+  - Açılış dokunuşunda `pointerup/touchend/click` ile kilit açılıyor (iOS dokunuşun bitişini ister).
+  - `navigator.audioSession.type='ambient'`: Spotify'la karışır, sessiz anahtarına uyar.
+  - Sekme gizlenince `suspend` oluyor; şehir durursa (tam ekran sohbet) 400 ms sonra sesler kısılıyor.
+  - Parametreler ~20/sn güncelleniyor.
+- **Garaj:** ikinci 3D bağlam yok; şehir donuyor ve kamera `showroom` yörüngesine geçiyor.
+  - `setViewOffset` arabayı panelin dışında kalan alana kaydırıyor.
+  - 30 FPS sınırı ('garaj').
+  - Arabada emissive (gece rengi okunsun: normal 0,16, garajda 0,42; ışık eklemek tüm shader'ları yeniden derletirdi).
+  - Jant/spoiler birleşik geometri olarak (bileşim başına) önbellekte; plaka araba başına canvas dokusu.
+  - Uzak arabalar yeniden kurulmadan `applyDesign` ile güncelleniyor; ayrılan arabanın kaynakları `disposeCar` ile bırakılıyor.
+- **Korna:** gönderende 1,5 sn sınır, alıcıda gönderen başına 1,4 sn.
+  - Yalnız presence'taki göndericiden kabul ediliyor.
+  - Mesafe alıcının gördüğü konumdan hesaplanıyor; ses 40 m'de kısılıyor.
+  - Kayıt sonrası "Bunu kullan" korna seçimini de kalıcı olarak "kendi" yapıyor.
+- `vercel.json` `microphone=(self)`. Yarış hayaletinde plaka yok.
+- Paket boyutu (gzip): index 72,5 KB, city 181,6 KB (+7), hud 31,3 KB (+4).
 
 ## 05 BAŞARISIZ + NEDENİ
 *Yanlış varsayım: elendi* — aynı hataya tekrar düşmemek için.
-- **"Yol haritası sohbet kaydında kalır"** → yanlış. Uzun sohbet özetlenince metin kayboldu,
-  6. aşamanın içeriği bilinemedi. Çözüm: `docs/yol-haritasi.md` + bu dosya.
-- **"Supabase araçları `mcp__claude_ai_Supabase__` adıyla görünür"** → bu oturumda yanlış;
-  gerçek önek `mcp__Supabase__`. Kural buna göre yazıldı.
-- **"`execute_sql` içinde `begin … rollback` geri alır"** → yanlış; her ifade kalıcı işlendi.
-  Bir test yarışı bitip gerçek grup sohbetine "Test Bir kazandı" mesajı düştü (silindi, push
-  gitmedi). Kural: test verisini gerçek tablolara yazma; yazarsan hemen elle sil.
-- **"GitHub reposunu proxy üzerinden private yapabilirim"** → yanlış; "Repository settings
-  writes are not permitted through this proxy". Kullanıcı elle yapmalı.
-- **"Headless Chromium push aboneliği alır"** → yanlış (Google push sunucusu izinli değil);
-  sahte FCM uç noktasıyla test edilir.
-- **"Drift puan oranı yeterli"** → yanlış çıktı (2,6 sn'de 40 aura, hiç kayıt yok);
-  `scoreScale 2.5` ve sunucu sınırı 750/sn yapıldı.
-- **"swiftshader FPS'i gerçek telefonu gösterir"** → yanlış; yazılımsal GPU. Gerçek FPS için
-  telefonda ölçüm gerekir (`?perf=1`).
-- **"`hardwareConcurrency ≤ 4` zayıf telefonu ayırır"** → yanlış; neredeyse her telefon 8 çekirdekli,
-  hepsi Yüksek + 2× başlıyordu. Artık dokunmatik cihaz → Orta.
-- **"Kare sınırı panel açılıp kapanınca bir kez ayarlanır"** → yanlış; panelden fotoğraf moduna
-  geçişte `open` değişmiyor, 20 FPS fotoğraf modunda kalıyordu. Sınır her karede hesaplanıyor.
-- **"Yüksek'e özel CSS kuralı sadece blur ekler"** → `html[data-gfx] .x { background }` özgüllüğü
-  `.ph-chip[aria-pressed]` gibi durum kurallarını eziyordu; yüksek kurallarında yalnız blur var.
-- **"Canlı sitede `window.__city` ile test edilir"** → yanlış; sadece geliştirmede var. Canlı test
-  DOM üzerinden yapılır (`optlive.mjs`).
+- **"Yol haritası sohbet kaydında kalır"** → yanlış. Uzun sohbet özetlenince metin kayboldu. Çözüm: `docs/yol-haritasi.md` + bu dosya.
+- **"Supabase araçları `mcp__claude_ai_Supabase__` adıyla görünür"** → yanlış; gerçek önek `mcp__Supabase__`.
+- **"`execute_sql` içinde `begin … rollback` geri alır"** → yanlış; her ifade kalıcı. Test verisini gerçek tablolara yazma; yazarsan hemen sil.
+- **"GitHub reposunu proxy üzerinden private yapabilirim"** → yanlış; kullanıcı elle yapmalı.
+- **"Headless Chromium push aboneliği alır"** → yanlış; sahte FCM uç noktasıyla test edilir.
+- **"swiftshader FPS'i gerçek telefonu gösterir"** → yanlış; gerçek FPS için telefonda `?perf=1`.
+- **"`hardwareConcurrency ≤ 4` zayıf telefonu ayırır"** → yanlış; dokunmatik cihaz → Orta.
+- **"Kare sınırı panel açılıp kapanınca bir kez ayarlanır"** → yanlış; her karede hesaplanıyor.
+- **"Yüksek'e özel CSS kuralı sadece blur ekler"** → özgüllük durum kurallarını eziyordu; yüksek kurallarında yalnız blur var.
+- **"Canlı sitede `window.__city` ile test edilir"** → yanlış; sadece geliştirmede var. Canlıda DOM testi.
+- **"apply_migration ilk denemede uygulanır"** → ilk deneme "Migration was declined" döndü.
+  Tekrar denenmedi, kullanıcıya soruldu; onaydan sonra uygulandı. Reddedilirse sor, tekrar etme.
+- **"Kaydet butonu her seçimde render ile güncellenir"** → plaka yazarken render çağrılmadığı için buton pasif kalıyordu;
+  artık her önizlemede (`preview()`) güncelleniyor.
+- **"Kayıt yapan kişi Kaydet'e de basar"** → basmayıp ✕ ile çıkınca korna seçimi eski hazır kornada kalıyordu;
+  "Bunu kullan" seçimi de kaydediyor.
+- **"Gece arabanın rengi görünür"** → Lambert + gece ışığında gövde koyu lacivertti; garajda renk seçimi anlamsızdı. Emissive eklendi.
+- **"Testte aynı tasarımı tekrar kaydetmek"** → değişiklik yoksa Kaydet bilerek pasif; test her koşuda farklı renk seçiyor.
+- **"pointerdown iOS'ta sesi açar"** → yanlış; iOS yalnız touchend/click'i kullanıcı izni sayar. Kilit `pointerup/touchend/click/keydown`'da.
 
 ## 06 SIRADAKİ ADIM
-1. Aşama 6 başlıyor (plan onaylı): S6-1 migration `asama6_garaj_korna` → S6-2 ses →
-   S6-3 garaj → S6-4 korna → S6-5 teslim. Plan ayrıntısı: kullanıcıya sunulan plan
-   (car_designs ≤2 KB + RPC doğrulama; horns + private `kornalar` bucket ≤200 KB;
-   korna 40 m, 1,5 sn spam sınırı, `sehir:canli` broadcast; vercel.json mikrofon=self).
-2. Aşama 6 sonunda test üyesini sil, deploy, advisor, README, test listesi, bu dosya.
-3. Sonra Nova Edge tasarımı için plan yaz ve onay bekle.
+1. Kullanıcı Aşama 6'yı telefonda dener (test listesi sohbette).
+   - iPhone'da sorun çıkarsa önce sessiz anahtarı, Ayarlar → Safari → Mikrofon iznine bakılır.
+   - Bir kayıt başka telefonda çözülemiyorsa (iPhone ↔ Android) o kişide hazır korna çalar; bu beklenen davranış.
+2. **Nova Edge tasarımı:** önce plan yaz ve onay bekle. Plan şunları kapsamalı:
+   - Yazı tipleri `@fontsource`'tan yerel olacak (CSP Google'ı engeller).
+   - Turuncu kuralı, radius 0, 1,5 px çizgiler, eğik butonlar.
+   - Renkler Vice City paleti olarak kalacak.
+   - Panellerin, HUD'un ve garajın yeniden giydirilmesi.
+3. Sonra yol haritasında Aşama 7 (planı `docs/yol-haritasi.md`'den al, onay bekle).
