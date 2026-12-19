@@ -224,8 +224,12 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
   applyEnv();
   let envTimer = 0;
 
+  // CSS ağır efektleri (cam bulanıklığı) kademeye göre açar/kapatır
+  const setGfxAttr = (v) => { document.documentElement.dataset.gfx = v; };
+  setGfxAttr(quality);
   engine.onQuality((nq) => {
     quality = nq;
+    setGfxAttr(nq);
     traffic.setCounts(q().npc, q().boats);
     world.setQuality(nq);
     world.applyEnv(env);
@@ -360,6 +364,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
       window.removeEventListener('pointermove', markTouch);
       window.removeEventListener('keydown', markTouch);
       window.removeEventListener('wheel', markTouch);
+      delete document.documentElement.dataset.gfx;
       offData();
       offGestures();
       unsubscribeCityData();
