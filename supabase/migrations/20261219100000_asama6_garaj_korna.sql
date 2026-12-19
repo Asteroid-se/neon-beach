@@ -1,4 +1,3 @@
--- DURUM: henüz veritabanına UYGULANMADI (onay ekranında reddedildi, kullanıcı kararı bekleniyor).
 -- Aşama 6: garaj (araba tasarımı) ve kişisel kornalar.
 -- Yazma işlemleri sadece RPC ile (private, security definer, sabit search_path); istemciye güvenilmez.
 -- Seçenek listeleri src/config/garage.js ile aynı olmalı (birini değiştirirsen ötekini de).
