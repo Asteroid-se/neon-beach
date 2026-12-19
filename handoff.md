@@ -2,7 +2,7 @@
 
 > Her iş bitiminde güncellenir. Yeni bir oturum (ya da sohbet özetlendiğinde) önce bu
 > dosyayı, sonra `docs/yol-haritasi.md` ve `README.md`'yi okumalı.
-> Son güncelleme: 2026-12-19
+> Son güncelleme: 2026-12-19 (optimizasyon turu bitti)
 
 ## 01 HEDEF
 Arkadaş grubunun 80'ler neon, izometrik 2.5D şehir PWA'sı "Neon Sahil"i yol haritasındaki
@@ -10,25 +10,24 @@ aşamalarla (`docs/yol-haritasi.md`, Aşama 3 → 10) tamamlamak. Her seferinde 
 önce plan → kullanıcı onayı → kod → deploy → security advisor temiz → README rehberi →
 test listesi → bu dosyayı güncelle.
 
-Şu anki ara hedef: 6. aşamadan önce **optimizasyon turu** (görev listesi Opt 1–6),
-ardından **Aşama 6 — Ses, garaj ve kişisel kornalar**. İkisi de **onaylandı** (2026-12-19).
-En sonda (Aşama 6'dan sonra, ayrı plan + onayla): **Nova Edge imza tasarımı** arayüze
-uygulanacak — yapı Nova Edge'e benzer, renkler Vice City kalır.
+Sıra (kullanıcı onayladı, 2026-12-19): **Optimizasyon (bitti)** → **Aşama 6 — Ses, garaj ve
+kişisel kornalar** (plan onaylı, görevler S6-1…S6-5) → **SONRA: Nova Edge imza tasarımı**
+(ayrı plan + onay; yapı Nova Edge'e benzer, renkler Vice City kalır).
 
 ## 02 ŞU ANKİ DURUM
-- Aşama 1–5 (5A kamera, 5B yarış/drift) bitti, canlıda: https://neon-sahil-eight.vercel.app
-- Son commit'ler: `4f73574` (.claude/settings.json), `200da91` (README 5B). Son deploy READY.
-- Supabase `neon-sahil` (ref `cifqkfomcfkzqfnfhvcf`): security advisor'da yalnız bilinçli
-  INFO/WARN'lar var (private tablolarda politika yok; sızdırılmış şifre koruması Pro'ya özel).
-  Performance advisor'da yalnız 2 "kullanılmayan index" INFO'su (veri az olduğu için).
-- Veritabanında gerçek veri: 1 üye (mustafa, admin), 2 billboard. Test kullanıcısı yok.
-- Push aboneliği 0: kullanıcı telefonda bildirimleri yeniden açmalı.
-- GitHub reposu hâlâ public olabilir: kullanıcı elle private yapmalı (proxy izin vermiyor).
-- Optimizasyon ölçümü yapıldı (2026-12-19), henüz kod değişmedi:
-  - Sahne: 30–37 çizim çağrısı, 17–27 bin üçgen (hafif).
-  - Paketler (gzip): giriş 71 KB, şehir/three.js 174 KB, HUD 27 KB.
-  - Asıl kazanç alanları: çözünürlük kademesi, boşta kare hızı, buton blur'u,
-    işaret malzemesi sızıntısı, açılışta önden indirme.
+- Aşama 1–5 ve optimizasyon turu canlıda: https://neon-sahil-eight.vercel.app
+  Son deploy `dpl_BavvL5h1L3X4sDf93rYaQDGJs19L` READY (commit `6c3c936`).
+- Optimizasyon sonuçları (swiftshader, 390×844):
+  - Yüksek + 2× çözünürlük: 23 FPS → dinamik çözünürlük 1.25×'e inince 54 FPS.
+  - Orta: 1.25×'te 52–54 FPS'te sabitlendi (gidip gelme yok).
+  - Çizim/sn: sürüşte 60, boşta 30, panel açıkken 20.
+  - Canlı: şehir parçası giriş ekranında iniyor; giriş → şehir hazır 2,6 sn; konsol hatası yok.
+- Supabase: security advisor yalnız bilinen INFO/WARN; performance yalnız 2 kullanılmayan index INFO.
+- **Geçici test üyesi var:** "Test Bir" (`t1.city.test@example.com`, şifre scratchpad `passD`).
+  Aşama 6 testleri (korna yakınlığı için 2 kullanıcı) için bırakıldı. Aşama 6 sonunda
+  kullanıcıyı ve tüm verisini (storage dahil) **sil**; davet satırı `private.invites` id
+  `fd19582a-f12d-47a1-bcae-06f1f36d031f`.
+- Kullanıcının elle yapacakları hâlâ açık: telefonda bildirimleri yeniden açmak, GitHub reposunu private yapmak.
 
 ## 03 İLGİLİ DOSYALAR
 - Yol haritası: `docs/yol-haritasi.md` (kullanıcının belgesi, kaynak bu)
@@ -45,12 +44,18 @@ uygulanacak — yapı Nova Edge'e benzer, renkler Vice City kalır.
   (proje köküne `.perf/` olarak kopyalanıp `vite` ile açılır; girişsiz sahne istatistiği)
 
 ## 04 NELER DEĞİŞTİ
-- `.claude/settings.json` eklendi: `mcp__Supabase__*` izinli; `pause_project`,
-  `reset_branch`, `delete_branch` her zaman sorulur.
-- `docs/yol-haritasi.md` eklendi (yol haritası artık repoda; özetlerde kaybolmaz).
-- `handoff.md` eklendi (bu dosya).
-- Görev listesine optimizasyon (Opt 1–6), Aşama 6 (S6-1…5) ve en sona Nova Edge tasarımı eklendi.
-- `docs/tasarim/nova-edge/` eklendi (kullanıcının tasarım sistemi).
+Optimizasyon turu (commit `76c6a8e` … `6c3c936`):
+- **Opt 1** `src/config/graphics.js`, `src/game/engine.js`, `src/ui/panels/graphics.js`, `src/city/world.js`:
+  Düşük/Orta/Yüksek; dinamik çözünürlük (`DYN_RES`), işe yaramıyorsa kilitlenir (`dynLocked`);
+  otomatikte dipte de yavaşsa alt kademe. Telefonlar Orta başlar.
+- **Opt 2** `engine.limitFps(sebep, fps)`; `src/city/index.js` boşta 30 ('bosta'), `src/ui/hud.js` panel 20 ('panel').
+- **Opt 3** `html[data-gfx]` özniteliği; blur sadece Yüksek'te. Neredeyse opak panellerde blur kaldırıldı.
+- **Opt 4** `markers.js` 3 malzemenin hepsi dispose; `race-hud.js` sadece değişince yazar.
+- **Opt 5** `main.js` `loadCityChunks()/prefetchCity()`; `engine.compile()` artık async (compileAsync);
+  Düşük'te zemin dokusu 1024 px.
+- **Opt 6** `src/ui/perf-meter.js` (`?perf=1` / `?perf=0`, localStorage `ns_perf`).
+- README: "Performans ve grafik ayarı" bölümü + yapı listesine yeni dosyalar.
+- Önceki: `.claude/settings.json`, `docs/yol-haritasi.md`, `docs/tasarim/nova-edge/`, bu dosya.
 
 ## 05 BAŞARISIZ + NEDENİ
 *Yanlış varsayım: elendi* — aynı hataya tekrar düşmemek için.
@@ -68,10 +73,20 @@ uygulanacak — yapı Nova Edge'e benzer, renkler Vice City kalır.
 - **"Drift puan oranı yeterli"** → yanlış çıktı (2,6 sn'de 40 aura, hiç kayıt yok);
   `scoreScale 2.5` ve sunucu sınırı 750/sn yapıldı.
 - **"swiftshader FPS'i gerçek telefonu gösterir"** → yanlış; yazılımsal GPU. Gerçek FPS için
-  telefonda ölçüm gerekir (Opt 6: `?perf=1`).
+  telefonda ölçüm gerekir (`?perf=1`).
+- **"`hardwareConcurrency ≤ 4` zayıf telefonu ayırır"** → yanlış; neredeyse her telefon 8 çekirdekli,
+  hepsi Yüksek + 2× başlıyordu. Artık dokunmatik cihaz → Orta.
+- **"Kare sınırı panel açılıp kapanınca bir kez ayarlanır"** → yanlış; panelden fotoğraf moduna
+  geçişte `open` değişmiyor, 20 FPS fotoğraf modunda kalıyordu. Sınır her karede hesaplanıyor.
+- **"Yüksek'e özel CSS kuralı sadece blur ekler"** → `html[data-gfx] .x { background }` özgüllüğü
+  `.ph-chip[aria-pressed]` gibi durum kurallarını eziyordu; yüksek kurallarında yalnız blur var.
+- **"Canlı sitede `window.__city` ile test edilir"** → yanlış; sadece geliştirmede var. Canlı test
+  DOM üzerinden yapılır (`optlive.mjs`).
 
 ## 06 SIRADAKİ ADIM
-1. Onay alındı. Sıra: Opt 1–6 → Aşama 6 (S6-1…S6-5) → SONRA: Nova Edge tasarımı.
-2. Opt 1'den başla; her görev bitince commit (Türkçe), sonunda deploy,
-   advisor, README "Performans" bölümü, test listesi, bu dosyayı güncelle.
-3. Ardından Aşama 6: migration (`asama6_garaj_korna`), ses, garaj, korna.
+1. Aşama 6 başlıyor (plan onaylı): S6-1 migration `asama6_garaj_korna` → S6-2 ses →
+   S6-3 garaj → S6-4 korna → S6-5 teslim. Plan ayrıntısı: kullanıcıya sunulan plan
+   (car_designs ≤2 KB + RPC doğrulama; horns + private `kornalar` bucket ≤200 KB;
+   korna 40 m, 1,5 sn spam sınırı, `sehir:canli` broadcast; vercel.json mikrofon=self).
+2. Aşama 6 sonunda test üyesini sil, deploy, advisor, README, test listesi, bu dosya.
+3. Sonra Nova Edge tasarımı için plan yaz ve onay bekle.
