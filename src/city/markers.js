@@ -33,14 +33,17 @@ export function createMarkers({ glowTex }) {
     g.add(ring, disc, icon);
     if (small) ring.scale.setScalar(0.7);
     group.add(g);
-    items.set(id, { id, obj: g, icon, ring, x, z, radius, label, action, emoji, color, phase: Math.random() * 6 });
+    items.set(id, { id, obj: g, icon, ring, disc, x, z, radius, label, action, emoji, color, phase: Math.random() * 6 });
   }
 
   function remove(id) {
     const it = items.get(id);
     if (!it) return;
     group.remove(it.obj);
+    // her işaretin kendi malzemeleri var (dokular önbellekte, paylaşılıyor: onlara dokunma)
     it.ring.material.dispose();
+    it.disc.material.dispose();
+    it.icon.material.dispose();
     items.delete(id);
   }
 

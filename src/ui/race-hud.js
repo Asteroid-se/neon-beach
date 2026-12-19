@@ -68,27 +68,45 @@ export function createRaceHud(cityApi, { onAgain } = {}) {
     else if (e.type === 'break') { dflash(pick(DRIFT_UI.broke), 'bad'); }
   });
 
+  // Sadece değişince yaz: her karede DOM'a dokunmak yerleşimi (layout) tetikler
+  const setText = (node, v) => { if (node.textContent !== v) node.textContent = v; };
+  const setHidden = (node, v) => { if (node.hidden !== v) node.hidden = v; };
+  const lapEl = el('span'), gateEl = el('span'), bestEl = el('span'), ghostEl = el('span', { class: 'rh-ghost' });
+  const trackEl = el('span');
+  mount(infoEl, trackEl, lapEl, gateEl, bestEl, ghostEl);
+
   let tick = 0;
+  let lastScore = -1, lastMult = -1, lastLive = null;
   on('frame', ({ drift, race }) => {
-    // drift sayacı her karede (akıcı), yarış 3 karede bir
+    // drift sayacı: değer değiştikçe
     if (drift && drift.score > 0) {
-      driftEl.hidden = false;
-      driftScore.textContent = fmtAura(drift.score);
-      driftMult.textContent = drift.mult > 1 ? `×${drift.mult}` : '';
-      driftEl.classList.toggle('live', drift.drifting);
-    } else driftEl.hidden = true;
+      setHidden(driftEl, false);
+      if (drift.score !== lastScore) { lastScore = drift.score; driftScore.textContent = fmtAura(drift.score); }
+      if (drift.mult !== lastMult) { lastMult = drift.mult; driftMult.textContent = drift.mult > 1 ? `×${drift.mult}` : ''; }
+      if (drift.drifting !== lastLive) { lastLive = drift.drifting; driftEl.classList.toggle('live', drift.drifting); }
+    } else if (!driftEl.hidden) { driftEl.hidden = true; lastScore = -1; }
     if (!race || (tick++ % 3)) return;
-    if (race.phase === 'countdown') { timeEl.textContent = '0.00'; mount(infoEl, el('span', { text: `${race.track.emoji} ${race.track.name}` })); return; }
-    timeEl.textContent = fmtTime(race.time);
+    const counting = race.phase === 'countdown';
+    setHidden(trackEl, !counting);
+    setHidden(lapEl, counting); setHidden(gateEl, counting);
+    if (counting) {
+      setText(timeEl, '0.00');
+      setText(trackEl, `${race.track.emoji} ${race.track.name}`);
+      setHidden(bestEl, true); setHidden(ghostEl, true);
+      return;
+    }
+    setText(timeEl, fmtTime(race.time));
     timeEl.classList.toggle('pen', race.penalty > 0);
-    mount(infoEl,
-      el('span', { text: RACE_UI.lap(race.lapNo) }),
-      el('span', { text: RACE_UI.gate(Math.max(0, race.gate), race.gates) }),
-      race.best !== null ? el('span', { text: `${RACE_UI.best} ${fmtTime(race.best)}` }) : null,
-      race.ghostMs !== null && race.ghostMs !== undefined ? el('span', { class: 'rh-ghost', text: `👻 ${fmtTime(race.ghostMs)}` }) : null,
-    );
-    warnEl.hidden = !(race.off || race.invalid);
-    warnEl.textContent = race.invalid ? RACE_UI.invalid : RACE_UI.offTrack;
+    setText(lapEl, RACE_UI.lap(race.lapNo));
+    setText(gateEl, RACE_UI.gate(Math.max(0, race.gate), race.gates));
+    const hasBest = race.best !== null;
+    setHidden(bestEl, !hasBest);
+    if (hasBest) setText(bestEl, `${RACE_UI.best} ${fmtTime(race.best)}`);
+    const hasGhost = race.ghostMs !== null && race.ghostMs !== undefined;
+    setHidden(ghostEl, !hasGhost);
+    if (hasGhost) setText(ghostEl, `👻 ${fmtTime(race.ghostMs)}`);
+    setHidden(warnEl, !(race.off || race.invalid));
+    setText(warnEl, race.invalid ? RACE_UI.invalid : RACE_UI.offTrack);
     warnEl.classList.toggle('bad', !!race.invalid);
   });
 
