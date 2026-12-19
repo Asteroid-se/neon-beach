@@ -9,12 +9,12 @@ import { createTraffic } from './traffic.js';
 import { createSafehouses } from './safehouses.js';
 import { createMarkers } from './markers.js';
 import { createBillboards } from './billboards.js';
-import { makeCar } from './car-model.js';
+import { makeCar, applyDesign, disposeCar } from './car-model.js';
 import { labelCanvas, canvasTexture } from './textures.js';
 import { buildColliders, PLOTS, PLACES, regionAt, isDrivable, placePos } from './map.js';
 import { environmentAt, istanbulHour } from './daycycle.js';
 import { initialQuality, QUALITY } from '../config/graphics.js';
-import { city, loadCityData, subscribeCityData, unsubscribeCityData, onCityData, wantedStars, safehouseOf } from './data.js';
+import { city, loadCityData, subscribeCityData, unsubscribeCityData, onCityData, wantedStars, safehouseOf, designRow, memberById } from './data.js';
 import { state } from '../lib/state.js';
 import { vibrate } from '../lib/device.js';
 import { PLACE_NAMES } from '../content.js';
@@ -24,6 +24,10 @@ import { createRace } from '../race/race.js';
 import { createDrift } from '../race/drift.js';
 import { submitDrift, latestFinishedRace } from '../race/data.js';
 import { TRACKS, trackGates } from '../config/race.js';
+import { createCitySounds } from '../audio/city-sounds.js';
+import { startHornBank, playHornOf } from '../audio/horn-bank.js';
+import { normalizeDesign, sameLook } from '../garage/design.js';
+import { HORN } from '../config/audio.js';
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 const POS_KEY = 'ns_car_pos';
@@ -74,9 +78,17 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
   for (const s of billboards.spots) rects.push({ x1: s.x - 0.8, x2: s.x + 0.8, z1: s.z - 0.8, z2: s.z + 0.8 });
   const grid = new ColliderGrid(rects);
 
+  // Garaj tasarımı (kaydı yoksa profil rengi + varsayılan parçalar)
+  const designFor = (id) => {
+    const m = id === state.user.id ? state.profile : memberById(id);
+    return normalizeDesign(designRow(id), { color: m?.color, name: m?.display_name });
+  };
+
   // Oyuncunun arabası
   const me = state.profile;
-  const car = makeCar(me.color, { glowTex: world.glowTex });
+  await dataPromise.catch(() => {}); // tasarım verisi gelsin (zaten paralel yükleniyor)
+  const car = makeCar(designFor(state.user.id), { glowTex: world.glowTex });
+  let previewing = false; // garaj açıkken kaydedilmemiş tasarım gösteriliyor
   engine.scene.add(car);
   const physics = new CarPhysics();
   function spawnAtHome() {
@@ -160,6 +172,8 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
   syncRaceBoard();
   const offData = onCityData((kind) => {
     if (kind === 'races') { syncRaceBoard(); emit('data', kind); return; }
+    if (kind === 'designs' || kind === 'members' || kind === 'all') syncDesigns();
+    if (kind === 'designs' || kind === 'horns') { emit('data', kind); return; }
     if (kind === 'race_entries') { emit('data', kind); return; }
     syncAll(); emit('data', kind);
   });
@@ -168,12 +182,28 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
 
   // ---------- Diğer oyuncular ----------
   const remoteCars = new Map(); // id → group
+  function dropRemote(id) {
+    const g = remoteCars.get(id);
+    if (!g) return;
+    engine.scene.remove(g);
+    disposeCar(g);
+    remoteCars.delete(id);
+  }
+  /** Tasarımlar değişince arabaları yerinde güncelle (yeniden kurmadan) */
+  function syncDesigns() {
+    if (!previewing) {
+      const mine = designFor(state.user.id);
+      if (!sameLook(mine, car.userData.design)) applyDesign(car, mine);
+    }
+    for (const [id, g] of remoteCars) {
+      const d = designFor(id);
+      if (!sameLook(d, g.userData.design)) applyDesign(g, d);
+    }
+  }
   function remoteCar(id, info) {
     let g = remoteCars.get(id);
-    if (g && g.userData.color !== info.color) { engine.scene.remove(g); remoteCars.delete(id); g = null; }
     if (!g) {
-      g = makeCar(info.color, { glowTex: world.glowTex });
-      g.userData.color = info.color;
+      g = makeCar(designFor(id), { glowTex: world.glowTex });
       const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTexture(labelCanvas(info.name || '?', info.color)), depthWrite: false, fog: false }));
       label.scale.set(10, 2.5, 1);
       label.position.y = 5.5;
@@ -191,11 +221,37 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     onPresence: (list) => {
       online = list;
       const ids = new Set(list.map((p) => p.id));
-      for (const [id, g] of remoteCars) if (!ids.has(id)) { engine.scene.remove(g); remoteCars.delete(id); }
+      for (const id of [...remoteCars.keys()]) if (!ids.has(id)) dropRemote(id);
       emit('presence', list);
     },
     onStatus: (s) => emit('mpstatus', s),
+    onHorn: (h) => hearHorn(h),
   });
+
+  // ---------- Korna ----------
+  const offHornBank = startHornBank();
+  const heardAt = new Map(); // gönderen → son çalma zamanı (alıcı tarafta da spam sınırı)
+  function hearHorn({ id, x, z }) {
+    const now = performance.now();
+    if (now - (heardAt.get(id) || 0) < HORN.receiveGapMs) return;
+    const s = mp.sample(id);
+    const hx = s ? s.x : x, hz = s ? s.z : z; // gördüğümüz konum daha güvenilir
+    const d = Math.hypot(hx - physics.x, hz - physics.z);
+    if (d > HORN.radius) return;
+    heardAt.set(id, now);
+    playHornOf(id, 0.35 + 0.65 * (1 - d / HORN.radius));
+    const g = remoteCars.get(id);
+    if (g) g.userData.honk = 0.7;
+    emit('horn', { id, distance: d });
+  }
+  /** Kendi kornan: kendinde çalar + 40 m'deki arkadaşlara gider. false = çok sık */
+  function honk() {
+    if (!mp.sendHorn(physics)) return false;
+    playHornOf(state.user.id, 1);
+    car.userData.honk = 0.7;
+    vibrate(15);
+    return true;
+  }
 
   // ---------- Kontroller ----------
   const controls = createControls();
@@ -213,6 +269,10 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     },
     onBreak: (lost) => emit('drift', { type: 'break', lost }),
   });
+
+  // ---------- Sesler (dokunuşla açılır) ----------
+  const sounds = createCitySounds();
+  const NO_INPUT = { throttle: 0, brake: 0, steer: 0 };
 
   // ---------- Gün döngüsü ----------
   let env = environmentAt(istanbulHour());
@@ -256,6 +316,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
       idleFor = 0; engine.limitFps('bosta', null); // fotoğraf modunda kamera akıcı kalsın
       engine.updateCamera(dt, physics);
       world.update(dt, t, env);
+      sounds.update(dt, physics, NO_INPUT, { neon: env.neon, x: physics.x, z: physics.z });
       return;
     }
     const input = race.filterInput(controls.read());
@@ -267,12 +328,14 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     idleFor = still ? idleFor + dt : 0;
     engine.limitFps('bosta', idleFor > IDLE_AFTER ? IDLE_FPS : null);
     if (physics.hit > 7 && t - lastHit > 0.4) { vibrate(Math.min(60, physics.hit * 3)); lastHit = t; }
+    sounds.update(dt, physics, input, { neon: env.neon, x: physics.x, z: physics.z });
     car.position.set(physics.x, 0, physics.z);
     car.quaternion.setFromAxisAngle(up, physics.heading);
     // drift'te hafif yatma
     car.userData.body.rotation.z = THREE.MathUtils.lerp(car.userData.body.rotation.z, physics.drifting ? -Math.sign(input.steer) * 0.06 : 0, dt * 6);
     if (car.userData.beam) car.userData.beam.material.opacity = env.lamps * 0.45;
-    if (car.userData.glow) car.userData.glow.material.opacity = 0.25 + env.neon * 0.4;
+    if (car.userData.honk > 0) car.userData.honk -= dt;
+    if (car.userData.glow) car.userData.glow.material.opacity = 0.25 + env.neon * 0.4 + (car.userData.honk > 0 ? 0.35 : 0);
     engine.updateCamera(dt, physics);
 
     world.update(dt, t, env);
@@ -292,6 +355,10 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
       g.position.set(s.x, 0, s.z);
       g.quaternion.setFromAxisAngle(up, s.h);
       if (g.userData.beam) g.userData.beam.material.opacity = env.lamps * 0.45;
+      if (g.userData.glow) {
+        if (g.userData.honk > 0) g.userData.honk -= dt;
+        g.userData.glow.material.opacity = 0.25 + env.neon * 0.4 + (g.userData.honk > 0 ? 0.35 : 0);
+      }
     }
     mp.send(t, physics);
 
@@ -322,7 +389,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
   onProgress(1);
 
   return {
-    engine, controls, markers, events,
+    engine, controls, markers, events, sounds,
     get physics() { return physics; },
     get online() { return online; },
     get env() { return env; },
@@ -342,6 +409,15 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
       markers.setNav(target);
       emit('nav', target);
     },
+    honk,
+    /** Garaj: kaydetmeden önizle (null → kayıtlı tasarıma dön) */
+    previewDesign(d) {
+      previewing = !!d;
+      applyDesign(car, d || designFor(state.user.id));
+    },
+    get myCar() { return car; },
+    get myDesign() { return designFor(state.user.id); },
+    refreshPresence() { mp.retrack(state.profile); },
     respawnHome() { race.stop(); spawnAtHome(); engine.updateCamera(0, physics, true); },
     race: {
       get active() { return race.active; },
@@ -369,6 +445,9 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
       offGestures();
       unsubscribeCityData();
       mp.destroy();
+      offHornBank();
+      sounds.destroy();
+      for (const id of [...remoteCars.keys()]) dropRemote(id);
       controls.destroy();
       engine.destroy();
     },

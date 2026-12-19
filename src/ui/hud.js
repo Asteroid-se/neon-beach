@@ -15,7 +15,9 @@ import { openBillboards } from './panels/billboards.js';
 import { openRadio, radioTicker } from './panels/radio.js';
 import { openMap } from './panels/map.js';
 import { openGraphics } from './panels/graphics.js';
-import { REGIONS, PAGER, CAMERA_UI } from '../content.js';
+import { openSound } from './panels/sound.js';
+import { openGarage } from './panels/garage.js';
+import { REGIONS, PAGER, CAMERA_UI, HORN_UI, GARAGE_UI } from '../content.js';
 import { openPhotoMode, isPhotoMode } from './photo.js';
 import { openPager, onPagerState, isPagerOpen, isPagerFullscreen, pagerThread } from './pager/pager.js';
 import { startChat, onChat, totalUnread } from '../chat/data.js';
@@ -46,6 +48,15 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   const speedEl = el('div', { class: 'speedo' }, el('b', { text: '0' }), el('span', { text: 'km/sa' }));
   const promptBtn = el('button', { class: 'btn interact-btn', type: 'button', hidden: true });
   const landscapeHint = el('div', { class: 'landscape-hint', text: '↻ Yarış için yan çevir', hidden: true });
+  // Korna: basınca hemen çalar; 1,5 sn dolmadan tekrar basılırsa kısa titreşimle reddeder
+  const hornBtn = el('button', { class: 'icon-btn hud-horn', type: 'button', text: '📯', attrs: { 'aria-label': HORN_UI.button } });
+  hornBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); // joystick/kamera hareketlerine karışmasın
+    if (cityApi.honk()) {
+      hornBtn.classList.remove('pulse'); void hornBtn.offsetWidth; hornBtn.classList.add('pulse');
+    } else vibrate(6);
+  });
+  hornBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cityApi.honk(); } });
 
   const hud = el('div', { class: 'city-hud' },
     el('div', { class: 'hud-left' }, regionEl, clockEl, radio.root),
@@ -55,6 +66,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
       navChip,
     ),
     speedEl,
+    hornBtn,
     promptBtn,
     landscapeHint,
   );
@@ -240,10 +252,12 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
         item('🏁', 'Yarışlar', () => openRaces(cityApi)),
         item('🚨', 'Aranıyor listesi', () => openCrimes()),
         item('🏠', "Safehouse'um", () => openSafehouse(state.user.id, cityApi)),
+        item('🔧', GARAGE_UI.menu, () => openGarage(cityApi)),
         item('🖼️', 'Billboardlar', () => openBillboards()),
         item('📻', 'Radyo', () => openRadio()),
         item('🔔', 'Bildirimler', openNotifications),
         item('👤', 'Profilim', openProfile),
+        item('🔊', 'Ses', openSound),
         item('⚙️', 'Grafik ayarı', () => openGraphics(cityApi)),
         item('🏡', 'Eve ışınlan', () => cityApi.respawnHome()),
         isAdmin() ? item('🛠️', 'Yönetim', openAdmin) : null,

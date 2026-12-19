@@ -1,11 +1,13 @@
 // Çevrimiçi üyeler: Realtime presence (kim burada) + broadcast (konum, ~5/sn).
 // Kanal "private": sadece üyeler dinleyip yazabilir (RLS: realtime.messages).
+// Korna: aynı kanalda 'korna' yayını { id, x, z } — gönderen tarafta 1,5 sn sınırı.
 import { supabase } from '../lib/supabase.js';
+import { HORN } from '../config/audio.js';
 
 const SEND_HZ = 5;
 const DELAY = 0.25; // saniye: bu kadar geriden oynat → yumuşak hareket
 
-export function createMultiplayer({ user, profile, onPresence = () => {}, onStatus = () => {} }) {
+export function createMultiplayer({ user, profile, onPresence = () => {}, onStatus = () => {}, onHorn = () => {} }) {
   const others = new Map(); // id → { samples: [{t,x,z,h,s}], name, color }
   let lastSent = 0;
   let lastPayload = '';
@@ -23,6 +25,12 @@ export function createMultiplayer({ user, profile, onPresence = () => {}, onStat
     o.samples.push({ t: now, x: payload.x, z: payload.z, h: payload.h, s: payload.s || 0 });
     if (o.samples.length > 12) o.samples.shift();
     o.lastSeen = now;
+  });
+
+  channel.on('broadcast', { event: 'korna' }, ({ payload }) => {
+    if (!payload || payload.id === user.id || typeof payload.x !== 'number' || typeof payload.z !== 'number') return;
+    if (!channel.presenceState()[payload.id]) return; // şehirde (presence'ta) olmayan birinden gelmez
+    onHorn({ id: payload.id, x: payload.x, z: payload.z });
   });
 
   const presenceList = () => {
@@ -73,6 +81,23 @@ export function createMultiplayer({ user, profile, onPresence = () => {}, onStat
     channel.send({ type: 'broadcast', event: 'pos', payload });
   }
 
+  let lastHorn = 0;
+  /** Korna çal: yakındaki arkadaşlara yayınla. Dönen: gönderildi mi (spam sınırı) */
+  function sendHorn(car) {
+    const now = performance.now();
+    if (now - lastHorn < HORN.cooldownMs) return false;
+    lastHorn = now;
+    if (status === 'bagli') {
+      channel.send({ type: 'broadcast', event: 'korna', payload: { id: user.id, x: Math.round(car.x), z: Math.round(car.z) } });
+    }
+    return true;
+  }
+
+  /** Garajda renk değişince listede yeni renk görünsün */
+  function retrack(p) {
+    if (status === 'bagli') channel.track({ name: p.display_name, color: p.color, at: Date.now() }).catch(() => {});
+  }
+
   /** Her üye için gecikmeli ara değer (interpolasyon) */
   function sample(id) {
     const o = others.get(id);
@@ -94,7 +119,7 @@ export function createMultiplayer({ user, profile, onPresence = () => {}, onStat
   }
 
   return {
-    others, send, sample,
+    others, send, sample, sendHorn, retrack,
     get status() { return status; },
     destroy() { supabase.removeChannel(channel); others.clear(); },
   };

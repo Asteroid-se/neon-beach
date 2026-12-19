@@ -240,7 +240,6 @@ export const TYPING_LINES = [
   '{isim} bir şey itiraf edecek gibi…',
 ];
 
-// Hata mesajları (sunucudan gelen kodların Türkçesi)
 // ---------- Kamera ve fotoğraf modu ----------
 export const CAMERA_UI = {
   button: 'Kamera',
@@ -394,6 +393,77 @@ export const NOTIFY = {
   unsupported: 'Bu tarayıcı bildirimleri desteklemiyor. Chrome, Safari (ana ekran) veya Firefox dene.',
 };
 
+// ---------- Ses (Aşama 6) ----------
+export const AUDIO_UI = {
+  title: '🔊 Ses',
+  volume: 'Ses seviyesi',
+  mute: 'Sessiz',
+  muteSub: 'Her şey susar. Kornalar dahil. Huzur.',
+  ambient: 'Ortam sesleri',
+  ambientSub: 'Neon vızıltısı, dalgalar, (yakında) yağmur.',
+  test: '📯 Kornamı dene',
+  notReady: 'Ses henüz açılmadı. Ekrana bir kez dokun.',
+  iosNote: 'iPhone\'da yan taraftaki sessiz anahtarı açıksa ses gelmez. Spotify çalıyorsa üstüne karışır, durdurmaz.',
+};
+
+// ---------- Garaj ----------
+export const GARAGE_UI = {
+  title: '🔧 Garaj',
+  menu: 'Garaj',
+  tabs: { renk: 'Renk', neon: 'Alt neon', jant: 'Jant', spoiler: 'Spoiler', plaka: 'Plaka', korna: 'Korna' },
+  customColor: 'Özel renk',
+  noGlow: 'Yok',
+  wheels: { klasik: 'Klasik', yildiz: 'Yıldız', tel: 'Tel jant', disk: 'Disk' },
+  spoilers: { yok: 'Yok', kucuk: 'Dudak', kanat: 'Kanat', gt: 'GT' },
+  horns: { kendi: 'Kendi sesim', klasik: 'Klasik', kamyon: 'Kamyon', kaz: 'Kaz', disko: 'Disko', gemi: 'Vapur' },
+  platePh: 'En fazla 9 harf/rakam',
+  plateHint: 'Büyük harf, rakam, boşluk ve tire. Küfür filtresi var, denemeye değmez.',
+  save: '💾 Kaydet',
+  cancel: 'Vazgeç',
+  locked: 'Kilitli',
+  raceBusy: 'Yarışın ortasında kaporta değişmez. Önce bitir.',
+  unsaved: 'Kaydedilmemiş değişiklik var. Çıkarsan gider.',
+  // kaydedince rastgele biri
+  saved: [
+    'Kaydedildi. Şehir artık seni uzaktan tanıyor.',
+    'Yeni kasa. Aynı sürücü, aynı vasat park.',
+    'Kaydedildi. Bu jantlarla yavaş gitmek yasak.',
+    'Tamam. Kaportayı çizen ölür.',
+    'Kaydedildi. Arkadaşların şu an kıskanıyor (kanıt yok).',
+  ],
+};
+
+// ---------- Kişisel korna ----------
+export const HORN_UI = {
+  button: 'Korna',
+  sectionMine: 'Kendi kornan',
+  none: 'Henüz kaydın yok. Kayıt yoksa seçtiğin hazır korna çalar.',
+  have: (sec) => `Kayıtlı korna · ${sec} sn`,
+  record: '🎙️ Kaydet (en fazla 2,5 sn)',
+  recording: '⏺ Kayıtta… bırakmak için dokun',
+  listen: '▶ Dinle',
+  useIt: '✅ Bunu kullan',
+  again: '↩ Yeniden',
+  remove: '🗑️ Kaydımı sil',
+  removed: 'Korna silindi. Artık hazır korna çalıyor.',
+  tooShort: 'Çok kısa. Biraz daha uzun bağır.',
+  tooBig: 'Kayıt çok büyük geldi. Daha kısa dene.',
+  noMic: 'Mikrofon izni yok. Tarayıcı ayarlarından izin ver.',
+  noRecorder: 'Bu tarayıcı ses kaydedemiyor.',
+  cantDecode: 'Bu cihaz kaydı çalamadı; burada yerine hazır korna çalacak.',
+  presetsTitle: 'Hazır kornalar (kaydın yoksa ya da bunu seçersen)',
+  hint: 'Korna 40 m içindeki arkadaşlarının telefonunda çalar.',
+  // kayıt kaydedilince rastgele biri
+  saved: [
+    'Korna kaydedildi. Komşular bunu hak etmedi.',
+    'Kaydedildi. 40 metre içindeki herkes artık senin sesinle uyanacak.',
+    'Sesin artık bir silah.',
+    'Kaydedildi. Telif hakkı sende, sorumluluk da.',
+  ],
+  cooldown: 'Yavaş. Korna da yoruluyor.',
+};
+
+// Hata mesajları (sunucudan gelen kodların Türkçesi)
 export const ERRORS = {
   gecersiz_davet: 'Bu davet linki geçersiz, kullanılmış ya da süresi dolmuş.',
   cok_fazla_deneme: 'Çok fazla deneme yaptın. 15 dakika sonra tekrar dene.',
@@ -424,6 +494,13 @@ export const ERRORS = {
   cok_yaris: 'Aynı anda en fazla 3 açık yarış olabilir.',
   gecersiz_dilek: 'Dilek 1-60 karakter olmalı.',
   drift_gecersiz: 'Drift puanı tutmadı.',
+  tasarim_gecersiz: 'Bu tasarım geçersiz. Uygulamayı yenileyip tekrar dene.',
+  plaka_gecersiz: 'Plaka 1-9 karakter olmalı: harf, rakam, boşluk ve tire.',
+  plaka_uygunsuz: 'Bu plaka filtreye takıldı. Trafik polisi de güldü ama olmaz.',
+  korna_gecersiz: 'Korna kaydı kabul edilmedi (en fazla 2,5 sn ve 200 KB).',
+  mikrofon_yok: HORN_UI.noMic,
+  kayit_yok: HORN_UI.noRecorder,
+  'The object exceeded the maximum allowed size': 'Kayıt çok büyük. Daha kısa dene.',
   gecersiz: 'Geçersiz istek.',
   bilinmeyen: 'Bir şeyler ters gitti. Tekrar dene.',
 };
