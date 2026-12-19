@@ -1,0 +1,16 @@
+<!-- @dsCard group="Eylemler" height=150 subtitle="Eğik durur, üzerine gelince patlar" -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:var(--zemin)}
+.ne-btn{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;padding:10px 16px;border:1.5px solid var(--murekkep);background:transparent;color:var(--murekkep);border-radius:var(--radius-0);cursor:pointer;transform:rotate(var(--egim-durgun));transition:transform .2s ease-out,background .2s ease-out,border-color .2s ease-out}
+.ne-btn:hover,.ne-btn:focus-visible,.ne-btn.is-hover{background:var(--kivilcim);border-color:var(--kivilcim);color:var(--kivilcim-uzeri);transform:rotate(var(--egim-hover)) scale(1.05)}
+.ne-btn.sessiz{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+.ne-btn.sessiz:hover,.ne-btn.sessiz:focus-visible{background:transparent;border-color:transparent;color:var(--kivilcim-metin);transform:rotate(var(--egim-hover))}
+.row{display:flex;gap:24px;align-items:center;flex-wrap:wrap;padding:28px 24px}
+.cap{font-family:var(--font-mono);font-size:11px;color:var(--kul);margin-top:10px}
+</style>
+<div class="row">
+<div><button class="ne-btn">ateşle →</button><div class="cap">bekleme</div></div>
+<div><button class="ne-btn is-hover">ateşle →</button><div class="cap">hover / odak</div></div>
+<div><button class="ne-btn sessiz">vazgeç</button><div class="cap">sessiz</div></div>
+</div>

@@ -1,0 +1,32 @@
+<!-- @dsCard height=320 -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Inter:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:var(--zemin)}
+.k{position:relative;width:960px;height:320px;overflow:hidden;background:var(--zemin)}
+.k svg{position:absolute;left:0;top:0}
+.ast{fill:var(--asteroid)}.krt{fill:var(--zemin)}.kvl{fill:var(--kivilcim)}.kul{fill:var(--kul)}.cz{fill:var(--cizgi)}
+.blk{rx:var(--radius-0)}
+.ad{position:absolute;left:48px;bottom:40px;max-width:440px}
+.ad h1{font-family:var(--font-display);font-weight:500;font-size:120px;line-height:.95;margin:0;color:var(--murekkep)}
+.ad p{font-family:var(--font-sans);font-size:14px;line-height:20px;margin:16px 0 0;color:var(--kul)}
+</style>
+<div class="k">
+<svg width="960" height="320" viewBox="0 0 960 320" aria-hidden="true">
+<!-- blocks: asteroid slab 256x352 (space-8 multiples, bleeds top+bottom), kivilcim 160x144, kul 96x96, cizgi 160x96 — all radius-0
+     arrangement: one tall slab with satellites stacked flush to the right edge, slab bleeding off top and bottom
+     pattern: craters (literal motif: asteroid) — discs at radius-krater cut out of the slab in the ground colour; one kivilcim blade (8px = space-2) through the slab = the logo's sword. Chosen because the asteroid with a sword through it is what Nova Edge is
+     scales: space-2 (blade width), space-8 (block steps), space-12 (crater pitch), radius-0, radius-krater -->
+<rect class="blk ast" x="544" y="-16" width="256" height="352"/>
+<rect class="blk kvl" x="800" y="0" width="160" height="144"/>
+<rect class="blk kul" x="800" y="144" width="96" height="96"/>
+<rect class="blk cz" x="800" y="240" width="160" height="80"/>
+<circle class="krt" cx="592" cy="64" r="16"/>
+<circle class="krt" cx="640" cy="232" r="24"/>
+<circle class="krt" cx="752" cy="112" r="12"/>
+<circle class="krt" cx="728" cy="280" r="8"/>
+<circle class="krt" cx="600" cy="152" r="6"/>
+<circle class="krt" cx="760" cy="200" r="6"/>
+<rect class="blk kvl" x="668" y="-16" width="8" height="352"/>
+</svg>
+<div class="ad"><h1>Nova<br>Edge</h1><p>Sessiz bir hayat, gürültülü kod.</p></div>
+</div>

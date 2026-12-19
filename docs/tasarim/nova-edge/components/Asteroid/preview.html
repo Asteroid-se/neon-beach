@@ -1,0 +1,33 @@
+<!-- @dsCard group="Easter egg" height=240 subtitle="Tıkla: kılıç biçer, sayaç artar" -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:var(--zemin)}
+.alan{position:relative;height:240px;overflow:hidden}
+@keyframes suzul{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(-18px,8px) rotate(180deg)}100%{transform:translate(0,0) rotate(360deg)}}
+.ast{position:absolute;left:50%;top:70px;width:72px;height:62px;margin-left:-36px;cursor:pointer;background:none;border:0;padding:0;animation:suzul 6s linear infinite}
+.ast svg{width:100%;height:100%;display:block}
+.yarim{position:absolute;width:72px;height:62px;pointer-events:none;transition:transform .6s ease-out,opacity .6s}
+.vurus{position:absolute;height:3px;width:130px;background:var(--kivilcim);transform-origin:left center;transition:transform .12s ease-out,opacity .3s .15s;pointer-events:none}
+.p{position:absolute;width:6px;height:6px;border-radius:var(--radius-krater);background:var(--kivilcim);pointer-events:none;transition:transform .6s ease-out,opacity .6s}
+.sayac{position:absolute;left:20px;bottom:16px;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;color:var(--kul)}
+@media (prefers-reduced-motion:reduce){.ast{animation:none}}
+</style>
+<div class="alan" id="alan">
+<button class="ast" id="ast" aria-label="Asteroidi yok et"><svg viewBox="0 0 30 26" aria-hidden="true"><path d="M6 4 L12 2 L17 1 L23 3 L27 7 L29 12 L29 17 L25 21 L20 25 L13 24 L8 23 L4 19 L1 14 L3 8 Z" fill="var(--asteroid)"/><circle cx="11" cy="10" r="2.5" fill="var(--asteroid-krater)"/><circle cx="19" cy="16" r="2" fill="var(--asteroid-krater)"/><circle cx="21" cy="7" r="1.3" fill="var(--asteroid-krater)"/></svg></button>
+<div class="sayac" id="sayac">yok edilen asteroid: 0</div>
+</div>
+<script>
+const alan=document.getElementById('alan'),ast=document.getElementById('ast'),sayac=document.getElementById('sayac');let n=0,mesgul=false;
+const azHareket=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ast.addEventListener('click',()=>{if(mesgul)return;mesgul=true;
+const a=alan.getBoundingClientRect(),r=ast.getBoundingClientRect(),x=r.left-a.left,y=r.top-a.top,cx=x+r.width/2,cy=y+r.height/2;
+const v=document.createElement('div');v.className='vurus';v.style.left=(cx-55)+'px';v.style.top=(cy+30)+'px';v.style.transform='rotate(-32deg) scaleX(0)';alan.appendChild(v);
+requestAnimationFrame(()=>{v.style.transform='rotate(-32deg) scaleX(1)';v.style.opacity='0'});
+setTimeout(()=>{ast.style.visibility='hidden';
+[['polygon(0 0,58% 0,38% 100%,0 100%)',-1],['polygon(58% 0,100% 0,100% 100%,38% 100%)',1]].forEach(([clip,s])=>{const h=document.createElement('div');h.className='yarim';h.innerHTML=ast.innerHTML;h.style.left=x+'px';h.style.top=y+'px';h.style.clipPath=clip;alan.appendChild(h);
+requestAnimationFrame(()=>{h.style.transform=azHareket?'none':`translate(${s*34}px,${s*-14}px) rotate(${s*25}deg)`;h.style.opacity='0'});setTimeout(()=>h.remove(),650)});
+if(!azHareket)for(let i=0;i<14;i++){const p=document.createElement('div');p.className='p';p.style.left=cx+'px';p.style.top=cy+'px';alan.appendChild(p);const ang=Math.random()*6.283,d=30+Math.random()*50;
+requestAnimationFrame(()=>{p.style.transform=`translate(${Math.round(Math.cos(ang)*d)}px,${Math.round(Math.sin(ang)*d)}px)`;p.style.opacity='0'});setTimeout(()=>p.remove(),650)}
+n++;sayac.textContent='yok edilen asteroid: '+n;
+setTimeout(()=>{v.remove();ast.style.visibility='visible';mesgul=false},1200)},120)});
+</script>

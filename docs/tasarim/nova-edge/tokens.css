@@ -1,0 +1,115 @@
+/* Nova Edge — generated from tokens.json */
+:root, [data-theme="light"] {
+  --zemin: #f3eee3; /* Sayfa zemini. Açık temada krem kâğıt, koyu temada mürekkep siyahı. */
+  --zemin-2: #eae3d4; /* Kart ve yükseltilmiş yüzeyler. Zeminden bir adım ayrışır; gölge yerine bunu kullan. */
+  --murekkep: #141210; /* Ana metin, başlıklar, buton kenarları ve fırça çizgileri. zemin ve zemin-2 üzerinde 4.5:1'in çok üstünde. */
+  --kul: #6b655c; /* İkincil metin, etiketler, sayaçlar. zemin üzerinde 4.5:1'i geçer; daha açığını metinde kullanma. */
+  --cizgi: #cfc7b7; /* Ayırıcı çizgiler ve sakin kenarlar. Metin için değil. */
+  --kivilcim: #e8590c; /* TURUNCU KURALI: ekranda aynı anda en fazla bir turuncu şey. Logodaki kılıç, hover anındaki buton, patlama parçacıkları. Krem zemin üzerinde metin olarak kullanma (3.1:1); metin için kivilcim-metin. */
+  --kivilcim-metin: #b8430a; /* Turuncu olması gereken tek kelime ya da link. Her iki temada 4.5:1'i geçer. */
+  --kivilcim-uzeri: #141210; /* kivilcim dolgusunun üzerindeki metin (5.2:1). Turuncu üstüne krem yazma. */
+  --asteroid: #141210; /* Logodaki asteroid gövdesi ve asteroid easter egg'i. Koyu temada kremleşir ki siyah zeminde kaybolmasın. */
+  --asteroid-krater: #2b2723; /* Asteroid üzerindeki kraterler. Gövdeden çok az ayrışır; süs, okunacak bir şey değil. */
+  --hata: #a3262a; /* Sadece gerçek hata durumları. Turuncuyla karıştırılmasın diye daha koyu ve kırmızı. */
+}
+[data-theme="dark"] {
+  --zemin: #141210;
+  --zemin-2: #1e1b18;
+  --murekkep: #f3eee3;
+  --kul: #9a948a;
+  --cizgi: #3a3530;
+  --kivilcim-metin: #f07a35;
+  --asteroid: #f3eee3;
+  --asteroid-krater: #ddd6c8;
+  --hata: #f08a7e;
+}
+:root {
+  --space-1: 4px; /* İkon ile metin arası. */
+  --space-2: 8px; /* Sıkı gruplar, etiket aralıkları. */
+  --space-3: 12px; /* Buton iç boşluğu (dikey 10px'e yakın), liste aralığı. */
+  --space-4: 16px; /* Kart iç boşluğu (mobil). */
+  --space-6: 24px; /* Kart iç boşluğu (masaüstü), bileşenler arası. */
+  --space-8: 32px; /* Bölümler arası. */
+  --space-12: 48px; /* Büyük bölüm boşlukları, kahraman alanı. */
+  --radius-0: 0; /* HER ŞEY. Butonlar, kartlar, inputlar. Nova Edge'de yuvarlak köşe yok. */
+  --radius-krater: 50%; /* Sadece kraterler, parçacıklar ve avatar kırpması. */
+  --egim-durgun: -1.5deg; /* Butonların ve etiketlerin bekleme hali. */
+  --egim-hover: 1.5deg; /* Üzerine gelince ters tarafa yatar (scale 1.05 ile). */
+  --egim-damga: -8deg; /* Rozetler ve damga gibi duran küçük öğeler. */
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --text-display-xl: 500 56px/1 var(--font-display); /* Ana sayfa kahraman başlığı. Bir sayfada bir kez. */
+  --text-display-l: 500 40px/1.05 var(--font-display); /* Sayfa başlıkları. */
+  --text-display-m: 500 28px/1.15 var(--font-display); /* Bölüm başlıkları. */
+  --text-vurgu: italic 500 32px/1.1 var(--font-display); /* Başlık içindeki tek vurgulu kelime. Altına fırça çizgisi gelir. */
+  --text-body: 400 16px/26px var(--font-sans); /* Gövde metni. */
+  --text-body-s: 400 14px/22px var(--font-sans); /* Kart açıklamaları, yardımcı metin. */
+  --text-label: 400 12px/16px var(--font-mono); /* Butonlar, yollar, sayaçlar, küçük etiketler. */
+  --text-wordmark: 400 12px/16px var(--font-mono); /* Logo altındaki isim ve büyük harfli imza satırları. */
+  --text-code: 400 13px/20px var(--font-mono); /* Kod blokları ve terminal çıktısı. */
+}
+.display-xl {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.display-l {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.display-m {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.vurgu {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-style: italic;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-s {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+.wordmark {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}

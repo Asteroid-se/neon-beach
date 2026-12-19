@@ -11,8 +11,9 @@ aşamalarla (`docs/yol-haritasi.md`, Aşama 3 → 10) tamamlamak. Her seferinde 
 test listesi → bu dosyayı güncelle.
 
 Şu anki ara hedef: 6. aşamadan önce **optimizasyon turu** (görev listesi Opt 1–6),
-ardından **Aşama 6 — Ses, garaj ve kişisel kornalar**. İkisi de plan olarak sunuldu,
-**onay bekleniyor**.
+ardından **Aşama 6 — Ses, garaj ve kişisel kornalar**. İkisi de **onaylandı** (2026-12-19).
+En sonda (Aşama 6'dan sonra, ayrı plan + onayla): **Nova Edge imza tasarımı** arayüze
+uygulanacak — yapı Nova Edge'e benzer, renkler Vice City kalır.
 
 ## 02 ŞU ANKİ DURUM
 - Aşama 1–5 (5A kamera, 5B yarış/drift) bitti, canlıda: https://neon-sahil-eight.vercel.app
@@ -39,6 +40,7 @@ ardından **Aşama 6 — Ses, garaj ve kişisel kornalar**. İkisi de plan olara
 - Aşama 6 için: `src/city/car-model.js`, `src/city/index.js` (uzak arabalar),
   `src/game/multiplayer.js` (`sehir:canli` broadcast), `src/ui/splash.js` (ses kilidi),
   `src/ui/hud.js` (menü), `src/content.js`, `vercel.json` (mikrofon izni), yeni migration
+- Kullanıcının imza tasarım sistemi: `docs/tasarim/nova-edge/` (README + tokens.css)
 - Ölçüm aracı (repoda değil): `/tmp/claude-0/s/497919235703/scratchpad/perfharness/`
   (proje köküne `.perf/` olarak kopyalanıp `vite` ile açılır; girişsiz sahne istatistiği)
 
@@ -47,7 +49,8 @@ ardından **Aşama 6 — Ses, garaj ve kişisel kornalar**. İkisi de plan olara
   `reset_branch`, `delete_branch` her zaman sorulur.
 - `docs/yol-haritasi.md` eklendi (yol haritası artık repoda; özetlerde kaybolmaz).
 - `handoff.md` eklendi (bu dosya).
-- Görev listesine optimizasyon görevleri Opt 1–6 eklendi.
+- Görev listesine optimizasyon (Opt 1–6), Aşama 6 (S6-1…5) ve en sona Nova Edge tasarımı eklendi.
+- `docs/tasarim/nova-edge/` eklendi (kullanıcının tasarım sistemi).
 
 ## 05 BAŞARISIZ + NEDENİ
 *Yanlış varsayım: elendi* — aynı hataya tekrar düşmemek için.
@@ -68,7 +71,7 @@ ardından **Aşama 6 — Ses, garaj ve kişisel kornalar**. İkisi de plan olara
   telefonda ölçüm gerekir (Opt 6: `?perf=1`).
 
 ## 06 SIRADAKİ ADIM
-1. Kullanıcıdan onay al: önce optimizasyon (Opt 1–6), sonra Aşama 6 planı.
-2. Onay gelince Opt 1'den başla; her görev bitince commit (Türkçe), sonunda deploy,
+1. Onay alındı. Sıra: Opt 1–6 → Aşama 6 (S6-1…S6-5) → SONRA: Nova Edge tasarımı.
+2. Opt 1'den başla; her görev bitince commit (Türkçe), sonunda deploy,
    advisor, README "Performans" bölümü, test listesi, bu dosyayı güncelle.
 3. Ardından Aşama 6: migration (`asama6_garaj_korna`), ses, garaj, korna.

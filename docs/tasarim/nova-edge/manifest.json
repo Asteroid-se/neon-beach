@@ -1,0 +1,100 @@
+{
+  "manifestVersion": 3,
+  "name": "Nova Edge",
+  "namespace": "NovaEdge",
+  "files": [
+    "assets/Logolar/README.md",
+    "components/Asteroid/README.md",
+    "components/Buton/README.md",
+    "components/YokEdilenSayfa/README.md",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Asteroid",
+      "group": "Easter egg",
+      "summary": "Her Nova Edge projesinin bir köşesinde süzülen ve tıklanınca turuncu kılıçla ikiye biçilen easter egg."
+    },
+    {
+      "name": "Buton",
+      "group": "Eylemler",
+      "summary": "Hafif eğik duran, üzerine gelince ters tarafa yatıp turuncuya patlayan buton."
+    },
+    {
+      "name": "YokEdilenSayfa",
+      "group": "Easter egg",
+      "summary": "Nova Edge projelerinin 404 sayfası: büyük bir \"404\", üstüne konmuş bir asteroid ve kuru bir espri."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logolar",
+      "tile": "l",
+      "order": [
+        "ne-asteroid-acik.svg",
+        "ne-asteroid-koyu.svg",
+        "ne-asteroid-kucuk.svg",
+        "ne-orijinal-acik.png",
+        "ne-orijinal-koyu.png"
+      ],
+      "files": [
+        {
+          "path": "assets/Logolar/ne-asteroid-acik.svg",
+          "id": "c57d570fcf67c828c8757c3a88b12e87"
+        },
+        {
+          "path": "assets/Logolar/ne-asteroid-koyu.svg",
+          "id": "1701fea28f1b1440fb4b6c0e7e6d4d0f"
+        },
+        {
+          "path": "assets/Logolar/ne-asteroid-kucuk.svg",
+          "id": "72b774308f05302ba8f67eeca5071884"
+        },
+        {
+          "path": "assets/Logolar/ne-orijinal-acik.png",
+          "id": "57ef7eff7ccfde6f8a699f9884525ad2"
+        },
+        {
+          "path": "assets/Logolar/ne-orijinal-koyu.png",
+          "id": "a47b3c8831b4d4027899533453a93bee"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Logolar/ne-asteroid-acik.svg": {
+        "store": "blob",
+        "id": "c57d570fcf67c828c8757c3a88b12e87",
+        "bytes": 1216,
+        "type": "image/svg+xml"
+      },
+      "assets/Logolar/ne-asteroid-koyu.svg": {
+        "store": "blob",
+        "id": "1701fea28f1b1440fb4b6c0e7e6d4d0f",
+        "bytes": 1214,
+        "type": "image/svg+xml"
+      },
+      "assets/Logolar/ne-asteroid-kucuk.svg": {
+        "store": "blob",
+        "id": "72b774308f05302ba8f67eeca5071884",
+        "bytes": 812,
+        "type": "image/svg+xml"
+      },
+      "assets/Logolar/ne-orijinal-acik.png": {
+        "store": "blob",
+        "id": "57ef7eff7ccfde6f8a699f9884525ad2",
+        "bytes": 10859,
+        "type": "image/png"
+      },
+      "assets/Logolar/ne-orijinal-koyu.png": {
+        "store": "blob",
+        "id": "a47b3c8831b4d4027899533453a93bee",
+        "bytes": 11148,
+        "type": "image/png"
+      }
+    },
+    "blobBytesUsed": 25249
+  }
+}
