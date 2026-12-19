@@ -31,8 +31,16 @@ export function buildWorld({ quality: initialQ }) {
 
   // ---------- Zemin (tek büyük doku) ----------
   const groundCanvas = drawGroundMap();
-  const groundTex = canvasTexture(groundCanvas);
-  groundTex.anisotropy = 8;
+  // Düşük grafikte ekran kartına küçültülmüş kopya gider (≈22 MB → ≈6 MB); mini harita büyüğü kullanır
+  const gSize = QUALITY[quality].groundSize;
+  let groundSrc = groundCanvas;
+  if (gSize < groundCanvas.width) {
+    groundSrc = document.createElement('canvas');
+    groundSrc.width = groundSrc.height = gSize;
+    groundSrc.getContext('2d').drawImage(groundCanvas, 0, 0, gSize, gSize);
+  }
+  const groundTex = canvasTexture(groundSrc);
+  groundTex.anisotropy = quality === 'low' ? 2 : 8;
   const gw = BOUNDS.maxX - BOUNDS.minX, gd = BOUNDS.maxZ - BOUNDS.minZ;
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(gw, gd),

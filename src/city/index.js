@@ -317,7 +317,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
   engine.updateCamera(0, { ...physics, vx: 0, vz: 0, heading: physics.heading, speed: 0, x: physics.x, z: physics.z }, true);
   car.position.set(physics.x, 0, physics.z);
   car.quaternion.setFromAxisAngle(up, physics.heading);
-  engine.compile();
+  await engine.compile(); // shader'lar açılış ekranı sırasında (mümkünse paralel) derlenir
   engine.renderOnce();
   onProgress(1);
 

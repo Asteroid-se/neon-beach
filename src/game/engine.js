@@ -212,7 +212,13 @@ export function createEngine(container, { quality }) {
       resumeLoop();
     },
     /** GPU'ya önceden yükle (ilk karedeki takılmayı azaltır) */
-    compile() { renderer.compile(scene, camera); },
+    async compile() {
+      // compileAsync: tarayıcı destekliyorsa shader'ları arka planda derler (ilk karede takılma olmaz)
+      try {
+        if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+        else renderer.compile(scene, camera);
+      } catch { renderer.compile(scene, camera); }
+    },
     destroy() {
       running = false; started = false;
       cancelAnimationFrame(raf);

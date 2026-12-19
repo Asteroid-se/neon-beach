@@ -68,6 +68,7 @@ async function route() {
 
     if (!session) {
       setState({ session: null, user: null, profile: null });
+      prefetchCity(); // kullanıcı formu doldururken şehir kodu boşta insin
       if (pendingToken) {
         renderInviteSignup(root, {
           token: pendingToken,
@@ -85,6 +86,7 @@ async function route() {
     }
 
     setState({ session, user: session.user });
+    loadCityChunks().catch(() => {}); // profil gelirken şehir kodu da insin
     let profile;
     try {
       profile = await getMyProfile(session.user.id);
@@ -114,6 +116,20 @@ async function route() {
 }
 
 // ---------- Şehir: açılış ekranı → 3D şehir ----------
+// Şehir kodu (three.js dahil) ayrı parça. Bir kez indirilir; giriş ekranındayken boşta önceden çekilir.
+let cityChunks = null;
+function loadCityChunks() {
+  if (!cityChunks) {
+    cityChunks = Promise.all([import('./city/index.js'), import('./ui/hud.js')]);
+    cityChunks.catch(() => { cityChunks = null; }); // ağ koptuysa sonra yeniden denensin
+  }
+  return cityChunks;
+}
+function prefetchCity() {
+  const go = () => loadCityChunks().catch(() => {});
+  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 });
+  else setTimeout(go, 1500);
+}
 let cityStarted = false;
 async function startCity() {
   if (cityStarted) return;
@@ -125,10 +141,7 @@ async function startCity() {
   splash.setProgress(0.03);
   try {
     // Şehir kodu ayrı parça: giriş ekranı hızlı açılsın
-    const [{ createCity }, { renderCity }] = await Promise.all([
-      import('./city/index.js'),
-      import('./ui/hud.js'),
-    ]);
+    const [{ createCity }, { renderCity }] = await loadCityChunks();
     splash.setProgress(0.12);
     const cityApi = await createCity(stage, { onProgress: (p) => splash.setProgress(0.12 + p * 0.88) });
     if (import.meta.env.DEV) window.__city = cityApi; // sadece geliştirme: otomatik testler için
