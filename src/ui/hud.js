@@ -32,24 +32,22 @@ import { perfEnabled, createPerfMeter } from './perf-meter.js';
 const PANEL_FPS = 20;
 
 export function renderCity(root, cityApi, { onLogout } = {}) {
-  const regionEl = el('div', { class: 'region-name', text: '' });
-  const clockEl = el('div', { class: 'hud-clock' });
+  // Sade HUD: ekranda sadece sürerken gerekenler. Çağrı cihazı, kamera, "kimler şehirde" menüde.
+  const regionEl = el('span', { class: 'region-name', text: '' });
+  const clockEl = el('span', { class: 'hud-clock' });
   const radio = radioTicker({ onOpen: () => openRadio() });
-  const onlineEl = el('button', { class: 'chip online-chip', type: 'button', onclick: openOnline, attrs: { 'aria-label': 'Çevrimiçi üyeler' } });
-  const menuBtn = el('button', { class: 'icon-btn hud-menu', type: 'button', attrs: { 'aria-label': 'Menü' }, text: '☰', onclick: openMenu });
-  const pagerBadge = el('span', { class: 'hud-badge', hidden: true });
-  const pagerBtn = el('button', { class: 'icon-btn hud-pager', type: 'button', attrs: { 'aria-label': 'Çağrı cihazı' }, onclick: () => openPager() }, el('span', { text: '📟' }), pagerBadge);
-  const camBtn = el('button', { class: 'icon-btn hud-cam', type: 'button', attrs: { 'aria-label': CAMERA_UI.button }, text: '🎥', onclick: openCameraMenu });
-  const rotL = el('button', { class: 'icon-btn cam-rot-btn', type: 'button', attrs: { 'aria-label': CAMERA_UI.rotateLeft }, text: '↺', onclick: () => cityApi.rig.rotate(-1) });
-  const rotR = el('button', { class: 'icon-btn cam-rot-btn', type: 'button', attrs: { 'aria-label': CAMERA_UI.rotateRight }, text: '↻', onclick: () => cityApi.rig.rotate(1) });
-  const rotRow = el('div', { class: 'cam-rot' }, rotL, rotR);
+  const menuDot = el('span', { class: 'hud-dot', hidden: true }); // okunmamış mesaj
+  const menuBtn = el('button', { class: 'icon-btn hud-menu', type: 'button', attrs: { 'aria-label': 'Menü' } }, el('span', { class: 'hud-menu-ico', attrs: { 'aria-hidden': 'true' } }), menuDot);
+  menuBtn.addEventListener('click', openMenu);
+  const onlineEl = el('span', { class: 'map-online', attrs: { 'aria-hidden': 'true' } });
   const minimap = createMinimap(cityApi, { onOpen: () => openMap(cityApi) });
+  const mapWrap = el('div', { class: 'map-wrap' }, minimap.root, onlineEl);
   const navChip = el('div', { class: 'chip nav-chip', hidden: true });
-  const speedEl = el('div', { class: 'speedo' }, el('b', { text: '0' }), el('span', { text: 'km/sa' }));
+  const speedEl = el('div', { class: 'speedo idle' }, el('b', { text: '0' }), el('span', { text: 'km/sa' }));
   const promptBtn = el('button', { class: 'btn interact-btn', type: 'button', hidden: true });
   const landscapeHint = el('div', { class: 'landscape-hint', text: '↻ Yarış için yan çevir', hidden: true });
   // Korna: basınca hemen çalar; 1,5 sn dolmadan tekrar basılırsa kısa titreşimle reddeder
-  const hornBtn = el('button', { class: 'icon-btn hud-horn', type: 'button', text: '📯', attrs: { 'aria-label': HORN_UI.button } });
+  const hornBtn = el('button', { class: 'icon-btn hud-horn', type: 'button', text: 'korna', attrs: { 'aria-label': HORN_UI.button } });
   hornBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault(); // joystick/kamera hareketlerine karışmasın
     if (cityApi.honk()) {
@@ -59,12 +57,11 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   hornBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cityApi.honk(); } });
 
   const hud = el('div', { class: 'city-hud' },
-    el('div', { class: 'hud-left' }, regionEl, clockEl, radio.root),
-    el('div', { class: 'hud-right' },
-      el('div', { class: 'row-tight' }, onlineEl, pagerBtn, camBtn, menuBtn),
-      el('div', { class: 'map-col' }, minimap.root, rotRow),
-      navChip,
+    el('div', { class: 'hud-left' },
+      el('div', { class: 'hud-line' }, regionEl, el('span', { class: 'hud-sep', text: '·' }), clockEl),
+      radio.root,
     ),
+    el('div', { class: 'hud-right' }, menuBtn, mapWrap, navChip),
     speedEl,
     hornBtn,
     promptBtn,
@@ -85,9 +82,11 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
     regionEl.classList.add('flash');
     clearTimeout(regionTimer);
   });
+  let onlineCount = 1;
   const setOnline = (list) => {
-    const n = list?.length || 1;
-    mount(onlineEl, el('span', { text: `● ${n}` }), el('span', { class: 'online-label', text: ' çevrimiçi' }));
+    onlineCount = list?.length || 1;
+    onlineEl.textContent = `● ${onlineCount}`;
+    minimap.root.setAttribute('aria-label', `Haritayı aç · ${onlineCount} çevrimiçi`);
   };
   setOnline(cityApi.online);
   on('presence', setOnline);
@@ -97,7 +96,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   on('marker', (m) => {
     current = m;
     promptBtn.hidden = !m || cityApi.race.active;
-    if (m) promptBtn.textContent = `${m.emoji}  ${m.label}`;
+    if (m) promptBtn.textContent = `${m.label} →`;
   });
   promptBtn.addEventListener('click', () => { if (current) runAction(current.action); });
 
@@ -126,10 +125,16 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   let speedAcc = 0;
   let wasOpen = false;
   let wasCapped = false;
+  let moving = false, quiet = false;
   on('frame', ({ speed, navDist }) => {
     speedAcc += 1;
+    // hız sadece hareket ederken; hızlı giderken üst yazılar geri çekilir (sürüş odağı)
+    const kmh = Math.abs(speed) * 3.6;
+    const mv = kmh >= 1, qt = kmh > 55;
+    if (mv !== moving) { moving = mv; speedEl.classList.toggle('idle', !mv); }
+    if (qt !== quiet) { quiet = qt; hud.classList.toggle('hud-quiet', qt); }
     if (speedAcc % 6 === 0) {
-      speedEl.firstChild.textContent = String(Math.round(Math.abs(speed) * 3.6));
+      speedEl.firstChild.textContent = String(Math.round(kmh));
       if (navDist !== null && !navChip.hidden) {
         const d = navChip.querySelector('.nav-dist');
         if (d) d.textContent = `${Math.round(navDist)} m`;
@@ -144,16 +149,10 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   });
   cityApi.engine.onUpdate((dt) => minimap.draw(dt));
 
-  // ---- Kamera ----
-  const paintCam = () => {
-    const m = cityApi.rig.mode;
-    rotRow.hidden = m !== 'sehir';
-    camBtn.textContent = CAMERA_UI.modes[m]?.icon || '🎥';
-  };
-  const offCam = cityApi.rig.onChange(paintCam);
-  paintCam();
+  // ---- Kamera (menüde) ----
+  const offCam = () => {};
   function openCameraMenu() {
-    const { body, close } = openSheet({ title: `🎥 ${CAMERA_UI.button}` });
+    const { body, close } = openSheet({ title: CAMERA_UI.button });
     const opt = (key) => el('button', {
       class: 'menu-item', type: 'button', attrs: { 'aria-pressed': String(cityApi.rig.mode === key) },
       onclick: () => {
@@ -161,17 +160,20 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
         if (key === 'foto') setTimeout(() => openPhotoMode(cityApi), 150);
         else cityApi.rig.setMode(key);
       },
-    }, el('span', { class: 'ico', text: CAMERA_UI.modes[key].icon }),
+    }, el('span', { class: 'ico', text: cityApi.rig.mode === key ? '◉' : '○' }),
     el('span', {}, el('div', { text: CAMERA_UI.modes[key].name }), el('div', { class: 'small muted', text: CAMERA_UI.modes[key].sub })));
+    const rot = (dir, label, sign) => el('button', { class: 'btn btn-cyan', type: 'button', text: label, attrs: { 'aria-label': dir }, onclick: () => cityApi.rig.rotate(sign) });
     mount(body, el('div', { class: 'menu-list' }, opt('sehir'), opt('takip'), opt('foto')),
+      cityApi.rig.mode === 'sehir' ? el('div', { class: 'row cam-rot-row' }, rot(CAMERA_UI.rotateLeft, '↺ sola', -1), rot(CAMERA_UI.rotateRight, 'sağa ↻', 1)) : null,
       el('p', { class: 'small muted', style: { marginTop: '12px' }, text: CAMERA_UI.hintRotate }));
   }
 
   // ---- Çağrı cihazı ----
   const paintBadge = () => {
     const n = totalUnread();
-    pagerBadge.hidden = !n;
-    pagerBadge.textContent = n > 99 ? '99+' : String(n);
+    menuDot.hidden = !n;
+    menuDot.textContent = n > 9 ? '9+' : String(n);
+    menuBtn.setAttribute('aria-label', n ? `Menü · ${n} okunmamış mesaj` : 'Menü');
     setAppBadge(n);
   };
   onChat((type, m) => {
@@ -234,9 +236,10 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
 
   function openMenu() {
     const { body, close } = openSheet({ title: 'Menü' });
-    const item = (ico, text, fn) => el('button', {
+    const item = (ico, text, fn, extra) => el('button', {
       class: 'menu-item', type: 'button', onclick: () => { close(); setTimeout(fn, 120); },
-    }, el('span', { class: 'ico', text: ico }), el('span', { text }));
+    }, el('span', { class: 'ico', text: '→' }), el('span', { class: 'grow', text }), extra || null);
+    const unread = totalUnread();
     mount(body,
       el('div', { class: 'me-card' },
         avatarEl(state.profile),
@@ -246,8 +249,10 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
         ),
       ),
       el('div', { class: 'menu-list' },
-        item('📟', 'Çağrı cihazı', () => openPager()),
+        item('📟', 'Çağrı cihazı', () => openPager(), unread ? el('span', { class: 'menu-count', text: unread > 99 ? '99+' : String(unread) }) : null),
+        item('👥', 'Kimler şehirde', openOnline, el('span', { class: 'menu-count dim', text: String(onlineCount) })),
         item('🗺️', 'Harita', () => openMap(cityApi)),
+        item('🎥', CAMERA_UI.button, openCameraMenu),
         item('📋', 'Görevler', () => openMissions(cityApi)),
         item('🏁', 'Yarışlar', () => openRaces(cityApi)),
         item('🚨', 'Aranıyor listesi', () => openCrimes()),

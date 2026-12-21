@@ -16,21 +16,14 @@ function stations() {
   return list.length ? list : [{ ...DEFAULT_RADIO, dj_lines: DJ_LINES, member_id: null }];
 }
 
-/** HUD'daki küçük radyo şeridi: istasyon adı + kayan DJ anonsu */
+/** HUD'daki radyo satırı: "istasyon — kayan DJ anonsu". Dokununca radyo paneli açılır. */
 export function radioTicker({ onOpen }) {
-  let idx = Math.floor(Math.random() * 100);
+  const idx = Math.floor(Math.random() * 100);
   let line = 0;
   const name = el('span', { class: 'radio-name' });
   const text = el('span', { class: 'radio-text' });
-  const next = el('button', {
-    class: 'radio-next', type: 'button', text: '⏭', attrs: { 'aria-label': 'Sonraki istasyon' },
-    onclick: (e) => { e.stopPropagation(); idx++; line = 0; paint(); },
-  });
-  const root = el('div', { class: 'radio-widget' },
-    el('button', { class: 'radio-main', type: 'button', onclick: onOpen, attrs: { 'aria-label': 'Radyo' } },
-      el('span', { class: 'radio-ico', text: '📻' }), el('span', { class: 'radio-col' }, name, el('span', { class: 'radio-marquee' }, text))),
-    next,
-  );
+  const root = el('button', { class: 'radio-widget', type: 'button', onclick: onOpen, attrs: { 'aria-label': 'Radyo' } },
+    name, el('span', { class: 'radio-marquee' }, text));
   function paint() {
     const list = stations();
     const s = list[idx % list.length];
