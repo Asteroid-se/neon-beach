@@ -1,0 +1,76 @@
+/* ============================================================
+   Nova Edge × Vice City — tasarım belirteçleri.
+   Yapı Nova Edge'den (docs/tasarim/nova-edge/), renkler Neon Sahil'den.
+   Kurallar:
+   1. Pembe kuralı: ekranda aynı anda en fazla bir pembe (kıvılcım) şey.
+   2. Köşe yok: radius 0. Yuvarlak sadece avatar, joystick/pedal ve kraterler.
+   3. Gölge yok: derinlik = zemin-2 + 1,5px çizgi. Hafif parıltı SADECE başlıkta ve ana butonda.
+   4. Butonlar -1,5° eğik durur; basınca +1,5° yatıp %5 büyür.
+   5. Fırça, cetvel değil: başlık altı el çizimi çizgi.
+   ============================================================ */
+:root {
+  /* Renkler (koyu "mürekkep" teması: gece moru kâğıt, krem mürekkep) */
+  --zemin: #1a0b2e;              /* sayfa */
+  --zemin-2: #2b0f45;            /* kart, panel (gölge yerine) */
+  --zemin-cam: rgba(26, 11, 46, .92); /* şehrin üstündeki yazıların zemini */
+  --murekkep: #fdf2ff;           /* metin, kenar, fırça */
+  --kul: #c7b3dd;                /* ikincil metin */
+  --cizgi: #4a2a66;              /* ayırıcı ve sakin kenar */
+  --kivilcim: #ff3cac;           /* TEK vurgu: basılan buton, aktif sekme, asteroid kılıcı */
+  --kivilcim-metin: #ff6fc0;     /* pembe olması gereken tek kelime */
+  --kivilcim-uzeri: #1a0b2e;     /* pembe dolgunun üstündeki metin */
+  --kivilcim-isik: 0 0 14px rgba(255, 60, 172, .45); /* "biraz parıltı": ana buton */
+  --baslik-isik: 0 0 12px rgba(255, 60, 172, .55);   /* "biraz parıltı": başlık */
+  --hata: #ff4365;
+  --tamam: #3df58b;
+  /* Oyun bilgisi renkleri (arayüz süsü değil: harita, kapı, hız) */
+  --oyun-camgobegi: #2de2e6;
+  --oyun-sari: #f9c80e;
+
+  /* Ölçüler */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --radius-0: 0;
+  --radius-krater: 50%;
+  --cizgi-kalin: 1.5px;
+  --egim-durgun: -1.5deg;
+  --egim-blok: -.6deg;           /* tam genişlik butonlar: dar ekranda komşusuna değmesin */
+  --egim-hover: 1.5deg;
+  --egim-damga: -6deg;
+  --gecis: .2s ease-out;
+
+  /* Yazı tipleri */
+  --font-display: 'Cormorant Garamond', Georgia, serif;   /* başlıklar */
+  --font-sans: 'Inter', system-ui, sans-serif;            /* gövde */
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace; /* buton, etiket, sayaç */
+  --font-logo: 'Monoton', 'Righteous', system-ui, sans-serif; /* sadece şehrin adı */
+
+  /* El çizimi fırça çizgisi (Nova Edge): başlıkların altında */
+  --firca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10' viewBox='0 0 120 10'%3E%3Cpath d='M2 6 C 30 2, 60 9, 118 3' stroke='%23fdf2ff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --firca-pembe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10' viewBox='0 0 120 10'%3E%3Cpath d='M2 6 C 30 2, 60 9, 118 3' stroke='%23ff3cac' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  /* ---- Eski adlar (diğer CSS dosyaları N2/N3'te taşınana kadar) ---- */
+  --bg: var(--zemin);
+  --bg-2: var(--zemin-2);
+  --panel: var(--zemin);
+  --panel-border: var(--cizgi);
+  --pink: var(--kivilcim);
+  --cyan: var(--oyun-camgobegi);
+  --yellow: var(--oyun-sari);
+  --orange: #ff6c11;
+  --purple: #7b2ff7;
+  --text: var(--murekkep);
+  --muted: var(--kul);
+  --danger: var(--hata);
+  --ok: var(--tamam);
+  --radius: 0;
+  --tap: 48px;
+  --font-title: var(--font-logo);
+  --font-head: var(--font-mono);
+  --font-body: var(--font-sans);
+  --font-pager: 'VT323', ui-monospace, monospace; /* çağrı cihazının ekranı bir "cihaz", kalıyor */
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
