@@ -504,3 +504,18 @@ export const ERRORS = {
   gecersiz: 'Geçersiz istek.',
   bilinmeyen: 'Bir şeyler ters gitti. Tekrar dene.',
 };
+
+// ---------- Nova Edge: asteroid ve hata ekranı ----------
+export const ASTEROID_UI = {
+  label: 'Asteroidi yok et',
+  counter: (n) => `yok edilen asteroid: ${n}`,
+};
+
+// Bağlantı/yükleme hatası ekranı. Espri önce, ne yapılacağı sonra.
+export const ERROR_SCREEN = {
+  path: '~/neon_sahil: bağlanamadı',
+  titleStart: 'Bu bağlantı bir asteroid tarafından ',
+  titleEm: 'yok edildi.',
+  hint: 'Sorun sürerse biraz bekleyip tekrar dene. Asteroid sezonu genelde kısa sürer.',
+  retry: 'tekrar dene →',
+};

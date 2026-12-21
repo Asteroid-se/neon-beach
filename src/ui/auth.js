@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js';
 import { signUpWithInvite, claimInvite, errorText, extractToken } from '../lib/api.js';
 import { sunsetBackground, brand } from './backdrop.js';
 import { UI } from '../content.js';
+import { asteroidEgg } from './asteroid.js';
 
 function input(type, name, extra = {}) {
   return el('input', { class: 'input', type, name, ...extra });
@@ -35,6 +36,7 @@ export function renderLogin(root, { onDone }) {
 
   mount(root,
     sunsetBackground(),
+    asteroidEgg({ className: 'ast-kose' }),
     el('div', { class: 'screen' },
       el('div', { class: 'card' },
         brand(),

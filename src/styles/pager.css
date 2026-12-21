@@ -29,13 +29,13 @@
 .pg-shell {
   flex: 1; min-width: 0;
   display: flex; flex-direction: column;
-  border-radius: 26px;
+  border-radius: 6px;
   padding: 8px 10px 10px;
   background: linear-gradient(160deg, #3a2f45, #1d1626 55%, #120d18);
   border: 2px solid #4b3c5a;
   box-shadow: 0 10px 40px rgba(0, 0, 0, .6), inset 0 2px 0 rgba(255, 255, 255, .12), 0 0 24px rgba(125, 255, 160, .12);
 }
-.pg-brand { display: flex; align-items: center; justify-content: center; gap: 8px; font: .8rem/1.2 var(--font-head); letter-spacing: .3em; color: #b9a8c9; padding: 0 0 6px; }
+.pg-brand { display: flex; align-items: center; justify-content: center; gap: 8px; font: .7rem/1.2 var(--font-mono); letter-spacing: .3em; text-transform: lowercase; color: #b9a8c9; padding: 0 0 6px; }
 .pg-led { width: 8px; height: 8px; border-radius: 50%; background: var(--lcd); box-shadow: 0 0 8px var(--lcd); animation: pg-led 2s infinite; }
 @keyframes pg-led { 50% { opacity: .3; } }
 
@@ -48,7 +48,7 @@
 .pg-sub { font-family: var(--font-pager); font-size: 1rem; color: var(--lcd-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pg-btn {
   min-width: 48px; height: 48px; flex-shrink: 0;
-  border-radius: 14px;
+  border-radius: 4px;
   border: 1px solid #5d4c6c;
   background: linear-gradient(180deg, #4a3d57, #2b2234);
   color: #f2e8ff; font-size: 1.15rem; cursor: pointer;
@@ -193,7 +193,7 @@
 /* yatay telefon: kasa inceltilir, ekrana yer açılır */
 @media (orientation: landscape) and (max-height: 500px) {
   .pg-brand { display: none; }
-  .pg-shell { padding: 6px 8px 6px; border-radius: 18px; }
+  .pg-shell { padding: 6px 8px 6px; border-radius: 4px; }
   .pg-head { padding: 0 2px 4px; }
   .pg-title { font-size: 1.3rem; }
   .pg-msg { max-width: 70%; }

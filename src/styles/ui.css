@@ -331,3 +331,42 @@
 /* Eğik butonlar komşusuna değmesin */
 .sheet-body > .btn, .sheet-body > .btn-block { margin-bottom: 16px; }
 .sheet-body .row > .btn + .btn { margin-left: 4px; }
+
+/* ---------- Nova Edge: asteroid easter egg ---------- */
+.ast-alan { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+@keyframes ast-suzul { 0% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(-8px, 4px) rotate(180deg); } 100% { transform: translate(0, 0) rotate(360deg); } }
+.ast {
+  width: 48px; height: 48px; padding: 4px; border: 0; background: none; cursor: pointer;
+  animation: ast-suzul 6s linear infinite; -webkit-tap-highlight-color: transparent;
+}
+.ast:focus-visible { animation-play-state: paused; }
+.ast svg, .ast-yarim svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ast-govde { fill: var(--murekkep); }
+.ast-krater { fill: var(--kul); }
+.ast-yarim { position: absolute; padding: 4px; pointer-events: none; transition: transform .6s ease-out, opacity .6s; }
+.ast-vurus {
+  position: absolute; height: 3px; background: var(--kivilcim); transform-origin: left center; pointer-events: none;
+  box-shadow: var(--kivilcim-isik); transition: transform .12s ease-out, opacity .3s .15s;
+}
+.ast-parca { position: absolute; width: 6px; height: 6px; background: var(--kivilcim); pointer-events: none; transition: transform .6s ease-out, opacity .6s; }
+.ast-sayac { font: 400 11px/14px var(--font-mono); letter-spacing: .08em; color: var(--kul); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .ast { animation: none; } }
+html[data-gfx='low'] .ast { animation: none; }
+
+/* giriş ekranının sağ üst köşesi */
+.ast-kose { position: fixed; z-index: 2; top: calc(10px + var(--safe-top)); right: calc(12px + var(--safe-right)); }
+.ast-kose .ast-sayac { padding: 2px 6px; background: var(--zemin-cam); }
+/* menüde: kendi kartının sağ köşesi */
+.ast-menu { margin-left: auto; }
+.ast-menu .ast { width: 40px; height: 40px; }
+.ast-menu .ast-sayac { font-size: 10px; }
+
+/* ---------- Nova Edge: "yok edildi" hata ekranı ---------- */
+.yok-edildi { position: relative; padding-top: 30px; }
+.ast-damga { position: absolute; top: -22px; right: 16px; transform: rotate(var(--egim-damga)); }
+.ast-damga .ast { width: 64px; height: 64px; animation: none; }
+.ast-damga .ast-sayac { display: none; }
+.yok-baslik { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.9rem, 7vw, 2.5rem); line-height: 1.1; margin: 10px 0 14px; text-shadow: var(--baslik-isik); }
+.yok-baslik em { font-style: italic; padding-bottom: 4px; background: var(--firca-pembe) left bottom / 100% 9px no-repeat; }
+.yok-neden { color: var(--murekkep); margin: 0 0 8px; }
+.yok-edildi .btn { margin-top: 14px; }

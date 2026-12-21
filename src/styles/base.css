@@ -149,6 +149,7 @@ a { color: var(--murekkep); text-underline-offset: 3px; }
   font-family: var(--font-mono);
   font-size: .82rem;
   letter-spacing: .08em;
+  text-transform: lowercase; /* Nova Edge ses tonu: kısa, küçük harf, ünlemsiz (html lang="tr" → I/İ doğru küçülür) */
   cursor: pointer;
   display: inline-flex;
   align-items: center;

@@ -37,6 +37,8 @@ import { renderLogin, renderInviteSignup, renderNoInvite } from './ui/auth.js';
 import { renderInstall, shouldShowInstall } from './ui/install.js';
 import { showSplash } from './ui/splash.js';
 import { sunsetBackground } from './ui/backdrop.js';
+import { asteroidEgg } from './ui/asteroid.js';
+import { ERROR_SCREEN } from './content.js';
 
 registerSW({ immediate: true });
 
@@ -62,10 +64,13 @@ function renderError(message) {
   mount(root,
     sunsetBackground(),
     el('div', { class: 'screen' },
-      el('div', { class: 'card center' },
-        el('h2', { text: 'Bağlantı yok' }),
-        el('p', { text: message }),
-        el('button', { class: 'btn', type: 'button', text: 'Tekrar dene', onclick: () => route() }),
+      el('div', { class: 'card yok-edildi' },
+        asteroidEgg({ className: 'ast-damga' }),
+        el('div', { class: 'etiket', text: ERROR_SCREEN.path }),
+        el('h1', { class: 'yok-baslik' }, ERROR_SCREEN.titleStart, el('em', { text: ERROR_SCREEN.titleEm })),
+        el('p', { class: 'yok-neden', text: message }),
+        el('p', { class: 'small muted', text: ERROR_SCREEN.hint }),
+        el('button', { class: 'btn', type: 'button', text: ERROR_SCREEN.retry, onclick: () => route() }),
       ),
     ),
   );

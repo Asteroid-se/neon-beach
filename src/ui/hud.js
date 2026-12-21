@@ -28,6 +28,7 @@ import { syncPush, setAppBadge, onOpenTarget } from '../push/client.js';
 import { openRaces, driveTrack } from './panels/races.js';
 import { createRaceHud } from './race-hud.js';
 import { perfEnabled, createPerfMeter } from './perf-meter.js';
+import { asteroidEgg } from './asteroid.js';
 
 const PANEL_FPS = 20;
 
@@ -247,6 +248,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
           el('div', { class: 'name', text: state.profile.display_name }),
           el('div', { class: 'small muted', text: isAdmin() ? 'Yönetici' : 'Üye' }),
         ),
+        asteroidEgg({ className: 'ast-menu' }),
       ),
       el('div', { class: 'menu-list' },
         item('📟', 'Çağrı cihazı', () => openPager(), unread ? el('span', { class: 'menu-count', text: unread > 99 ? '99+' : String(unread) }) : null),
