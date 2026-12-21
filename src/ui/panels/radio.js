@@ -41,7 +41,7 @@ export function radioTicker({ onOpen }) {
 }
 
 export function openRadio() {
-  const { body } = openSheet({ title: '📻 Radyo', onClose: () => off() });
+  const { body } = openSheet({ title: 'Radyo', onClose: () => off() });
   const off = onCityData((k) => { if (k === 'radios' || k === 'all') render(); });
 
   function render() {

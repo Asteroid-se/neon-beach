@@ -10,7 +10,7 @@ import { city, onCityData, addBillboard, deleteBillboard, memberById } from '../
 import { EMPTY_STATES } from '../../content.js';
 
 export function openBillboards() {
-  const { body } = openSheet({ title: '🖼️ Billboardlar', onClose: () => off() });
+  const { body } = openSheet({ title: 'Billboardlar', onClose: () => off() });
   const off = onCityData((k) => { if (k === 'billboards' || k === 'all') render(); });
   let pending = null; // { blob, ext, url }
 

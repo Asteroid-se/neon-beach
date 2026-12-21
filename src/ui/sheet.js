@@ -3,7 +3,12 @@ import { el } from '../lib/dom.js';
 
 let openCount = 0;
 
+// Nova Edge: başlıklarda emoji yok. Eski çağrılar emojiyle gelirse baştaki emoji atılır.
+const LEAD_EMOJI = /^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u;
+const cleanTitle = (t) => String(t || '').replace(LEAD_EMOJI, '');
+
 export function openSheet({ title, full = false, onClose } = {}) {
+  title = cleanTitle(title);
   const body = el('div', { class: 'sheet-body' });
   const titleEl = el('h2', { text: title || '' });
   const closeBtn = el('button', { class: 'icon-btn', attrs: { type: 'button', 'aria-label': 'Kapat' }, text: '✕' });
@@ -35,7 +40,7 @@ export function openSheet({ title, full = false, onClose } = {}) {
   openCount++;
   requestAnimationFrame(() => { sheet.classList.add('open'); backdrop.classList.add('open'); });
 
-  return { sheet, body, close, setTitle: (t) => { titleEl.textContent = t; } };
+  return { sheet, body, close, setTitle: (t) => { titleEl.textContent = cleanTitle(t); } };
 }
 
 export function anySheetOpen() {

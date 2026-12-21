@@ -32,7 +32,7 @@ function colorPicker(initial, onChange) {
 export function openSafehouse(memberId, cityApi) {
   const member = memberById(memberId);
   const mine = memberId === state.user.id;
-  const { body, close } = openSheet({ title: mine ? "🏠 Safehouse'un" : `🏡 ${member?.display_name ?? ''} safehouse'u`, onClose: () => off() });
+  const { body, close } = openSheet({ title: mine ? "Safehouse'un" : `${member?.display_name ?? ''} safehouse'u`, onClose: () => off() });
   const off = onCityData((k) => { if (k === 'safehouses' || k === 'all') renderPhotos(); });
   const sh = safehouseOf(memberId);
   if (!sh) {
@@ -75,7 +75,7 @@ export function openSafehouse(memberId, cityApi) {
   );
 
   const goBtn = !mine && cityApi ? el('button', {
-    class: 'btn btn-ghost btn-block', type: 'button', text: '➜ Oraya git',
+    class: 'btn btn-ghost btn-block', type: 'button', text: 'oraya git →',
     onclick: () => { const p = PLOTS[sh.plot_index].front; cityApi.navigateTo({ x: p.x, z: p.z, label: `${member?.display_name} safehouse'u` }); close(); },
   }) : null;
 

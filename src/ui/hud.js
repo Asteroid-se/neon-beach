@@ -114,7 +114,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
     navChip.hidden = !t;
     if (t) {
       mount(navChip,
-        el('span', { class: 'nav-label', text: `➜ ${t.label}` }),
+        el('span', { class: 'nav-label', text: `→ ${t.label}` }),
         el('span', { class: 'nav-dist' }),
         el('button', { class: 'nav-x', type: 'button', text: '✕', attrs: { 'aria-label': 'Rotayı iptal et' }, onclick: () => cityApi.navigateTo(null) }),
       );

@@ -4,7 +4,7 @@ import { openSheet } from '../sheet.js';
 import { getGraphicsSetting, setGraphicsSetting, initialQuality, QUALITY } from '../../config/graphics.js';
 
 export function openGraphics(cityApi) {
-  const { body, close } = openSheet({ title: '⚙️ Grafik ayarı', onClose: () => offFps() });
+  const { body, close } = openSheet({ title: 'Grafik ayarı', onClose: () => offFps() });
   const fpsEl = el('div', { class: 'small muted' });
   const status = (f) => { const e = cityApi.engine; fpsEl.textContent = `Şu an: ${Math.round(f)} FPS · ${QUALITY[e.quality].label} · çözünürlük ${e.pixelRatio.toFixed(2)}×`; };
   const offFps = cityApi.engine.onFps(status);

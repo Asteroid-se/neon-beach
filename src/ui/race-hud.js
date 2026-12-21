@@ -104,7 +104,7 @@ export function createRaceHud(cityApi, { onAgain } = {}) {
     if (hasBest) setText(bestEl, `${RACE_UI.best} ${fmtTime(race.best)}`);
     const hasGhost = race.ghostMs !== null && race.ghostMs !== undefined;
     setHidden(ghostEl, !hasGhost);
-    if (hasGhost) setText(ghostEl, `👻 ${fmtTime(race.ghostMs)}`);
+    if (hasGhost) setText(ghostEl, `hayalet ${fmtTime(race.ghostMs)}`);
     setHidden(warnEl, !(race.off || race.invalid));
     setText(warnEl, race.invalid ? RACE_UI.invalid : RACE_UI.offTrack);
     warnEl.classList.toggle('bad', !!race.invalid);

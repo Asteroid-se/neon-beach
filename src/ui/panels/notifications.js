@@ -32,7 +32,7 @@ export function openNotifications() {
       top.push(el('div', { class: 'np-note', text: SUPPORT_TEXT[support] }));
     } else if (!active) {
       top.push(el('button', {
-        class: 'btn btn-block btn-cyan np-enable', type: 'button', text: NOTIFY.enable,
+        class: 'btn btn-block np-enable', type: 'button', text: NOTIFY.enable,
         onclick: (e) => withBusy(e.currentTarget, async () => {
           try { await enablePush(); toast(NOTIFY.enabled, 'success'); } catch (err) {
             const k = err?.message;

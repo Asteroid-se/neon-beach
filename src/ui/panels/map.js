@@ -29,7 +29,7 @@ function destinations() {
 }
 
 export function openMap(cityApi) {
-  const { body, close } = openSheet({ title: '🗺️ Harita', full: true, onClose: () => fm?.destroy() });
+  const { body, close } = openSheet({ title: 'Harita', full: true, onClose: () => fm?.destroy() });
   const mapBox = el('div', { class: 'fullmap' });
   const list = el('div', { class: 'list' });
   const go = (d) => { cityApi.navigateTo({ x: d.x, z: d.z, label: d.label }); close(); };

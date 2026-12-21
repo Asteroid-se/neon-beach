@@ -33,14 +33,14 @@ export function placeLabel(key) {
 }
 
 export function openMissions(cityApi, { focus } = {}) {
-  const { body, close } = openSheet({ title: '📋 Görev panosu', onClose: () => off() });
+  const { body, close } = openSheet({ title: 'Görev panosu', onClose: () => off() });
   const off = onCityData((k) => { if (k === 'missions' || k === 'all' || k === 'members') render(); });
   let showForm = false;
 
   function render() {
     const now = Date.now();
     const upcoming = city.missions.filter((m) => new Date(m.starts_at).getTime() > now - 3 * 3600e3);
-    const addBtn = el('button', { class: 'btn btn-block', type: 'button', text: showForm ? 'Vazgeç' : '+ Yeni görev', onclick: () => { showForm = !showForm; render(); } });
+    const addBtn = el('button', { class: 'btn btn-cyan btn-block', type: 'button', text: showForm ? 'Vazgeç' : '+ Yeni görev', onclick: () => { showForm = !showForm; render(); } });
     mount(body,
       addBtn,
       showForm ? form() : null,
@@ -85,7 +85,7 @@ export function openMissions(cityApi, { focus } = {}) {
       el('div', { class: 'row' },
         started ? el('span', { class: 'badge', text: 'Başladı' }) : joinBtn,
         pos && cityApi ? el('button', {
-          class: 'btn btn-sm btn-ghost', type: 'button', text: '➜ Oraya git',
+          class: 'btn btn-sm btn-ghost', type: 'button', text: 'oraya git →',
           onclick: () => { cityApi.navigateTo({ x: pos.x, z: pos.z, label: m.title }); close(); },
         }) : null,
         canDelete ? el('button', {

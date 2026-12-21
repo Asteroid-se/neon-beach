@@ -75,7 +75,7 @@ export function openGarage(cityApi) {
   const tabKeys = Object.keys(GARAGE_UI.tabs);
   function paintTabs() { tabs.forEach((t, i) => t.setAttribute('aria-selected', String(tabKeys[i] === tab))); }
   const body = el('div', { class: 'gr-body', attrs: { role: 'tabpanel' } });
-  saveBtn = el('button', { class: 'btn btn-cyan', type: 'button', text: GARAGE_UI.save });
+  saveBtn = el('button', { class: 'btn', type: 'button', text: GARAGE_UI.save });
   const root = el('section', { class: 'garage', attrs: { role: 'dialog', 'aria-label': GARAGE_UI.title } },
     el('header', { class: 'gr-head' },
       el('h2', { text: GARAGE_UI.title }),
@@ -124,7 +124,7 @@ export function openGarage(cityApi) {
       attrs: { 'aria-pressed': String(selected) },
       onclick: () => { onPick(id); render(); preview(); },
     }, el('span', { class: 'ico', text: selected ? '◉' : '○' }), el('span', { class: 'grow', text: label }),
-    unlock ? el('span', { class: 'small muted', text: `🔒 ${GARAGE_UI.locked}` }) : null),
+    unlock ? el('span', { class: 'small muted', text: GARAGE_UI.locked }) : null),
     extra || null);
 
   function renderColor() {
@@ -181,7 +181,7 @@ export function openGarage(cityApi) {
     }
     paintStatus();
 
-    const recBtn = el('button', { class: 'btn btn-block gr-rec', type: 'button', text: HORN_UI.record });
+    const recBtn = el('button', { class: 'btn btn-cyan btn-block gr-rec', type: 'button', text: HORN_UI.record });
     recBtn.addEventListener('click', async () => {
       unlockAudio();
       if (recording) { recording.stop(); return; }

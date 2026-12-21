@@ -65,7 +65,7 @@ export function openPhotoMode(cityApi, { onExit } = {}) {
   setTimeout(() => hint.classList.add('fade'), 3500);
 
   const frameBtn = el('button', {
-    class: 'ph-chip', type: 'button', attrs: { 'aria-pressed': 'false' }, text: `🖼️ ${PHOTO_UI.frame}`,
+    class: 'ph-chip', type: 'button', attrs: { 'aria-pressed': 'false' }, text: PHOTO_UI.frame,
     onclick: () => {
       framed = !framed;
       frameBtn.setAttribute('aria-pressed', String(framed));

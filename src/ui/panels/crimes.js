@@ -12,7 +12,7 @@ import { vibrate } from '../../lib/device.js';
 const starStr = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 
 export function openCrimes() {
-  const { body } = openSheet({ title: '🚨 Aranıyor', onClose: () => off() });
+  const { body } = openSheet({ title: 'Aranıyor', onClose: () => off() });
   const off = onCityData((k) => { if (['crimes', 'all', 'members'].includes(k)) render(); });
   let showForm = false;
 
@@ -29,7 +29,7 @@ export function openCrimes() {
         el('span', { class: `stars${s ? ' on' : ''}`, text: starStr(s), attrs: { 'aria-label': `${s} yıldız` } }),
       ))),
       others.length
-        ? el('button', { class: 'btn btn-block', type: 'button', text: showForm ? 'Vazgeç' : '+ Suç öner', onclick: () => { showForm = !showForm; render(); } })
+        ? el('button', { class: 'btn btn-cyan btn-block', type: 'button', text: showForm ? 'Vazgeç' : '+ Suç öner', onclick: () => { showForm = !showForm; render(); } })
         : el('p', { class: 'empty', text: 'Suçlayacak kimse yok. Önce arkadaş davet et.' }),
       showForm ? form(others) : null,
       el('div', { class: 'section' },
@@ -53,8 +53,8 @@ export function openCrimes() {
     const canVote = c.status === 'pending' && !isAccused && !v.mine;
     const actions = [];
     if (canVote) {
-      const yes = el('button', { class: 'btn btn-sm btn-cyan', type: 'button', text: '👍 Suçlu' });
-      const no = el('button', { class: 'btn btn-sm btn-ghost', type: 'button', text: '👎 Masum' });
+      const yes = el('button', { class: 'btn btn-sm btn-cyan', type: 'button', text: 'suçlu' });
+      const no = el('button', { class: 'btn btn-sm btn-ghost', type: 'button', text: 'masum' });
       const vote = (approve, btn) => withBusy(btn, async () => {
         try { await voteCrime(c.id, approve); vibrate(15); } catch (e) { toast(errorText(e), 'error'); }
       });

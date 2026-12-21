@@ -56,7 +56,7 @@ export function renderInstall(root, { onDone }) {
     ];
   } else {
     const installBtn = el('button', {
-      class: 'btn btn-block', type: 'button', text: '📲 Uygulamayı kur',
+      class: 'btn btn-block', type: 'button', text: 'uygulamayı kur',
       onclick: async () => { if (await promptInstall()) onDone(); },
     });
     const manual = el('ol', { class: 'install-steps' },

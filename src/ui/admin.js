@@ -30,7 +30,7 @@ export function openAdmin() {
 // ---------- Arkadaş ekle ----------
 function renderInviteForm(root, onCreated) {
   const name = el('input', { class: 'input', type: 'text', maxLength: 32, placeholder: 'Arkadaşının adı', attrs: { autocomplete: 'off' } });
-  const btn = el('button', { class: 'btn btn-block', type: 'submit', text: '✨ Davet linki oluştur' });
+  const btn = el('button', { class: 'btn btn-block', type: 'submit', text: 'davet linki oluştur' });
   const result = el('div');
 
   const form = el('form', {
@@ -59,7 +59,7 @@ function renderInviteForm(root, onCreated) {
 function showResult(root, name, link) {
   const msg = UI.whatsappInvite(name, link);
   const copyBtn = el('button', {
-    class: 'btn btn-cyan', type: 'button', text: '📋 Kopyala',
+    class: 'btn btn-cyan', type: 'button', text: 'kopyala',
     onclick: async () => {
       try {
         await navigator.clipboard.writeText(link);
@@ -70,7 +70,7 @@ function showResult(root, name, link) {
     },
   });
   const waBtn = el('a', {
-    class: 'btn btn-green', text: '💬 WhatsApp',
+    class: 'btn btn-green', text: 'whatsapp',
     href: `https://wa.me/?text=${encodeURIComponent(msg)}`,
     attrs: { target: '_blank', rel: 'noopener noreferrer' },
   });
@@ -165,7 +165,7 @@ async function refreshMembers(root) {
 async function refreshSplash(root) {
   const title = el('h3', { class: 'section-title', text: 'Açılış ekranı görselleri' });
   const fileInput = el('input', { type: 'file', accept: 'image/*', hidden: true });
-  const addBtn = el('button', { class: 'btn btn-cyan btn-block', type: 'button', text: '🖼 Görsel ekle', onclick: () => fileInput.click() });
+  const addBtn = el('button', { class: 'btn btn-cyan btn-block', type: 'button', text: 'görsel ekle', onclick: () => fileInput.click() });
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files?.[0];
     fileInput.value = '';

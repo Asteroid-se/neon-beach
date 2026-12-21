@@ -53,7 +53,7 @@ export function openRaces(cityApi, { tab = 'pistler', track = null } = {}) {
   // ---------- Pistler ----------
   function renderTracks(boards) {
     const ghostRow = el('div', { class: 'rc-chips' },
-      el('span', { class: 'small muted', text: `👻 ${RACE_UI.ghost}:` }),
+      el('span', { class: 'small muted', text: `${RACE_UI.ghost}:` }),
       Object.entries(RACE_UI.ghostModes).map(([k, label]) => el('button', {
         class: `rc-chip${ghostMode() === k ? ' on' : ''}`, type: 'button', text: label, attrs: { 'aria-pressed': String(ghostMode() === k) },
         onclick: () => { localStorage.setItem(GHOST_KEY, k); renderTracks(boards); },
@@ -68,7 +68,7 @@ export function openRaces(cityApi, { tab = 'pistler', track = null } = {}) {
             el('div', { class: 'rc-name', text: t.name }),
             el('div', { class: 'small muted', text: `${RACE_UI.length(trackLength(t))} · ${t.desc}` }),
           ),
-          el('button', { class: 'btn rc-drive', type: 'button', text: `${RACE_UI.drive} ▶`, onclick: () => drive(t.id) }),
+          el('button', { class: 'btn btn-cyan rc-drive', type: 'button', text: `${RACE_UI.drive} ▶`, onclick: () => drive(t.id) }),
         ),
         el('div', { class: 'small rc-pb', text: `${RACE_UI.myBest}: ${mine ? fmtTime(mine.total_ms) : '–'}` }),
         boardList(rows),
@@ -82,7 +82,7 @@ export function openRaces(cityApi, { tab = 'pistler', track = null } = {}) {
 
   // ---------- Bahisli ----------
   function renderBets(ov) {
-    const addBtn = el('button', { class: 'btn btn-block', type: 'button', text: showNew ? 'Vazgeç' : `+ ${RACE_UI.newRace}`, onclick: () => { showNew = !showNew; renderBets(ov); } });
+    const addBtn = el('button', { class: 'btn btn-cyan btn-block', type: 'button', text: showNew ? 'Vazgeç' : `+ ${RACE_UI.newRace}`, onclick: () => { showNew = !showNew; renderBets(ov); } });
     mount(content,
       addBtn,
       showNew ? newRaceForm() : null,
@@ -127,7 +127,7 @@ export function openRaces(cityApi, { tab = 'pistler', track = null } = {}) {
           el('div', { class: 'rc-name', text: t?.name || r.track_id }),
           el('div', { class: 'small muted', text: `${RACE_UI.endsIn(relative(r.ends_at))} · ${shortDate(r.ends_at)} · ${RACE_UI.by(nameOf(r.created_by))}` }),
         ),
-        mine ? el('button', { class: 'btn rc-drive', type: 'button', text: `${RACE_UI.driveRace} ▶`, onclick: () => drive(r.track_id, r.id) }) : null,
+        mine ? el('button', { class: 'btn btn-cyan rc-drive', type: 'button', text: `${RACE_UI.driveRace} ▶`, onclick: () => drive(r.track_id, r.id) }) : null,
       ),
       el('div', { class: 'small muted', text: RACE_UI.entrants }),
       entries.length
