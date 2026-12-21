@@ -4,6 +4,7 @@
 //  foto : serbest yörünge kamerası (oyun dururken)
 import * as THREE from 'three';
 import { CAMERA, CAMERA_MODES, CHASE, PHOTO } from '../config/car.js';
+import { HOUSE } from '../config/safehouse.js';
 
 const MODE_KEY = 'ns_cam_mode';
 const YAW_KEY = 'ns_cam_yaw';
@@ -89,6 +90,18 @@ export function createCameraRig(camera) {
     orbit.theta = car.heading + 2.4; // sol arka çapraz: plaka ve spoiler görünsün
   }
 
+  /** Safehouse editörü: evin çevresinde yörünge (çıkış: exitPhoto) */
+  /** keepAngle: kullanıcının çevirdiği açı kalsın, sadece mesafe ve yükseklik ev boyuna uysun */
+  function houseView({ x, z, facing, height, keepAngle = false }) {
+    if (mode !== 'foto') setMode('foto');
+    const v = HOUSE.view;
+    pivot.set(x, Math.max(3, height * v.pivot), z);
+    orbit.radius = Math.min(PHOTO.maxRadius, v.radius + height * v.perHeight);
+    if (keepAngle) return;
+    orbit.phi = v.phi;
+    orbit.theta = facing + v.turn; // ön cephe ve bir yan görünsün
+  }
+
   /** car: { x, z, vx, vz, heading, speed } */
   function update(dt, car, snap = false) {
     if (anim) {
@@ -172,7 +185,7 @@ export function createCameraRig(camera) {
   }
 
   const api = {
-    update, setLayout, rotate, setZoom, resetView, setMode, exitPhoto, showroom,
+    update, setLayout, rotate, setZoom, resetView, setMode, exitPhoto, showroom, houseView,
     orbitBy, dolly, pan, mapRotation, facing,
     setQuality(q) { quality = q; },
     get mode() { return mode; },

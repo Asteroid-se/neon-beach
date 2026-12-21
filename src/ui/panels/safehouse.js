@@ -1,33 +1,16 @@
-// Safehouse: herkes bakabilir; sahibi renk, tabela ve fotoğrafları düzenler.
-import { el, mount, toast, withBusy, field } from '../../lib/dom.js';
+// Safehouse: herkes bakabilir; sahibi tasarımcıyı açar ve fotoğrafları düzenler.
+import { el, mount, toast, withBusy } from '../../lib/dom.js';
 import { errorText } from '../../lib/api.js';
 import { state } from '../../lib/state.js';
 import { resizeImage } from '../../lib/image.js';
 import { upload, remove, signedUrls } from '../../lib/storage.js';
 import { openSheet } from '../sheet.js';
 import { avatarEl, confirmAction } from '../common.js';
-import { city, onCityData, safehouseOf, updateSafehouse, memberById, wantedStars } from '../../city/data.js';
+import { onCityData, safehouseOf, updateSafehouse, memberById, wantedStars } from '../../city/data.js';
+import { houseOf } from '../../safehouse/design.js';
+import { openHouseEditor } from './house-editor.js';
+import { SAFEHOUSE_UI } from '../../content.js';
 import { PLOTS } from '../../city/map.js';
-import { vibrate } from '../../lib/device.js';
-
-const COLORS = ['#ff3cac', '#2de2e6', '#f9c80e', '#7b2ff7', '#ff6c11', '#3df58b', '#ffd1e8', '#b8f2e6', '#ffffff'];
-
-function colorPicker(initial, onChange) {
-  let color = initial;
-  const wrap = el('div', { class: 'swatches' });
-  const custom = el('input', { type: 'color', value: color, class: 'swatch', attrs: { 'aria-label': 'Özel renk' }, style: { padding: 0, background: 'none' } });
-  const paint = () => wrap.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === color)));
-  for (const c of COLORS) {
-    wrap.appendChild(el('button', {
-      class: 'swatch', type: 'button', dataset: { c }, style: { background: c, color: c }, attrs: { 'aria-label': c },
-      onclick: () => { color = c; custom.value = c; vibrate(6); paint(); onChange(c); },
-    }));
-  }
-  custom.addEventListener('input', () => { color = custom.value; paint(); onChange(color); });
-  wrap.appendChild(custom);
-  paint();
-  return wrap;
-}
 
 export function openSafehouse(memberId, cityApi) {
   const member = memberById(memberId);
@@ -85,30 +68,18 @@ export function openSafehouse(memberId, cityApi) {
     return;
   }
 
-  // ---- Sahibi: düzenleme ----
-  let buildingColor = sh.building_color;
-  let signColor = sh.sign_color;
-  const signText = el('input', { class: 'input', type: 'text', maxLength: 16, value: sh.sign_text, placeholder: 'Neon tabela yazısı' });
+  // ---- Sahibi: tasarım özeti + tasarımcı ----
+  const design = houseOf(sh);
   const preview = el('div', { class: 'sign-preview' });
-  const paintPreview = () => {
-    preview.textContent = signText.value.toUpperCase() || ' ';
-    preview.style.color = signColor;
-    preview.style.textShadow = `0 0 8px ${signColor}, 0 0 18px ${signColor}`;
-    preview.style.background = `linear-gradient(180deg, ${buildingColor}33, transparent)`;
-  };
-  signText.addEventListener('input', paintPreview);
-  paintPreview();
-
-  const save = el('button', {
-    class: 'btn btn-block', type: 'button', text: 'Kaydet',
-    onclick: () => withBusy(save, async () => {
-      try {
-        await updateSafehouse({ building_color: buildingColor, sign_text: signText.value.trim().slice(0, 16), sign_color: signColor });
-        toast('Safehouse güncellendi', 'ok');
-        vibrate(15);
-      } catch (e) { toast(errorText(e), 'error'); }
-    }),
-  });
+  preview.textContent = (sh.sign_text || '').toUpperCase() || ' ';
+  preview.style.color = sh.sign_color;
+  preview.style.textShadow = `0 0 8px ${sh.sign_color}, 0 0 18px ${sh.sign_color}`;
+  preview.style.background = `linear-gradient(180deg, ${design.renk.ana}33, transparent)`;
+  const summary = el('p', { class: 'small muted', text: `${SAFEHOUSE_UI.styles[design.stil].name} · ${design.kat} ${SAFEHOUSE_UI.floorsShort}` });
+  const designBtn = cityApi ? el('button', {
+    class: 'btn btn-block', type: 'button', text: SAFEHOUSE_UI.open,
+    onclick: () => { close(); openHouseEditor(cityApi); },
+  }) : null;
 
   const fileInput = el('input', { type: 'file', accept: 'image/*', hidden: true });
   const addPhoto = el('button', { class: 'btn btn-cyan btn-sm', type: 'button', text: '+ Fotoğraf ekle', onclick: () => fileInput.click() });
@@ -134,10 +105,8 @@ export function openSafehouse(memberId, cityApi) {
   mount(body,
     header,
     preview,
-    field('Tabela yazısı (en fazla 16)', signText),
-    field('Tabela rengi', colorPicker(signColor, (c) => { signColor = c; paintPreview(); })),
-    field('Bina rengi', colorPicker(buildingColor, (c) => { buildingColor = c; paintPreview(); })),
-    save,
+    summary,
+    designBtn,
     el('div', { class: 'section', style: { marginTop: '22px' } },
       el('div', { class: 'row', style: { justifyContent: 'space-between' } },
         el('h3', { class: 'section-title', text: 'Fotoğraflar (en fazla 6)' }), addPhoto, fileInput),
@@ -145,5 +114,4 @@ export function openSafehouse(memberId, cityApi) {
     ),
   );
   renderPhotos();
-  void city;
 }

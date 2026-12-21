@@ -63,7 +63,8 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
 
   const traffic = createTraffic({ count: q().npc, boats: q().boats });
   engine.scene.add(traffic.group);
-  const safehouses = createSafehouses({ wallMat: world.wallMat, neonMat: world.neonMat });
+  const safehouses = createSafehouses();
+  safehouses.setQuality(quality);
   engine.scene.add(safehouses.group);
   const markers = createMarkers({ glowTex: world.glowTex });
   engine.scene.add(markers.group);
@@ -292,6 +293,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     setGfxAttr(nq);
     traffic.setCounts(q().npc, q().boats);
     world.setQuality(nq);
+    safehouses.setQuality(nq);
     world.applyEnv(env);
     emit('quality', nq);
   });
@@ -316,6 +318,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
       idleFor = 0; engine.limitFps('bosta', null); // fotoğraf modunda kamera akıcı kalsın
       engine.updateCamera(dt, physics);
       world.update(dt, t, env);
+      safehouses.update(dt, t, env); // editörde neon efekti görünsün
       sounds.update(dt, physics, NO_INPUT, { neon: env.neon, x: physics.x, z: physics.z });
       return;
     }
@@ -414,6 +417,12 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     previewDesign(d) {
       previewing = !!d;
       applyDesign(car, d || designFor(state.user.id));
+    },
+    /** Safehouse editörü: kaydedilmemiş evi göster (null → kayıtlı hâl), evin konumu */
+    houses: {
+      preview: (memberId, pv) => safehouses.preview(memberId, pv),
+      info: (memberId) => safehouses.info(memberId),
+      setShowroom: (memberId) => safehouses.setShowroom(memberId),
     },
     get myCar() { return car; },
     get myDesign() { return designFor(state.user.id); },
