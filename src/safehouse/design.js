@@ -1,5 +1,5 @@
 // Safehouse tasarımı: varsayılan, doğrulama (sunucunun aynısı), şablon uygulama, rastgele ev.
-import { HOUSE_STYLES, HOUSE_ROOFS, HOUSE_WINDOWS, HOUSE_EXTRAS, NEON_PLACES, NEON_EFFECTS, HOUSE_PALETTES, HOUSE } from '../config/safehouse.js';
+import { HOUSE_STYLES, HOUSE_ROOFS, HOUSE_WINDOWS, HOUSE_EXTRAS, NEON_PLACES, NEON_EFFECTS, HOUSE_PALETTES, HOUSE, GARDEN_ITEMS, GARDEN } from '../config/safehouse.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const ids = (list) => list.map((x) => x.id);
@@ -53,10 +53,72 @@ export function cloneHouse(d) {
   };
 }
 
-/** Şablon seç: yapıyı şablonun başlangıcına getirir, renk ve neon senin kalır */
+/** Şablon seç: yapıyı şablonun başlangıcına getirir, renk, neon ve bahçe senin kalır
+ * (yeni evin ayak izine giren bahçe objeleri kalkar) */
 export function applyStyle(d, stil) {
   const s = styleOf(stil);
-  return { ...cloneHouse(d), stil: s.id, ...s.start, ekler: [...s.start.ekler] };
+  const n = { ...cloneHouse(d), stil: s.id, ...s.start, ekler: [...s.start.ekler] };
+  n.bahce = cleanGarden(n);
+  return n;
+}
+
+// ---------- Bahçe ----------
+export const gardenItem = (t) => GARDEN_ITEMS.find((i) => i.id === t);
+
+/** Objenin hücre ölçüsü (dönüşe göre) */
+export function footprint(o) {
+  const it = gardenItem(o.t);
+  return o.r % 2 ? { w: it.d, d: it.w } : { w: it.w, d: it.d };
+}
+
+/** Evin bahçeye kapattığı alan (sunucudaki private.safehouse_garden ile aynı) */
+export function houseBlock(stil) {
+  const s = styleOf(stil), m = GARDEN.margin;
+  return { x1: -s.w / 2 - m.side, x2: s.w / 2 + m.stairs, z1: GARDEN.z1, z2: s.d / 2 + m.front };
+}
+
+/** o, tasarımdaki diğer objelerle (skip hariç) ve evle çakışmadan ızgaraya sığıyor mu? */
+export function fits(d, o, skip = -1) {
+  const f = footprint(o);
+  if (!Number.isInteger(o.x) || !Number.isInteger(o.z)) return false;
+  if (o.x < GARDEN.x1 || o.z < GARDEN.z1 || o.x + f.w > GARDEN.x2 || o.z + f.d > GARDEN.z2) return false;
+  const h = houseBlock(d.stil);
+  if (o.x < h.x2 && o.x + f.w > h.x1 && o.z < h.z2) return false;
+  return d.bahce.every((b, i) => {
+    if (i === skip) return true;
+    const g = footprint(b);
+    return o.x + f.w <= b.x || b.x + g.w <= o.x || o.z + f.d <= b.z || b.z + g.d <= o.z;
+  });
+}
+
+/**
+ * Kurallara uyan objeleri sırayla tutar (sunucu reddetmesin):
+ * bilinmeyen tür, taşan/çakışan obje, fazla poster, (photos verilmişse) silinmiş fotoğraflı poster atılır.
+ */
+export function cleanGarden(d, photos = null) {
+  const kept = [];
+  const probe = { ...d, bahce: kept };
+  for (const o of d.bahce || []) {
+    const it = gardenItem(o?.t);
+    if (!it || !intIn(o.r, 0, 3) || kept.length >= GARDEN.max) continue;
+    if (it.max && kept.filter((k) => k.t === o.t).length >= it.max) continue;
+    if (o.t === 'poster' && (typeof o.foto !== 'string' || (photos && !photos.includes(o.foto)))) continue;
+    if (!fits(probe, o)) continue;
+    kept.push(o.t === 'poster' ? { t: o.t, x: o.x, z: o.z, r: o.r, foto: o.foto } : { t: o.t, x: o.x, z: o.z, r: o.r });
+  }
+  return kept;
+}
+
+/** Yeni obje için boş yer: yola yakın ve ortaya yakın olan önce */
+export function findSpot(d, t, r = 0) {
+  const f = footprint({ t, r });
+  const xs = [];
+  for (let x = GARDEN.x1; x + f.w <= GARDEN.x2; x++) xs.push(x);
+  xs.sort((a, b) => Math.abs(a + f.w / 2) - Math.abs(b + f.w / 2));
+  for (let z = GARDEN.z2 - f.d; z >= GARDEN.z1; z--) {
+    for (const x of xs) if (fits(d, { t, x, z, r })) return { x, z };
+  }
+  return null;
 }
 
 export function applyPalette(d, palette) {
@@ -73,7 +135,7 @@ export function randomHouse(d) {
   const p = pick(HOUSE_PALETTES);
   const extras = open(HOUSE_EXTRAS).filter(() => Math.random() < 0.4);
   const places = NEON_PLACES.filter(() => Math.random() < 0.5);
-  return {
+  const n = {
     ...cloneHouse(d),
     stil: s.id,
     kat: 1 + Math.floor(Math.random() * HOUSE.maxFloors),
@@ -84,6 +146,8 @@ export function randomHouse(d) {
     renk: { ana: p.ana, ikinci: p.ikinci, vurgu: p.vurgu },
     neon: { yer: places.length ? places : ['cati'], renk: p.neon, efekt: pick(NEON_EFFECTS) },
   };
+  n.bahce = cleanGarden(n);
+  return n;
 }
 
 /** Geometriyi etkileyen her şey (önbellek anahtarı). Neon rengi ve efekti hariç: onlar malzemede. */

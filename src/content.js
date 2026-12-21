@@ -496,6 +496,7 @@ export const ERRORS = {
   drift_gecersiz: 'Drift puanı tutmadı.',
   tasarim_gecersiz: 'Bu tasarım geçersiz. Uygulamayı yenileyip tekrar dene.',
   ev_gecersiz: 'Bu ev tasarımı geçersiz. Uygulamayı yenileyip tekrar dene.',
+  bahce_gecersiz: 'Bahçede bir şey yerine sığmıyor ya da poster fotoğrafı silinmiş. Kontrol edip tekrar kaydet.',
   tabela_gecersiz: 'Tabela en fazla 16 harf olabilir.',
   safehouse_yok: 'Henüz bir parselin yok. 12 parselin hepsi dolu olabilir.',
   plaka_gecersiz: 'Plaka 1-9 karakter olmalı: harf, rakam, boşluk ve tire.',
@@ -527,7 +528,7 @@ export const ERROR_SCREEN = {
 export const SAFEHOUSE_UI = {
   title: 'Tasarla',
   open: 'tasarla →',
-  tabs: { stil: 'Stil', yapi: 'Yapı', renk: 'Renk & Neon' },
+  tabs: { stil: 'Stil', yapi: 'Yapı', renk: 'Renk & Neon', bahce: 'Bahçe' },
   styles: {
     deco: { name: 'Art Deco villa', sub: 'Kanatlı cephe, teras, Miami tavrı.' },
     motel: { name: 'Motel bungalovu', sub: 'Tek kat, tente, otoparka bakar.' },
@@ -564,6 +565,35 @@ export const SAFEHOUSE_UI = {
   cancel: 'vazgeç',
   locked: 'Kilitli',
   raceBusy: 'Yarışın ortasında inşaat olmaz. Önce bitir.',
+  // ---- Bahçe ----
+  garden: {
+    add: 'Ekle',
+    names: {
+      palmiye: 'Palmiye', havuz: 'Havuz', flamingo: 'Flamingo', sezlong: 'Şezlong', cit: 'Çit',
+      posta: 'Posta kutusu', park: 'Park yeri', bayrak: 'Bayrak', poster: 'Dev poster',
+    },
+    count: (n, max) => `${n}/${max} obje`,
+    mapHint: 'Objeye dokun, sürükle. Üst taraf ev, alt taraf yol.',
+    house: 'EV',
+    road: 'YOL',
+    selected: 'Seçili',
+    left: 'Sola', right: 'Sağa', up: 'Eve doğru', down: 'Yola doğru',
+    rotate: 'döndür', remove: 'kaldır',
+    full: 'Bahçe doldu. 24 obje yeter, bu bir bahçe, Ikea değil.',
+    noSpot: 'Bunun için boş yer kalmadı. Bir şeyleri kaldır.',
+    blocked: 'Oraya sığmıyor.',
+    posterOne: 'Tek poster yeter. Ego da bir yere kadar.',
+    posterNeedsPhoto: 'Poster için önce safehouse\'una fotoğraf ekle.',
+    pickPhoto: 'Postere hangi fotoğraf?',
+    lowNote: 'Grafik: Düşük seçiliyken küçük objeler görünmez, havuz dalgalanmaz.',
+    // boş bahçede çıkan satır
+    emptyLines: [
+      'Bahçe bomboş. Çim bile sıkıldı.',
+      'Burası çok minimalist. Fazla minimalist.',
+      'Bir flamingo her şeyi değiştirir.',
+      'Bahçesiz ev, kasetsiz walkman gibi.',
+    ],
+  },
   // "rastgele"ye basınca rastgele biri
   randomLines: [
     'Mimar zar attı. Sonuçtan o sorumlu değil.',

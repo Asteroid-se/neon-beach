@@ -58,6 +58,34 @@ export const HOUSE_PALETTES = [
 export const HOUSE_COLORS = ['#ff3cac', '#2de2e6', '#f9c80e', '#ff6c11', '#7b5cff', '#39ff88', '#ff2a4f', '#4d7cff',
   '#ff8fab', '#b8f2e6', '#ffc75f', '#f4f1ea', '#c0c0c8', '#845ec2', '#2b0f45', '#1c1430'];
 
+// ---------- Bahçe (Aşama 7B) ----------
+// Izgara evin yerel koordinatında, 1 m'lik hücreler: x ∈ [x1, x2), z ∈ [z1, z2), +z yola doğru.
+// w × d = r 0'daki hücre ölçüsü (r tekse yer değiştirir). big: Grafik Düşük'te de çizilir.
+// DİKKAT: ölçüler ve kimlikler private.safehouse_garden ile aynı olmalı
+// (supabase/migrations/20261222100000_asama7b_safehouse_bahce.sql).
+export const GARDEN_ITEMS = [
+  { id: 'palmiye', w: 1, d: 1, big: true, unlock: null },
+  { id: 'havuz', w: 4, d: 3, big: true, unlock: null },
+  { id: 'flamingo', w: 1, d: 1, big: false, unlock: null },
+  { id: 'sezlong', w: 1, d: 2, big: false, unlock: null },
+  { id: 'cit', w: 3, d: 1, big: true, unlock: null },
+  { id: 'posta', w: 1, d: 1, big: false, unlock: null },
+  { id: 'park', w: 3, d: 5, big: true, unlock: null },
+  { id: 'bayrak', w: 1, d: 1, big: false, unlock: null },
+  { id: 'poster', w: 4, d: 1, big: true, unlock: null, max: 1 },
+];
+
+export const GARDEN = {
+  x1: -10, x2: 10, z1: -4, z2: 16,
+  max: 24,
+  // evin çevresinde boş kalan pay (m): yanlar, sağdaki dış merdiven, ön (sütun, tente)
+  margin: { side: 1, stairs: 1.5, front: 2 },
+  cell: 16,          // editördeki haritada bir hücre (px); ekrana sığmazsa küçülür
+  rippleSpeed: 0.08, // havuz suyu dokusunun kayma hızı
+  // Bahçe sekmesinde kamera: bahçenin ortasına, yoldan eve doğru, yukarıdan
+  view: { center: 6, radius: 40, phi: 0.62 },
+};
+
 export const HOUSE = {
   floorH: 3.5,        // kat yüksekliği (m); pencere dokusundaki hücre ile aynı
   maxFloors: 4,

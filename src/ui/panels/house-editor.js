@@ -1,11 +1,12 @@
-// Safehouse tasarımcısı: Stil · Yapı · Renk & Neon. Şehir durur, kamera evin etrafında döner,
+// Safehouse tasarımcısı: Stil · Yapı · Renk & Neon · Bahçe. Şehir durur, kamera evin etrafında döner,
 // her seçim evde anında görünür (ikinci 3D pencere yok). Geri al / ileri al, hazır paletler, rastgele, kaydet.
 import { el, mount, toast, withBusy } from '../../lib/dom.js';
 import { errorText } from '../../lib/api.js';
 import { state } from '../../lib/state.js';
 import { vibrate } from '../../lib/device.js';
-import { HOUSE, HOUSE_STYLES, HOUSE_ROOFS, HOUSE_WINDOWS, HOUSE_EXTRAS, NEON_PLACES, NEON_EFFECTS, HOUSE_PALETTES, HOUSE_COLORS } from '../../config/safehouse.js';
-import { houseOf, applyStyle, applyPalette, randomHouse, cloneHouse } from '../../safehouse/design.js';
+import { HOUSE, HOUSE_STYLES, HOUSE_ROOFS, HOUSE_WINDOWS, HOUSE_EXTRAS, NEON_PLACES, NEON_EFFECTS, HOUSE_PALETTES, HOUSE_COLORS, GARDEN, GARDEN_ITEMS } from '../../config/safehouse.js';
+import { houseOf, applyStyle, applyPalette, randomHouse, cloneHouse, cleanGarden, fits, findSpot, footprint, houseBlock } from '../../safehouse/design.js';
+import { signedUrls } from '../../lib/storage.js';
 import { saveHouse } from '../../safehouse/data.js';
 import { safehouseOf } from '../../city/data.js';
 import { SAFEHOUSE_UI as T } from '../../content.js';
@@ -27,13 +28,19 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
 
   const { engine, rig } = cityApi;
   const snapshot = (x) => JSON.stringify(x);
-  let saved = { design: houseOf(row), signText: row.sign_text || '', signColor: row.sign_color };
+  const photos = row.photo_paths || [];
+  const savedDesign = houseOf(row);
+  savedDesign.bahce = cleanGarden(savedDesign, photos); // silinmiş fotoğraflı poster vb. kaydı bozmasın
+  let saved = { design: savedDesign, signText: row.sign_text || '', signColor: row.sign_color };
   let draft = { design: cloneHouse(saved.design), signText: saved.signText, signColor: saved.signColor };
   const past = [];
   const future = [];
   let tab = 'stil';
   let target = 'ana';
   let lastTouch = 0;
+  let sel = -1;            // bahçede seçili obje
+  let posterPick = false;  // poster eklerken fotoğraf seçiliyor
+  const emptyLine = pick(T.garden.emptyLines);
 
   // ---- şehir: dur, kamera eve ----
   cityApi.setFrozen(true);
@@ -57,7 +64,7 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
   const markTouch = () => { lastTouch = performance.now(); };
   engine.renderer.domElement.addEventListener('pointerdown', markTouch);
   const offSpin = engine.onUpdate((dt) => {
-    if (performance.now() - lastTouch > 3000) rig.orbitBy(dt * SPIN, 0);
+    if (tab !== 'bahce' && performance.now() - lastTouch > 3000) rig.orbitBy(dt * SPIN, 0);
   });
 
   // ---- önizleme (karede en fazla bir kez) ----
@@ -71,7 +78,7 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
       if (!open) return;
       cityApi.houses.preview(me, { design: draft.design, signText: draft.signText, signColor: draft.signColor });
       const now = cityApi.houses.info(me);
-      if (now && Math.abs(now.height - fitHeight) > 0.5) { fitHeight = now.height; rig.houseView({ ...now, keepAngle: true }); }
+      if (now && tab !== 'bahce' && Math.abs(now.height - fitHeight) > 0.5) { fitHeight = now.height; rig.houseView({ ...now, keepAngle: true }); }
     });
   }
   const dirty = () => snapshot(draft) !== snapshot(saved);
@@ -104,7 +111,13 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
   const tabKeys = Object.keys(T.tabs);
   const tabs = tabKeys.map((key) => el('button', {
     class: 'gr-tab', type: 'button', text: T.tabs[key], attrs: { role: 'tab', 'aria-selected': String(key === tab) },
-    onclick: () => { tab = key; paintTabs(); render(); },
+    onclick: () => {
+      if (tab === key) return;
+      const wasGarden = tab === 'bahce';
+      tab = key; paintTabs(); render();
+      const now = cityApi.houses.info(me);
+      if (now && (key === 'bahce' || wasGarden)) { fitHeight = now.height; rig.houseView({ ...now, garden: key === 'bahce' }); }
+    },
   }));
   function paintTabs() { tabs.forEach((t, i) => t.setAttribute('aria-selected', String(tabKeys[i] === tab))); }
   const undoBtn = el('button', { class: 'icon-btn', type: 'button', text: '↶', attrs: { 'aria-label': T.undo }, onclick: undo });
@@ -270,6 +283,168 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
     ];
   }
 
+  // ---------- Bahçe ----------
+  const G = T.garden;
+  let lastWarn = { text: '', at: 0 };
+  const warn = (text) => { // aynı uyarı art arda yığılmasın
+    const now = performance.now();
+    if (text === lastWarn.text && now - lastWarn.at < 2500) return;
+    lastWarn = { text, at: now };
+    toast(text);
+  };
+  function addItem(t, foto) {
+    const d = draft.design;
+    for (const r of [0, 1]) {
+      const spot = findSpot(d, t, r);
+      if (!spot) continue;
+      const o = t === 'poster' ? { t, x: spot.x, z: spot.z, r, foto } : { t, x: spot.x, z: spot.z, r };
+      posterPick = false;
+      change((x) => { x.design.bahce.push(o); });
+      sel = draft.design.bahce.length - 1;
+      vibrate(10);
+      render();
+      return;
+    }
+    warn(G.noSpot);
+  }
+  function tryAdd(it) {
+    const list = draft.design.bahce;
+    if (list.length >= GARDEN.max) { warn(G.full); return; }
+    if (it.max && list.filter((o) => o.t === it.id).length >= it.max) { warn(G.posterOne); return; }
+    if (it.id === 'poster') {
+      if (!photos.length) { warn(G.posterNeedsPhoto); return; }
+      if (photos.length === 1) { addItem('poster', photos[0]); return; }
+      posterPick = true; sel = -1; render();
+      return;
+    }
+    addItem(it.id);
+  }
+  function tryMove(patch) {
+    const o = draft.design.bahce[sel];
+    if (!o) return;
+    const n = { ...o, ...patch };
+    if (!fits(draft.design, n, sel)) { warn(G.blocked); return; }
+    vibrate(6);
+    change((x) => { Object.assign(x.design.bahce[sel], patch); });
+  }
+
+  function photoPicker(onPick, current) {
+    const wrap = el('div', { class: 'hs-photos', attrs: { role: 'listbox', 'aria-label': G.pickPhoto } });
+    const btns = photos.map((p) => el('button', {
+      class: 'hs-photo', type: 'button', attrs: { 'aria-pressed': String(p === current), 'aria-label': G.pickPhoto },
+      onclick: () => onPick(p),
+    }));
+    mount(wrap, btns);
+    signedUrls('safehouse', photos).then((urls) => {
+      photos.forEach((p, i) => { if (urls[p]) btns[i].appendChild(el('img', { src: urls[p], alt: '', loading: 'lazy' })); });
+    }).catch(() => {});
+    return wrap;
+  }
+
+  function renderGarden() {
+    const d = draft.design;
+    if (sel >= d.bahce.length) sel = -1;
+    const cols = GARDEN.x2 - GARDEN.x1, rows = GARDEN.z2 - GARDEN.z1;
+    // hem genişliğe hem panelin görünür yüksekliğine sığsın (yatay ekranda panel alçak)
+    const fitW = Math.floor((body.clientWidth - 4) / cols), fitH = Math.floor((body.clientHeight - 30) / rows);
+    const cell = Math.max(10, Math.min(GARDEN.cell, fitW, fitH));
+    const px = (v) => `${v * cell}px`;
+    const map = el('div', { class: 'hs-map', style: { width: px(cols), height: px(rows), backgroundSize: `${cell}px ${cell}px` }, attrs: { role: 'application', 'aria-label': G.mapHint } });
+    const hb = houseBlock(d.stil);
+    const hx1 = Math.max(hb.x1, GARDEN.x1), hx2 = Math.min(hb.x2, GARDEN.x2);
+    map.appendChild(el('div', { class: 'hs-house', text: G.house,
+      style: { left: px(hx1 - GARDEN.x1), top: px(hb.z1 - GARDEN.z1), width: px(hx2 - hx1), height: px(hb.z2 - hb.z1) } }));
+    const items = d.bahce.map((o, i) => {
+      const f = footprint(o);
+      const name = G.names[o.t];
+      const n = el('div', { class: `hs-item${i === sel ? ' on' : ''}`, dataset: { t: o.t },
+        text: f.w >= 2 || f.d >= 2 ? name.slice(0, f.w >= 3 ? 8 : 2) : '',
+        style: { left: px(o.x - GARDEN.x1), top: px(o.z - GARDEN.z1), width: px(f.w), height: px(f.d) } });
+      map.appendChild(n);
+      return n;
+    });
+
+    // dokun → seç, sürükle → taşı (hücreye oturur, sığmayan yere gitmez)
+    let drag = null;
+    const cellAt = (e) => {
+      const r = map.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / cell + GARDEN.x1, z: (e.clientY - r.top) / cell + GARDEN.z1 };
+    };
+    map.addEventListener('pointerdown', (e) => {
+      const c = cellAt(e);
+      let hit = -1, best = 1.6; // parmak objeyi biraz ıskalasa da yakalasın (1,6 hücre)
+      d.bahce.forEach((o, i) => {
+        const f = footprint(o);
+        const dx = Math.max(o.x - c.x, 0, c.x - (o.x + f.w)), dz = Math.max(o.z - c.z, 0, c.z - (o.z + f.d));
+        const dist = Math.hypot(dx, dz);
+        if (dist < best) { best = dist; hit = i; }
+      });
+      const prev = sel;
+      sel = hit;
+      items.forEach((n, i) => n.classList.toggle('on', i === sel));
+      if (hit < 0) { if (prev !== -1) render(); return; }
+      e.preventDefault();
+      map.setPointerCapture(e.pointerId);
+      const o = d.bahce[hit];
+      drag = { i: hit, c, ox: o.x, oz: o.z, moved: false };
+    });
+    map.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const c = cellAt(e);
+      const o = draft.design.bahce[drag.i];
+      const nx = drag.ox + Math.round(c.x - drag.c.x), nz = drag.oz + Math.round(c.z - drag.c.z);
+      if (nx === o.x && nz === o.z) return;
+      if (!fits(draft.design, { ...o, x: nx, z: nz }, drag.i)) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        past.push(snapshot(draft));
+        if (past.length > HOUSE.historyMax) past.shift();
+        future.length = 0;
+      }
+      o.x = nx; o.z = nz;
+      items[drag.i].style.left = px(nx - GARDEN.x1);
+      items[drag.i].style.top = px(nz - GARDEN.z1);
+      vibrate(4);
+      preview(); paintFoot();
+    });
+    const end = () => { if (!drag) return; drag = null; render(); };
+    map.addEventListener('pointerup', end);
+    map.addEventListener('pointercancel', end);
+
+    const selected = d.bahce[sel];
+    const ctl = (text, label, fn) => el('button', { class: 'icon-btn', type: 'button', text, attrs: { 'aria-label': label }, onclick: fn });
+    const controls = selected ? el('div', { class: 'hs-ctl' },
+      el('span', { class: 'hs-ctl-name', text: G.names[selected.t] }),
+      ctl('←', G.left, () => tryMove({ x: selected.x - 1 })),
+      ctl('↑', G.up, () => tryMove({ z: selected.z - 1 })),
+      ctl('↓', G.down, () => tryMove({ z: selected.z + 1 })),
+      ctl('→', G.right, () => tryMove({ x: selected.x + 1 })),
+      el('button', { class: 'btn btn-cyan btn-sm', type: 'button', text: G.rotate, onclick: () => tryMove({ r: (selected.r + 1) % 4 }) }),
+      el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: G.remove,
+        onclick: () => { vibrate(10); const i = sel; sel = -1; change((x) => { x.design.bahce.splice(i, 1); }); } }),
+    ) : null;
+
+    const posterPhotos = selected?.t === 'poster' && photos.length > 1
+      ? [el('h3', { class: 'gr-sub', text: G.pickPhoto }), photoPicker((p) => { if (p !== selected.foto) change((x) => { x.design.bahce[sel].foto = p; }); }, selected.foto)]
+      : posterPick ? [el('h3', { class: 'gr-sub', text: G.pickPhoto }), photoPicker((p) => addItem('poster', p), null)] : [];
+
+    const add = el('div', { class: 'rc-chips' }, GARDEN_ITEMS.map((it) => el('button', {
+      class: 'rc-chip', type: 'button', disabled: !!it.unlock, text: `+ ${G.names[it.id]}`,
+      onclick: () => tryAdd(it),
+    })));
+
+    const low = document.documentElement.dataset.gfx === 'low';
+    return [
+      el('p', { class: 'small muted hs-count', text: `${G.count(d.bahce.length, GARDEN.max)} · ${d.bahce.length ? G.mapHint : emptyLine}` }),
+      el('div', { class: 'hs-map-wrap' }, map, el('div', { class: 'hs-road', text: G.road, style: { width: px(cols) } })),
+      controls,
+      ...posterPhotos,
+      el('h3', { class: 'gr-sub', text: G.add }),
+      add,
+      low ? el('p', { class: 'small muted', text: G.lowNote }) : null,
+    ];
+  }
+
   function paintFoot() {
     saveBtn.disabled = !dirty();
     undoBtn.disabled = !past.length;
@@ -278,7 +453,7 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
 
   function render() {
     const scroll = body.scrollTop;
-    const views = { stil: renderStyle, yapi: renderBuild, renk: renderColor };
+    const views = { stil: renderStyle, yapi: renderBuild, renk: renderColor, bahce: renderGarden };
     mount(body, views[tab]());
     body.scrollTop = scroll;
     paintFoot();

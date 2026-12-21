@@ -8,6 +8,7 @@ import { starsCanvas, canvasTexture } from './textures.js';
 import { makeSign } from './world.js';
 import { acquireHouse, releaseHouse, houseWindowTextures, neonColor } from './house-model.js';
 import { houseOf } from '../safehouse/design.js';
+import { createGardens } from './garden-model.js';
 
 export function createSafehouses() {
   const group = new THREE.Group();
@@ -15,6 +16,8 @@ export function createSafehouses() {
   const bodyMat = applySeeThrough(new THREE.MeshLambertMaterial({
     vertexColors: true, map: win.map, emissive: 0xffffff, emissiveMap: win.emissive, emissiveIntensity: 1,
   }));
+  const gardens = createGardens();
+  group.add(gardens.group);
   const houses = new Map(); // plot_index → { group, key, memberId, design, geoKey, neonMat }
   const previews = new Map(); // memberId → { design, sign } (editörde kaydedilmemiş hâl)
   let still = false;        // düşük grafik: neon efekti yok
@@ -90,8 +93,10 @@ export function createSafehouses() {
       const design = pv?.design || houseOf(sh);
       const signText = pv ? pv.signText : sh.sign_text;
       const signColor = pv ? pv.signColor : sh.sign_color;
-      const key = [JSON.stringify(design), signText, signColor, stars, member?.display_name].join('|');
+      // bahçe evden ayrı çizilir: bahçe değişince ev yeniden kurulmasın
+      const key = [JSON.stringify({ ...design, bahce: null }), signText, signColor, stars, member?.display_name].join('|');
       seen.add(sh.plot_index);
+      gardens.setPlot(sh.plot_index, design.bahce, sh.photo_paths || []);
       const cur = houses.get(sh.plot_index);
       if (cur && cur.key === key) continue;
       if (cur) { group.remove(cur.group); dispose(cur); }
@@ -100,7 +105,7 @@ export function createSafehouses() {
       houses.set(sh.plot_index, { ...entry, key, memberId: sh.member_id });
     }
     for (const [idx, cur] of houses) {
-      if (!seen.has(idx)) { group.remove(cur.group); dispose(cur); houses.delete(idx); }
+      if (!seen.has(idx)) { group.remove(cur.group); dispose(cur); houses.delete(idx); gardens.setPlot(idx, null); }
     }
     PLOTS.forEach((p) => { forSale[p.index].visible = !houses.has(p.index); });
   }
@@ -128,11 +133,12 @@ export function createSafehouses() {
       if (env) u.sign.material.color.setScalar(0.45 + lift * 0.55);
       if (h.neonMat) neonColor(h.neonMat.color, h.design.neon.renk, h.design.neon.efekt, t, lift, still, u.phase);
     }
+    gardens.update(dt, envNeon);
     // editörde gövde gece de okunur olsun
     bodyMat.emissiveIntensity = env ? env.windows : bodyMat.emissiveIntensity;
   }
 
-  function setQuality(q) { still = q === 'low'; }
+  function setQuality(q) { still = q === 'low'; gardens.setQuality(q); }
 
   /** Bir üyenin evinin dünya konumu ve yüksekliği (editör kamerası için) */
   function info(memberId) {

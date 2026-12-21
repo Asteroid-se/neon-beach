@@ -391,7 +391,7 @@ function shade(hex, amt) {
 }
 
 /** Palmiye: hafif eğik gövde + sarkık yapraklar (tek geometri) */
-function palmGeometry() {
+export function palmGeometry() {
   const b = new MeshBuilder();
   let x = 0, y = 0;
   const segs = 6;
