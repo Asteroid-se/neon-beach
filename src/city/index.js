@@ -7,6 +7,7 @@ import { createMultiplayer } from '../game/multiplayer.js';
 import { buildWorld } from './world.js';
 import { createTraffic } from './traffic.js';
 import { createSafehouses } from './safehouses.js';
+import { createInterior } from './interior.js';
 import { createMarkers } from './markers.js';
 import { createBillboards } from './billboards.js';
 import { makeCar, applyDesign, disposeCar } from './car-model.js';
@@ -14,7 +15,7 @@ import { labelCanvas, canvasTexture } from './textures.js';
 import { buildColliders, PLOTS, PLACES, regionAt, isDrivable, placePos } from './map.js';
 import { environmentAt, istanbulHour } from './daycycle.js';
 import { initialQuality, QUALITY } from '../config/graphics.js';
-import { city, loadCityData, subscribeCityData, unsubscribeCityData, onCityData, wantedStars, safehouseOf, designRow, memberById } from './data.js';
+import { city, loadCityData, subscribeCityData, unsubscribeCityData, onCityData, wantedStars, safehouseOf, designRow, memberById, crownedMember } from './data.js';
 import { state } from '../lib/state.js';
 import { vibrate } from '../lib/device.js';
 import { PLACE_NAMES } from '../content.js';
@@ -66,6 +67,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
   const safehouses = createSafehouses();
   safehouses.setQuality(quality);
   engine.scene.add(safehouses.group);
+  const interior = createInterior(engine); // safehouse içi: ayrı sahne, aynı WebGL
   const markers = createMarkers({ glowTex: world.glowTex });
   engine.scene.add(markers.group);
   const billboards = createBillboards();
@@ -152,6 +154,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
   }
 
   function syncAll() {
+    safehouses.setCrown(crownedMember());
     safehouses.sync(city.safehouses, state.members, wantedStars);
     syncMarkers();
     billboards.setItems(city.billboards.map((b) => ({
@@ -256,7 +259,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
 
   // ---------- Kontroller ----------
   const controls = createControls();
-  const offGestures = attachGestures(engine.renderer.domElement, engine.rig);
+  const offGestures = attachGestures(engine.renderer.domElement, engine.rig, () => (interior.active ? interior : null));
   let frozen = false; // fotoğraf modunda şehir durur (kamera serbest)
 
   // ---------- Yarış ve drift ----------
@@ -294,6 +297,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     traffic.setCounts(q().npc, q().boats);
     world.setQuality(nq);
     safehouses.setQuality(nq);
+    interior.setQuality(nq);
     world.applyEnv(env);
     emit('quality', nq);
   });
@@ -313,6 +317,7 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
   window.addEventListener('wheel', markTouch, { passive: true });
 
   engine.onUpdate((dt, t) => {
+    if (interior.active) { interior.update(dt, t); return; } // şehir çizilmiyor: hesaplamaya da gerek yok
     setFacing(engine.rig.facing());
     if (frozen) {
       idleFor = 0; engine.limitFps('bosta', null); // fotoğraf modunda kamera akıcı kalsın
@@ -424,6 +429,8 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
       info: (memberId) => safehouses.info(memberId),
       setShowroom: (memberId) => safehouses.setShowroom(memberId),
     },
+    /** Safehouse iç mekânı: show(design, {sign, trophies}), enter(), exit() */
+    interior,
     get myCar() { return car; },
     get myDesign() { return designFor(state.user.id); },
     refreshPresence() { mp.retrack(state.profile); },

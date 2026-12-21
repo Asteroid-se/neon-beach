@@ -2,7 +2,7 @@
 //  sehir: iki parmak yatay kaydırma → 90° döndür, iki parmak sıkıştırma → yakınlaş, çift dokunuş → sıfırla
 //  foto : tek parmak → etrafında dön, iki parmak → kaydır + yakınlaş
 // Masaüstü: Q/E döndür, tekerlek yakınlaş, çift tık sıfırla; fotoğrafta sürükle/sağ tık kaydır.
-export function attachGestures(el, rig) {
+export function attachGestures(el, rig, override = () => null) {
   const pts = new Map(); // pointerId → {x, y}
   let g = null;          // iki parmak hareketi başlangıcı
   let lastTap = 0, lastTapX = 0, lastTapY = 0;
@@ -28,6 +28,18 @@ export function attachGestures(el, rig) {
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
     if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) moved = true;
+
+    // iç mekân gibi kendi kamerası olan sahne açıksa hareket ona gider
+    const alt = override();
+    if (alt) {
+      if (pts.size === 1) alt.orbitBy(-dx * 0.006, -dy * 0.004);
+      else if (pts.size === 2 && g) {
+        const d = dist();
+        if (g.lastD > 0) alt.dolly(g.lastD / d);
+        g.lastD = d;
+      }
+      return;
+    }
 
     if (rig.mode === 'foto') {
       if (pts.size === 1) {
@@ -72,7 +84,9 @@ export function attachGestures(el, rig) {
   function onWheel(e) {
     e.preventDefault();
     const f = Math.exp(e.deltaY * 0.0012);
-    if (rig.mode === 'foto') rig.dolly(f);
+    const alt = override();
+    if (alt) alt.dolly(f);
+    else if (rig.mode === 'foto') rig.dolly(f);
     else if (rig.mode === 'sehir') rig.setZoom(rig.zoom * f);
   }
 

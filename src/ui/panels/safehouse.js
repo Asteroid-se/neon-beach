@@ -6,10 +6,11 @@ import { resizeImage } from '../../lib/image.js';
 import { upload, remove, signedUrls } from '../../lib/storage.js';
 import { openSheet } from '../sheet.js';
 import { avatarEl, confirmAction } from '../common.js';
-import { onCityData, safehouseOf, updateSafehouse, memberById, wantedStars } from '../../city/data.js';
+import { onCityData, safehouseOf, updateSafehouse, memberById, wantedStars, crownedMember } from '../../city/data.js';
 import { houseOf } from '../../safehouse/design.js';
 import { openHouseEditor } from './house-editor.js';
-import { SAFEHOUSE_UI } from '../../content.js';
+import { openInterior } from './interior-view.js';
+import { SAFEHOUSE_UI, INTERIOR_UI } from '../../content.js';
 import { PLOTS } from '../../city/map.js';
 
 export function openSafehouse(memberId, cityApi) {
@@ -54,8 +55,16 @@ export function openSafehouse(memberId, cityApi) {
       el('div', { class: 'name', text: member?.display_name ?? '' }),
       el('div', { class: 'small muted', text: `Parsel #${sh.plot_index + 1}` }),
       stars ? el('div', { class: 'stars on', text: '★'.repeat(stars) }) : null,
+      crownedMember() === memberId ? el('div', { class: 'small', style: { color: '#f9c80e' }, text: INTERIOR_UI.crown }) : null,
     ),
   );
+  const design = () => { close(); openHouseEditor(cityApi); };
+  // içeri gir: herkes bakar; sahibi değilse ana (pembe) buton bu
+  const enterBtn = cityApi ? el('button', {
+    class: mine ? 'btn btn-ghost btn-block' : 'btn btn-block', type: 'button', text: INTERIOR_UI.enter,
+    style: { marginTop: '10px' },
+    onclick: () => { close(); openInterior(cityApi, memberId, { onDesign: design }); },
+  }) : null;
 
   const goBtn = !mine && cityApi ? el('button', {
     class: 'btn btn-ghost btn-block', type: 'button', text: 'oraya git →',
@@ -63,22 +72,22 @@ export function openSafehouse(memberId, cityApi) {
   }) : null;
 
   if (!mine) {
-    mount(body, header, goBtn, el('h3', { class: 'section-title', text: 'Fotoğraflar' }), photos);
+    mount(body, header, enterBtn, goBtn, el('h3', { class: 'section-title', text: 'Fotoğraflar' }), photos);
     renderPhotos();
     return;
   }
 
   // ---- Sahibi: tasarım özeti + tasarımcı ----
-  const design = houseOf(sh);
+  const look = houseOf(sh);
   const preview = el('div', { class: 'sign-preview' });
   preview.textContent = (sh.sign_text || '').toUpperCase() || ' ';
   preview.style.color = sh.sign_color;
   preview.style.textShadow = `0 0 8px ${sh.sign_color}, 0 0 18px ${sh.sign_color}`;
-  preview.style.background = `linear-gradient(180deg, ${design.renk.ana}33, transparent)`;
-  const summary = el('p', { class: 'small muted', text: `${SAFEHOUSE_UI.styles[design.stil].name} · ${design.kat} ${SAFEHOUSE_UI.floorsShort}` });
+  preview.style.background = `linear-gradient(180deg, ${look.renk.ana}33, transparent)`;
+  const summary = el('p', { class: 'small muted', text: `${SAFEHOUSE_UI.styles[look.stil].name} · ${look.kat} ${SAFEHOUSE_UI.floorsShort}` });
   const designBtn = cityApi ? el('button', {
     class: 'btn btn-block', type: 'button', text: SAFEHOUSE_UI.open,
-    onclick: () => { close(); openHouseEditor(cityApi); },
+    onclick: design,
   }) : null;
 
   const fileInput = el('input', { type: 'file', accept: 'image/*', hidden: true });
@@ -107,6 +116,7 @@ export function openSafehouse(memberId, cityApi) {
     preview,
     summary,
     designBtn,
+    enterBtn,
     el('div', { class: 'section', style: { marginTop: '22px' } },
       el('div', { class: 'row', style: { justifyContent: 'space-between' } },
         el('h3', { class: 'section-title', text: 'Fotoğraflar (en fazla 6)' }), addPhoto, fileInput),

@@ -54,6 +54,10 @@ function compose(row: Row): { title: string; body: string } {
     const data = { ...d, zaman: d.zaman ? zamanFmt.format(new Date(String(d.zaman))) : '' };
     return { title: fill(pick(set.baslik), data), body: fill(pick(set.govde), data) };
   }
+  if (row.event === 'ev') {
+    const set = d.tur === 'sen' ? METIN.ev.sen : METIN.ev.herkes;
+    return { title: fill(pick(set.baslik), d), body: fill(pick(set.govde), d) };
+  }
   if (row.event === 'test') {
     return { title: pick(METIN.test.baslik), body: pick(METIN.test.govde) };
   }

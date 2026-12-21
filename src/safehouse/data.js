@@ -14,3 +14,25 @@ export async function saveHouse(design, signText, signColor) {
   reload('safehouses').catch(() => {});
   return data;
 }
+
+/** Bu haftaki beğeni durumu: { hafta, sayi, begendim } */
+export async function likeStatus(owner) {
+  const { data, error } = await supabase.rpc('house_like_status', { p_owner: owner });
+  if (error) throw error;
+  return data || { sayi: 0, begendim: false };
+}
+
+/** Beğen (on = true) ya da geri al; sunucu haftada bir sayar, kendi evini kabul etmez */
+export async function setLike(owner, on) {
+  const { data, error } = await supabase.rpc('house_like', { p_owner: owner, p_on: on });
+  if (error) throw error;
+  if (!data?.ok) throw new Error(data?.hata || 'bilinmeyen');
+  return data;
+}
+
+/** Kupa rafı: { yaris, drift, ev } (sunucuda mevcut veriden sayılır) */
+export async function trophiesOf(member) {
+  const { data, error } = await supabase.rpc('house_trophies', { p_member: member });
+  if (error) throw error;
+  return data || { yaris: 0, drift: 0, ev: 0 };
+}

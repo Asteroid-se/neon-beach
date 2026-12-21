@@ -9,6 +9,24 @@ import { makeSign } from './world.js';
 import { acquireHouse, releaseHouse, houseWindowTextures, neonColor } from './house-model.js';
 import { houseOf } from '../safehouse/design.js';
 import { createGardens } from './garden-model.js';
+import { MeshBuilder } from './builder.js';
+
+const CROWN_GOLD = '#f9c80e';
+/** Haftanın Evi tacı: halka + sivri uçlar + taşlar (tek geometri, tüm evler paylaşır) */
+function crownGeometry() {
+  const b = new MeshBuilder();
+  b.cylinder(0, 0, 0, 1.7, 1.5, 0.9, CROWN_GOLD, 16);
+  b.cylinder(0, 0, 0, 1.45, 1.3, 0.9, '#c79400', 16);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const m = new THREE.Matrix4().makeTranslation(Math.cos(a) * 1.55, 1.25, Math.sin(a) * 1.55)
+      .multiply(new THREE.Matrix4().makeRotationY(-a))
+      .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 4));
+    b.transformedBox(m, 0.18, 0.75, 0.75, CROWN_GOLD);
+    b.box(Math.cos(a + 0.63) * 1.62, 0.3, Math.sin(a + 0.63) * 1.62, 0.32, 0.32, 0.32, i % 2 ? '#ff3cac' : '#2de2e6');
+  }
+  return b.build();
+}
 
 export function createSafehouses() {
   const group = new THREE.Group();
@@ -23,6 +41,11 @@ export function createSafehouses() {
   let still = false;        // düşük grafik: neon efekti yok
   let envNeon = 1;
   let showroomId = null;    // editördeki ev: gece de renkler okunsun
+  let crownId = null;       // Haftanın Evi sahibi
+  let crownGeo = null;
+  const crownMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x6a4a00 });
+  const beamMat = new THREE.MeshBasicMaterial({ color: CROWN_GOLD, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const beamGeo = new THREE.CylinderGeometry(1.4, 3.2, 46, 16, 1, true);
 
   // Boş parseller: "SATILIK" tabelası
   const forSale = [];
@@ -34,7 +57,7 @@ export function createSafehouses() {
     forSale[p.index] = s;
   }
 
-  function build(sh, member, stars, design, signText, signColor) {
+  function build(sh, member, stars, design, signText, signColor, crowned) {
     const p = PLOTS[sh.plot_index];
     const g = new THREE.Group();
     g.position.set(p.x, 0, p.z);
@@ -56,22 +79,36 @@ export function createSafehouses() {
     sign.position.set(0, geo.height + 3.4, 0);
     faceCamera(sign);
     g.add(sign);
-    // wanted yıldızları
+    // Haftanın Evi: tabelanın üstünde dönen taç + (düşük grafik değilse) gökyüzüne ışık
+    let crown = null, beam = null;
+    if (crowned) {
+      crownGeo ||= crownGeometry();
+      crown = new THREE.Mesh(crownGeo, crownMat);
+      crown.position.set(0, geo.height + 6, 0);
+      g.add(crown);
+      beam = new THREE.Mesh(beamGeo, beamMat);
+      beam.position.set(0, geo.height + 23, 0);
+      beam.visible = !still;
+      beam.renderOrder = 1;
+      g.add(beam);
+    }
+    // wanted yıldızları (taç varsa onun üstünde)
+    const starY = geo.height + (crowned ? 9.6 : 7.4);
     let starSprite = null;
     if (stars > 0) {
       starSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTexture(starsCanvas(stars)), depthWrite: false, fog: false }));
       starSprite.scale.set(12, 2.7, 1);
-      starSprite.position.set(0, geo.height + 7.4, 0);
+      starSprite.position.set(0, starY, 0);
       starSprite.renderOrder = 3;
       g.add(starSprite);
     }
-    g.userData = { sign, starSprite, starY: geo.height + 7.4, phase: sh.plot_index * 0.7 };
+    g.userData = { sign, starSprite, starY, crown, beam, phase: sh.plot_index * 0.7 };
     return { group: g, geoKey: geo.key, neonMat, design };
   }
 
   function dispose(entry) {
     entry.group.traverse((o) => {
-      if (o.material && o.material !== bodyMat) {
+      if (o.material && o.material !== bodyMat && o.material !== crownMat && o.material !== beamMat) {
         if (o.material.map) o.material.map.dispose();
         o.material.dispose();
       }
@@ -93,14 +130,15 @@ export function createSafehouses() {
       const design = pv?.design || houseOf(sh);
       const signText = pv ? pv.signText : sh.sign_text;
       const signColor = pv ? pv.signColor : sh.sign_color;
-      // bahçe evden ayrı çizilir: bahçe değişince ev yeniden kurulmasın
-      const key = [JSON.stringify({ ...design, bahce: null }), signText, signColor, stars, member?.display_name].join('|');
+      // bahçe ve iç mekân evden ayrı: onlar değişince ev yeniden kurulmasın
+      const crowned = crownId === sh.member_id;
+      const key = [JSON.stringify({ ...design, bahce: null, ic: null }), signText, signColor, stars, member?.display_name, crowned].join('|');
       seen.add(sh.plot_index);
       gardens.setPlot(sh.plot_index, design.bahce, sh.photo_paths || []);
       const cur = houses.get(sh.plot_index);
       if (cur && cur.key === key) continue;
       if (cur) { group.remove(cur.group); dispose(cur); }
-      const entry = build(sh, member, stars, design, signText, signColor);
+      const entry = build(sh, member, stars, design, signText, signColor, crowned);
       group.add(entry.group);
       houses.set(sh.plot_index, { ...entry, key, memberId: sh.member_id });
     }
@@ -119,6 +157,8 @@ export function createSafehouses() {
   function setShowroom(memberId) {
     showroomId = memberId;
   }
+  /** Sonraki sync'te taç bu üyenin evine geçer (null → kimse) */
+  function setCrown(memberId) { crownId = memberId || null; }
 
   function update(dt, t, env) {
     if (env) envNeon = env.neon;
@@ -129,6 +169,11 @@ export function createSafehouses() {
         s.position.y = u.starY + Math.sin(t * 2 + h.group.position.x) * 0.5;
         s.material.opacity = 0.75 + Math.sin(t * 6) * 0.25; // polis ışığı gibi
       }
+      if (u.crown && !still) {
+        u.crown.rotation.y = t * 0.8;
+        u.crown.position.y = u.starY - 3.6 + Math.sin(t * 1.6) * 0.3;
+        beamMat.opacity = 0.12 + Math.sin(t * 1.3) * 0.04;
+      }
       const lift = h.memberId === showroomId ? 1 : envNeon;
       if (env) u.sign.material.color.setScalar(0.45 + lift * 0.55);
       if (h.neonMat) neonColor(h.neonMat.color, h.design.neon.renk, h.design.neon.efekt, t, lift, still, u.phase);
@@ -138,7 +183,11 @@ export function createSafehouses() {
     bodyMat.emissiveIntensity = env ? env.windows : bodyMat.emissiveIntensity;
   }
 
-  function setQuality(q) { still = q === 'low'; gardens.setQuality(q); }
+  function setQuality(q) {
+    still = q === 'low';
+    gardens.setQuality(q);
+    for (const h of houses.values()) if (h.group.userData.beam) h.group.userData.beam.visible = !still;
+  }
 
   /** Bir üyenin evinin dünya konumu ve yüksekliği (editör kamerası için) */
   function info(memberId) {
@@ -152,5 +201,5 @@ export function createSafehouses() {
     return null;
   }
 
-  return { group, sync, update, preview, setShowroom, setQuality, info, occupied: () => [...houses.keys()] };
+  return { group, sync, update, preview, setShowroom, setCrown, setQuality, info, occupied: () => [...houses.keys()] };
 }

@@ -1,13 +1,13 @@
-// Safehouse tasarımcısı: Stil · Yapı · Renk & Neon · Bahçe. Şehir durur, kamera evin etrafında döner,
+// Safehouse tasarımcısı: Stil · Yapı · Renk & Neon · Bahçe · İç mekân. Şehir durur, kamera evin etrafında döner,
 // her seçim evde anında görünür (ikinci 3D pencere yok). Geri al / ileri al, hazır paletler, rastgele, kaydet.
 import { el, mount, toast, withBusy } from '../../lib/dom.js';
 import { errorText } from '../../lib/api.js';
 import { state } from '../../lib/state.js';
 import { vibrate } from '../../lib/device.js';
-import { HOUSE, HOUSE_STYLES, HOUSE_ROOFS, HOUSE_WINDOWS, HOUSE_EXTRAS, NEON_PLACES, NEON_EFFECTS, HOUSE_PALETTES, HOUSE_COLORS, GARDEN, GARDEN_ITEMS } from '../../config/safehouse.js';
-import { houseOf, applyStyle, applyPalette, randomHouse, cloneHouse, cleanGarden, fits, findSpot, footprint, houseBlock } from '../../safehouse/design.js';
+import { HOUSE, HOUSE_STYLES, HOUSE_ROOFS, HOUSE_WINDOWS, HOUSE_EXTRAS, NEON_PLACES, NEON_EFFECTS, HOUSE_PALETTES, HOUSE_COLORS, GARDEN, GARDEN_ITEMS, ROOM, ROOM_ITEMS } from '../../config/safehouse.js';
+import { houseOf, applyStyle, applyPalette, randomHouse, cloneHouse, cleanGarden, fits, findSpot, footprint, houseBlock, cleanRoom, roomFits, roomSpot, roomFootprint, roomItem } from '../../safehouse/design.js';
 import { signedUrls } from '../../lib/storage.js';
-import { saveHouse } from '../../safehouse/data.js';
+import { saveHouse, trophiesOf } from '../../safehouse/data.js';
 import { safehouseOf } from '../../city/data.js';
 import { SAFEHOUSE_UI as T } from '../../content.js';
 
@@ -31,6 +31,7 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
   const photos = row.photo_paths || [];
   const savedDesign = houseOf(row);
   savedDesign.bahce = cleanGarden(savedDesign, photos); // silinmiş fotoğraflı poster vb. kaydı bozmasın
+  savedDesign.ic = cleanRoom(savedDesign, photos);
   let saved = { design: savedDesign, signText: row.sign_text || '', signColor: row.sign_color };
   let draft = { design: cloneHouse(saved.design), signText: saved.signText, signColor: saved.signColor };
   const past = [];
@@ -41,6 +42,13 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
   let sel = -1;            // bahçede seçili obje
   let posterPick = false;  // poster eklerken fotoğraf seçiliyor
   const emptyLine = pick(T.garden.emptyLines);
+  let roomSel = -1;        // iç mekânda seçili eşya
+  let fotoPick = false;    // duvar fotoğrafı eklerken fotoğraf seçiliyor
+  const roomEmptyLine = pick(T.room.emptyLines);
+  const interior = cityApi.interior;
+  let trophies = null;
+  trophiesOf(me).then((t) => { trophies = t; if (tab === 'ic') showRoom(); }).catch(() => {});
+  const showRoom = () => interior.show(draft.design, { sign: draft.signText, trophies });
 
   // ---- şehir: dur, kamera eve ----
   cityApi.setFrozen(true);
@@ -55,8 +63,10 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
     const cv = engine.renderer.domElement;
     const w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return;
-    if (landscape.matches) engine.camera.setViewOffset(w, h, w * 0.2, 0, w, h);
-    else engine.camera.setViewOffset(w, h, 0, h * 0.22, w, h);
+    for (const cam of [engine.camera, interior.camera]) {
+      if (landscape.matches) cam.setViewOffset(w, h, w * 0.2, 0, w, h);
+      else cam.setViewOffset(w, h, 0, h * 0.22, w, h);
+    }
   }
   frame();
   const ro = new ResizeObserver(() => requestAnimationFrame(frame));
@@ -64,7 +74,7 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
   const markTouch = () => { lastTouch = performance.now(); };
   engine.renderer.domElement.addEventListener('pointerdown', markTouch);
   const offSpin = engine.onUpdate((dt) => {
-    if (tab !== 'bahce' && performance.now() - lastTouch > 3000) rig.orbitBy(dt * SPIN, 0);
+    if (tab !== 'bahce' && tab !== 'ic' && performance.now() - lastTouch > 3000) rig.orbitBy(dt * SPIN, 0);
   });
 
   // ---- önizleme (karede en fazla bir kez) ----
@@ -76,6 +86,7 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
     requestAnimationFrame(() => {
       pending = false;
       if (!open) return;
+      if (tab === 'ic') { showRoom(); return; } // şehir çizilmiyor; evi dönünce güncelleriz
       cityApi.houses.preview(me, { design: draft.design, signText: draft.signText, signColor: draft.signColor });
       const now = cityApi.houses.info(me);
       if (now && tab !== 'bahce' && Math.abs(now.height - fitHeight) > 0.5) { fitHeight = now.height; rig.houseView({ ...now, keepAngle: true }); }
@@ -113,10 +124,12 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
     class: 'gr-tab', type: 'button', text: T.tabs[key], attrs: { role: 'tab', 'aria-selected': String(key === tab) },
     onclick: () => {
       if (tab === key) return;
-      const wasGarden = tab === 'bahce';
+      const wasGarden = tab === 'bahce', wasRoom = tab === 'ic';
       tab = key; paintTabs(); render();
+      if (key === 'ic') { showRoom(); interior.enter(); frame(); return; }
+      if (wasRoom) { interior.exit(); preview(); }
       const now = cityApi.houses.info(me);
-      if (now && (key === 'bahce' || wasGarden)) { fitHeight = now.height; rig.houseView({ ...now, garden: key === 'bahce' }); }
+      if (now && (key === 'bahce' || wasGarden || wasRoom)) { fitHeight = now.height; rig.houseView({ ...now, garden: key === 'bahce' }); }
     },
   }));
   function paintTabs() { tabs.forEach((t, i) => t.setAttribute('aria-selected', String(tabKeys[i] === tab))); }
@@ -445,6 +458,165 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
     ];
   }
 
+  // ---------- İç mekân ----------
+  const R = T.room;
+  function roomAdd(t, foto) {
+    const d = draft.design;
+    const spot = roomSpot(d, t);
+    if (!spot) { warn(R.noSpot); return; }
+    const o = t === 'foto' ? { t, x: spot.x, z: spot.z, r: spot.r, foto } : { t, x: spot.x, z: spot.z, r: spot.r };
+    fotoPick = false;
+    change((x) => { x.design.ic.push(o); });
+    roomSel = draft.design.ic.length - 1;
+    vibrate(10);
+    render();
+  }
+  function roomTryAdd(it) {
+    const list = draft.design.ic;
+    if (list.length >= ROOM.max) { warn(R.full); return; }
+    if (it.max && list.filter((o) => o.t === it.id).length >= it.max) { warn(R.max(R.names[it.id].toLowerCase(), it.max)); return; }
+    if (it.id === 'foto') {
+      if (!photos.length) { warn(R.needsPhoto); return; }
+      if (photos.length === 1) { roomAdd('foto', photos[0]); return; }
+      fotoPick = true; roomSel = -1; render();
+      return;
+    }
+    roomAdd(it.id);
+  }
+  function roomMove(patch) {
+    const o = draft.design.ic[roomSel];
+    if (!o) return;
+    const n = { ...o, ...patch };
+    if (!roomFits(draft.design, n, roomSel)) { warn(G.blocked); return; }
+    vibrate(6);
+    change((x) => { Object.assign(x.design.ic[roomSel], patch); });
+  }
+  /** Duvar eşyasını öbür duvara al: aynı sıraya, olmazsa ilk boş yere */
+  function roomSwapWall() {
+    const o = draft.design.ic[roomSel];
+    const it = roomItem(o.t);
+    const r = o.r === 0 ? 1 : 0;
+    const along = Math.min(o.r === 0 ? o.x : o.z, (r === 0 ? ROOM.w : ROOM.d) - it.len);
+    const at = (k) => (r === 0 ? { x: k, z: 0, r } : { x: 0, z: k, r });
+    const tries = [along];
+    for (let k = 0; k + it.len <= (r === 0 ? ROOM.w : ROOM.d); k++) tries.push(k);
+    for (const k of tries) {
+      if (roomFits(draft.design, { ...o, ...at(k) }, roomSel)) { vibrate(6); change((x) => { Object.assign(x.design.ic[roomSel], at(k)); }); return; }
+    }
+    warn(R.noSpot);
+  }
+
+  function renderRoom() {
+    const d = draft.design;
+    if (roomSel >= d.ic.length) roomSel = -1;
+    const cols = ROOM.w + 1, rows = ROOM.d + 1; // +1: duvar şeritleri
+    const fitW = Math.floor((body.clientWidth - 4) / cols), fitH = Math.floor((body.clientHeight - 30) / rows);
+    const cell = Math.max(18, Math.min(ROOM.cell, fitW, fitH));
+    const px = (v) => `${v * cell}px`;
+    const map = el('div', { class: 'hs-map hs-room', style: { width: px(cols), height: px(rows), backgroundSize: `${cell}px ${cell}px` }, attrs: { role: 'application', 'aria-label': R.mapHint } });
+    map.appendChild(el('div', { class: 'hs-wall', text: R.back, style: { left: px(1), top: '0px', width: px(ROOM.w), height: px(1) } }));
+    map.appendChild(el('div', { class: 'hs-wall side', text: R.side, style: { left: '0px', top: px(1), width: px(1), height: px(ROOM.d) } }));
+    // harita dikdörtgeni (hücre): duvar eşyası şeritte, yer eşyası zeminde
+    const rect = (o) => {
+      const it = roomItem(o.t);
+      if (it.wall) return o.r === 0 ? { x: o.x + 1, z: 0, w: it.len, d: 1 } : { x: 0, z: o.z + 1, w: 1, d: it.len };
+      const f = roomFootprint(o);
+      return { x: o.x + 1, z: o.z + 1, w: f.w, d: f.d };
+    };
+    const items = d.ic.map((o, i) => {
+      const q = rect(o);
+      const name = R.names[o.t];
+      const n = el('div', { class: `hs-item${i === roomSel ? ' on' : ''}`, dataset: { t: o.t },
+        text: q.w >= 2 || q.d >= 2 ? name.slice(0, Math.max(q.w, q.d) >= 3 ? 8 : 3) : '',
+        style: { left: px(q.x), top: px(q.z), width: px(q.w), height: px(q.d) } });
+      map.appendChild(n);
+      return n;
+    });
+
+    let drag = null;
+    const at = (e) => { const r = map.getBoundingClientRect(); return { x: (e.clientX - r.left) / cell, z: (e.clientY - r.top) / cell }; };
+    map.addEventListener('pointerdown', (e) => {
+      const c = at(e);
+      let hit = -1, best = 1.2;
+      d.ic.forEach((o, i) => {
+        const q = rect(o);
+        const dx = Math.max(q.x - c.x, 0, c.x - (q.x + q.w)), dz = Math.max(q.z - c.z, 0, c.z - (q.z + q.d));
+        const dist = Math.hypot(dx, dz) + (o.t === 'hali' ? 0.01 : 0); // üst üsteyse halının üstündeki seçilsin
+        if (dist < best) { best = dist; hit = i; }
+      });
+      const prev = roomSel;
+      roomSel = hit;
+      items.forEach((n, i) => n.classList.toggle('on', i === roomSel));
+      if (hit < 0) { if (prev !== -1) render(); return; }
+      e.preventDefault();
+      map.setPointerCapture(e.pointerId);
+      const o = d.ic[hit];
+      drag = { i: hit, c, ox: o.x, oz: o.z, moved: false };
+    });
+    map.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const c = at(e);
+      const o = draft.design.ic[drag.i];
+      const it = roomItem(o.t);
+      let nx = drag.ox + Math.round(c.x - drag.c.x), nz = drag.oz + Math.round(c.z - drag.c.z);
+      if (it.wall) { if (o.r === 0) nz = 0; else nx = 0; } // duvar eşyası kendi şeridinde kayar
+      if (nx === o.x && nz === o.z) return;
+      if (!roomFits(draft.design, { ...o, x: nx, z: nz }, drag.i)) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        past.push(snapshot(draft));
+        if (past.length > HOUSE.historyMax) past.shift();
+        future.length = 0;
+      }
+      o.x = nx; o.z = nz;
+      const q = rect(o);
+      items[drag.i].style.left = px(q.x);
+      items[drag.i].style.top = px(q.z);
+      vibrate(4);
+      preview(); paintFoot();
+    });
+    const end = () => { if (!drag) return; drag = null; render(); };
+    map.addEventListener('pointerup', end);
+    map.addEventListener('pointercancel', end);
+
+    const selected = d.ic[roomSel];
+    const selIt = selected && roomItem(selected.t);
+    const ctl = (text, label, fn, off = false) => el('button', { class: 'icon-btn', type: 'button', text, disabled: off, attrs: { 'aria-label': label }, onclick: fn });
+    const controls = selected ? el('div', { class: 'hs-ctl' },
+      el('span', { class: 'hs-ctl-name', text: R.names[selected.t] }),
+      ctl('←', G.left, () => roomMove({ x: selected.x - 1 }), selIt.wall && selected.r === 1),
+      ctl('↑', G.up, () => roomMove({ z: selected.z - 1 }), selIt.wall && selected.r === 0),
+      ctl('↓', G.down, () => roomMove({ z: selected.z + 1 }), selIt.wall && selected.r === 0),
+      ctl('→', G.right, () => roomMove({ x: selected.x + 1 }), selIt.wall && selected.r === 1),
+      selIt.wall
+        ? el('button', { class: 'btn btn-cyan btn-sm', type: 'button', text: R.wall, onclick: roomSwapWall })
+        : el('button', { class: 'btn btn-cyan btn-sm', type: 'button', text: G.rotate, onclick: () => roomMove({ r: (selected.r + 1) % 4 }) }),
+      el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: G.remove,
+        onclick: () => { vibrate(10); const i = roomSel; roomSel = -1; change((x) => { x.design.ic.splice(i, 1); }); } }),
+    ) : null;
+
+    const fotoPhotos = selected?.t === 'foto' && photos.length > 1
+      ? [el('h3', { class: 'gr-sub', text: R.pickPhoto }), photoPicker((p) => { if (p !== selected.foto) change((x) => { x.design.ic[roomSel].foto = p; }); }, selected.foto)]
+      : fotoPick ? [el('h3', { class: 'gr-sub', text: R.pickPhoto }), photoPicker((p) => roomAdd('foto', p), null)] : [];
+
+    const add = el('div', { class: 'rc-chips' }, ROOM_ITEMS.map((it) => el('button', {
+      class: 'rc-chip', type: 'button', disabled: !!it.unlock, text: `+ ${R.names[it.id]}`,
+      onclick: () => roomTryAdd(it),
+    })));
+
+    const low = document.documentElement.dataset.gfx === 'low';
+    return [
+      el('p', { class: 'small muted hs-count', text: `${R.count(d.ic.length, ROOM.max)} · ${d.ic.length ? R.mapHint : roomEmptyLine}` }),
+      el('div', { class: 'hs-map-wrap' }, map),
+      controls,
+      ...fotoPhotos,
+      el('h3', { class: 'gr-sub', text: G.add }),
+      add,
+      el('p', { class: 'small muted', text: R.neonNote }),
+      low ? el('p', { class: 'small muted', text: R.lowNote }) : null,
+    ];
+  }
+
   function paintFoot() {
     saveBtn.disabled = !dirty();
     undoBtn.disabled = !past.length;
@@ -453,7 +625,7 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
 
   function render() {
     const scroll = body.scrollTop;
-    const views = { stil: renderStyle, yapi: renderBuild, renk: renderColor, bahce: renderGarden };
+    const views = { stil: renderStyle, yapi: renderBuild, renk: renderColor, bahce: renderGarden, ic: renderRoom };
     mount(body, views[tab]());
     body.scrollTop = scroll;
     paintFoot();
@@ -469,6 +641,7 @@ export function openHouseEditor(cityApi, { onClose } = {}) {
     ro.disconnect();
     engine.renderer.domElement.removeEventListener('pointerdown', markTouch);
     engine.camera.clearViewOffset();
+    interior.exit();
     engine.limitFps('ev', null);
     cityApi.houses.preview(me, null); // kaydedilmediyse eski hâline döner
     cityApi.houses.setShowroom(null);

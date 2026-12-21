@@ -1,5 +1,6 @@
 // Tarih/saat biçimleri (Türkiye saati)
-import { PAGER, RACE_RESULT_LINES, RACE_EMPTY_LINES, DRIFT_RECORD_LINES } from '../../content.js';
+import { PAGER, RACE_RESULT_LINES, RACE_EMPTY_LINES, DRIFT_RECORD_LINES, HOUSE_WEEK_LINES } from '../../content.js';
+import { state } from '../../lib/state.js';
 
 const TZ = 'Europe/Istanbul';
 const clockFmt = new Intl.DateTimeFormat('tr-TR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
@@ -34,6 +35,10 @@ export function systemText(m) {
   if (m.system_type === 'drift_rekor') {
     const skor = Number(d.skor || 0).toLocaleString('tr-TR');
     return { ico: '🌀', text: fillTpl(pickLine(DRIFT_RECORD_LINES, d), { ...d, skor }).replace(/^🌀\s*/, '') };
+  }
+  if (m.system_type === 'haftanin_evi') {
+    const isim = state.members.find((x) => x.id === d.member)?.display_name;
+    if (isim) return { ico: '👑', text: fillTpl(HOUSE_WEEK_LINES[Math.abs(Number(d.likes) || 0) % HOUSE_WEEK_LINES.length], { isim, begeni: d.likes }) };
   }
   return { ico: '📰', text: m.body || '' };
 }

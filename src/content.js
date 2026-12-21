@@ -91,6 +91,15 @@ export const RACE_EMPTY_LINES = [
 ];
 
 // Haftanın drift rekoru ({isim}, {skor})
+// Haftanın Evi sohbet duyurusu ({isim}, {begeni}). Satır, beğeni sayısına göre seçilir.
+export const HOUSE_WEEK_LINES = [
+  'Haftanın Evi: {isim}! {begeni} beğeniyle bir hafta boyunca taç onda.',
+  '{isim} emlak piyasasını salladı: {begeni} beğeni, bir haftalık taç.',
+  'Şehrin en havalı adresi bu hafta {isim}. {begeni} kişi onayladı, gerisi kıskanç.',
+  '{isim} tacı taktı. {begeni} beğeni. Komşular perdeleri kapattı.',
+  'Belediye açıkladı: Haftanın Evi {isim}. {begeni} beğeni. İtiraz eden kendi evini tasarlasın.',
+];
+
 export const DRIFT_RECORD_LINES = [
   '🌀 {isim} haftanın drift rekorunu kırdı: {skor} aura. Lastikler taziye kabul ediyor.',
   '🌀 {isim} {skor} aura ile yan yan gitti. Fizik kuralları istifa etti.',
@@ -358,6 +367,28 @@ export const PUSH_TEXTS = {
       govde: ['Kimse tur atmadı. Bahisler kumbaraya.', 'Katılımcılar trafikte kaldı. Kazanan yok.'],
     },
   },
+  // Haftanın Evi: kazanana 'sen', diğerlerine 'herkes'
+  ev: {
+    sen: {
+      baslik: ['👑 Haftanın Evi senin', '👑 Taç sende', '👑 Emlak piyasası seni konuşuyor'],
+      govde: [
+        '{begeni} beğeni. Bir hafta boyunca evinin üstünde taç var. Mütevazı ol. Olamazsın, biliyoruz.',
+        '{begeni} beğeniyle kazandın. Komşular pencereden bakıp iç çekiyor.',
+        '{begeni} beğeni. Kira artırmayı düşünme, ev senin zaten.',
+        'Şehrin en iyi evi: seninki. {begeni} kişi onayladı, gerisi kıskanç.',
+      ],
+    },
+    herkes: {
+      baslik: ['👑 Haftanın Evi: {isim}', '👑 {isim} tacı kaptı', '👑 Bu hafta {isim} kazandı'],
+      govde: [
+        '{begeni} beğeni. Gidip içeri bak, ilham al, sonra kıskan.',
+        '{begeni} beğeniyle kazandı. Senin halın bu kadar güzel mi? Değil.',
+        'Taç bir hafta onda. Sen de evini tasarla, flamingo ekle, umut et.',
+        '{begeni} beğeni. Emlakçılar onu arıyor, seni aramıyor.',
+        'Bir hafta boyunca şehrin en havalı adresi. {begeni} beğeni.',
+      ],
+    },
+  },
   test: {
     baslik: ['📟 Test bildirimi', '📟 Bip bip!', '📟 Çağrı cihazı çalışıyor'],
     govde: [
@@ -367,6 +398,43 @@ export const PUSH_TEXTS = {
       'Frekans açık. Gruptakiler artık seni her an rahatsız edebilir.',
     ],
   },
+};
+
+// Safehouse içi (ziyaret): beğeni, kupa rafı, Haftanın Evi
+export const INTERIOR_UI = {
+  enter: 'içeri gir →',
+  leave: 'dışarı çık',
+  title: (name) => `${name} · içeride`,
+  mine: 'Senin evin',
+  like: 'beğen',
+  unlike: 'beğeniyi geri al',
+  likes: (n) => (n ? `Bu hafta ${n} beğeni` : 'Bu hafta henüz beğeni yok'),
+  ownNote: 'Kendi evini beğenemezsin. Narsisizmin de bir sınırı var.',
+  weekRule: 'Her eve haftada bir beğeni. Pazartesi 12:00\'de en çok beğenilen ev Haftanın Evi olur.',
+  crown: 'Haftanın Evi',
+  crownSub: (n) => `${n} beğeniyle bir hafta boyunca taç bu evde.`,
+  trophies: 'Kupa rafı',
+  trophyNames: { yaris: 'yarış zaferi', drift: 'drift rekoru', ev: 'Haftanın Evi' },
+  noTrophies: [
+    'Raf bomboş. Toz bile kazanmamış.',
+    'Kupa yok. Ama katılım belgesi ruhen var.',
+    'Burası kupa rafı. Şimdilik sadece raf.',
+    'Bir yarış kazan, raf utanmasın.',
+  ],
+  emptyRoom: [
+    'İçeride hiçbir şey yok. Belki de hepsi kafasında.',
+    'Ev boş. Ya çok minimalist ya da haciz geldi.',
+    'Buraya sadece yankı taşınmış.',
+    'Eşya yok, sadece vibe var.',
+  ],
+  liked: [
+    'Beğendin. Ev sahibi bunu bilecek.',
+    'Beğeni bırakıldı. Emlak değeri arttı.',
+    'Oy kullanıldı. Demokrasi bu.',
+    'Beğendin. Şimdi sen de evini tasarla, kıskanç.',
+  ],
+  likedOwn: 'Senin evin. Beğenileri burada görürsün.',
+  drag: 'Sürükle: etrafına bak',
 };
 
 // Bildirim ayarları paneli
@@ -379,7 +447,7 @@ export const NOTIFY = {
   test: 'Test bildirimi gönder',
   testSent: 'Gönderildi. Birkaç saniye içinde düşer.',
   testWait: 'Dakikada bir test. Çağrı cihazının da dinlenmeye hakkı var.',
-  events: { mesaj: 'Yeni mesaj', gorev: 'Yeni görev', suc: 'Hakkımda suç önerisi', yaris: 'Bahisli yarışlar' },
+  events: { mesaj: 'Yeni mesaj', gorev: 'Yeni görev', suc: 'Hakkımda suç önerisi', yaris: 'Bahisli yarışlar', ev: 'Haftanın Evi' },
   devices: 'Bildirim alan cihazların',
   thisDevice: 'bu cihaz',
   remove: 'Kaldır',
@@ -496,6 +564,8 @@ export const ERRORS = {
   drift_gecersiz: 'Drift puanı tutmadı.',
   tasarim_gecersiz: 'Bu tasarım geçersiz. Uygulamayı yenileyip tekrar dene.',
   ev_gecersiz: 'Bu ev tasarımı geçersiz. Uygulamayı yenileyip tekrar dene.',
+  ic_gecersiz: 'İç mekânda kurallara uymayan bir eşya var. Biri halının altına bir şey saklamış.',
+  kendi_evin: 'Kendi evini beğenemezsin. Narsisizmin de bir sınırı var.',
   bahce_gecersiz: 'Bahçede bir şey yerine sığmıyor ya da poster fotoğrafı silinmiş. Kontrol edip tekrar kaydet.',
   tabela_gecersiz: 'Tabela en fazla 16 harf olabilir.',
   safehouse_yok: 'Henüz bir parselin yok. 12 parselin hepsi dolu olabilir.',
@@ -528,7 +598,7 @@ export const ERROR_SCREEN = {
 export const SAFEHOUSE_UI = {
   title: 'Tasarla',
   open: 'tasarla →',
-  tabs: { stil: 'Stil', yapi: 'Yapı', renk: 'Renk & Neon', bahce: 'Bahçe' },
+  tabs: { stil: 'Stil', yapi: 'Yapı', renk: 'Renk & Neon', bahce: 'Bahçe', ic: 'İç mekân' },
   styles: {
     deco: { name: 'Art Deco villa', sub: 'Kanatlı cephe, teras, Miami tavrı.' },
     motel: { name: 'Motel bungalovu', sub: 'Tek kat, tente, otoparka bakar.' },
@@ -592,6 +662,31 @@ export const SAFEHOUSE_UI = {
       'Burası çok minimalist. Fazla minimalist.',
       'Bir flamingo her şeyi değiştirir.',
       'Bahçesiz ev, kasetsiz walkman gibi.',
+    ],
+  },
+  // ---- İç mekân (editör sekmesi) ----
+  room: {
+    names: {
+      kanepe: 'Kanepe', arcade: 'Atari makinesi', tv: 'Tüplü TV', kaset: 'Kaset rafı',
+      bitki: 'Bitki', hali: 'Halı', neon: 'Neon yazı', foto: 'Duvar fotoğrafı',
+    },
+    count: (n, max) => `${n}/${max} eşya`,
+    mapHint: 'Eşyaya dokun, sürükle. Üst şerit arka duvar, sol şerit yan duvar.',
+    back: 'ARKA DUVAR',
+    side: 'YAN',
+    wall: 'Duvarı değiştir',
+    full: 'Oda doldu. 20 eşya yeter, burası depo değil.',
+    noSpot: 'Bunun için boş yer kalmadı. Bir şeyleri kaldır.',
+    max: (name, n) => `En fazla ${n} ${name}. Abartma.`,
+    needsPhoto: 'Duvara asmak için önce safehouse\'una fotoğraf ekle.',
+    pickPhoto: 'Duvara hangi fotoğraf?',
+    neonNote: 'Neon yazı, tabela yazını taşır.',
+    lowNote: 'Grafik: Düşük seçiliyken içeride ışık efekti yok.',
+    emptyLines: [
+      'Oda bomboş. Yankı yapıyor.',
+      'Minimalizm değil bu, taşınma günü.',
+      'Bir kanepe koy da misafir otursun.',
+      'Atari makinesiz ev, joysticksiz atari gibi.',
     ],
   },
   // "rastgele"ye basınca rastgele biri

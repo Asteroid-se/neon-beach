@@ -97,3 +97,29 @@ export const HOUSE = {
   view: { radius: 30, perHeight: 1.5, pivot: 0.5, phi: 1.0, turn: 0.6 },
   plot: { w: 14, d: 12 }, // ev bu alanın dışına taşmaz
 };
+
+// ---------- İç mekân ----------
+// Ölçüler sunucudaki private.safehouse_interior ile aynı olmalı.
+// Yer eşyası: w × d hücre (1 hücre = 1 m). rug: halı ayrı katmanda, üstüne eşya konur.
+// Duvar eşyası (wall): len hücre; r = 0 arka duvar, r = 1 sol duvar.
+export const ROOM_ITEMS = [
+  { id: 'kanepe', w: 3, d: 1, unlock: null },
+  { id: 'arcade', w: 1, d: 1, unlock: null },
+  { id: 'tv', w: 1, d: 1, unlock: null },
+  { id: 'kaset', w: 2, d: 1, unlock: null },
+  { id: 'bitki', w: 1, d: 1, unlock: null },
+  { id: 'hali', w: 3, d: 2, rug: true, unlock: null },
+  { id: 'neon', wall: true, len: 3, max: 2, unlock: null },
+  { id: 'foto', wall: true, len: 2, max: 6, unlock: null },
+];
+
+export const ROOM = {
+  w: 8, d: 6,          // oda (m): x sağa, z öne; arka duvar z = 0, sol duvar x = 0
+  h: 3.4,              // duvar yüksekliği
+  max: 20,
+  cell: 34,            // editördeki oda haritasında bir hücre (px); sığmazsa küçülür
+  // kamera: odanın ortasına, sağ önden, yukarıdan. theta sınırları duvarlar arkada kalsın diye.
+  view: { radius: 15.5, phi: 0.98, theta: 0.72, min: 0.18, max: 1.38, fov: 42 },
+  fps: 30,             // iç mekândayken kare sınırı
+  shelfMax: 12,        // rafta en fazla kupa
+};

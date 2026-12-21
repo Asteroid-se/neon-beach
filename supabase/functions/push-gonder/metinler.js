@@ -93,6 +93,35 @@ export default {
       ]
     }
   },
+  "ev": {
+    "sen": {
+      "baslik": [
+        "👑 Haftanın Evi senin",
+        "👑 Taç sende",
+        "👑 Emlak piyasası seni konuşuyor"
+      ],
+      "govde": [
+        "{begeni} beğeni. Bir hafta boyunca evinin üstünde taç var. Mütevazı ol. Olamazsın, biliyoruz.",
+        "{begeni} beğeniyle kazandın. Komşular pencereden bakıp iç çekiyor.",
+        "{begeni} beğeni. Kira artırmayı düşünme, ev senin zaten.",
+        "Şehrin en iyi evi: seninki. {begeni} kişi onayladı, gerisi kıskanç."
+      ]
+    },
+    "herkes": {
+      "baslik": [
+        "👑 Haftanın Evi: {isim}",
+        "👑 {isim} tacı kaptı",
+        "👑 Bu hafta {isim} kazandı"
+      ],
+      "govde": [
+        "{begeni} beğeni. Gidip içeri bak, ilham al, sonra kıskan.",
+        "{begeni} beğeniyle kazandı. Senin halın bu kadar güzel mi? Değil.",
+        "Taç bir hafta onda. Sen de evini tasarla, flamingo ekle, umut et.",
+        "{begeni} beğeni. Emlakçılar onu arıyor, seni aramıyor.",
+        "Bir hafta boyunca şehrin en havalı adresi. {begeni} beğeni."
+      ]
+    }
+  },
   "test": {
     "baslik": [
       "📟 Test bildirimi",

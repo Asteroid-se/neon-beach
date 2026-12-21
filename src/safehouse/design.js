@@ -1,5 +1,5 @@
 // Safehouse tasarımı: varsayılan, doğrulama (sunucunun aynısı), şablon uygulama, rastgele ev.
-import { HOUSE_STYLES, HOUSE_ROOFS, HOUSE_WINDOWS, HOUSE_EXTRAS, NEON_PLACES, NEON_EFFECTS, HOUSE_PALETTES, HOUSE, GARDEN_ITEMS, GARDEN } from '../config/safehouse.js';
+import { HOUSE_STYLES, HOUSE_ROOFS, HOUSE_WINDOWS, HOUSE_EXTRAS, NEON_PLACES, NEON_EFFECTS, HOUSE_PALETTES, HOUSE, GARDEN_ITEMS, GARDEN, ROOM_ITEMS, ROOM } from '../config/safehouse.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const ids = (list) => list.map((x) => x.id);
@@ -156,3 +156,69 @@ export function shapeKey(d) {
 }
 
 export const sameHouse = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// ---------- İç mekân ----------
+export const roomItem = (t) => ROOM_ITEMS.find((i) => i.id === t);
+
+/** Yer eşyası ölçüsü (dönüşe göre) */
+export function roomFootprint(o) {
+  const it = roomItem(o.t);
+  if (it.wall) return { len: it.len };
+  return o.r % 2 ? { w: it.d, d: it.w } : { w: it.w, d: it.d };
+}
+
+/** Odaya sığıyor ve aynı katmandakilerle çakışmıyor mu? (sunucudaki kuralların aynısı) */
+export function roomFits(d, o, skip = -1) {
+  const it = roomItem(o.t);
+  if (!it || !Number.isInteger(o.x) || !Number.isInteger(o.z) || !intIn(o.r, 0, 3)) return false;
+  if (o.x < 0 || o.z < 0 || o.x > ROOM.w - 1 || o.z > ROOM.d - 1) return false;
+  if (it.wall) {
+    if (o.r === 0 ? (o.z !== 0 || o.x + it.len > ROOM.w) : o.r === 1 ? (o.x !== 0 || o.z + it.len > ROOM.d) : true) return false;
+    const a1 = o.r === 0 ? o.x : o.z, a2 = a1 + it.len;
+    return d.ic.every((b, i) => {
+      const bt = roomItem(b.t);
+      if (i === skip || !bt?.wall || b.r !== o.r) return true;
+      const b1 = b.r === 0 ? b.x : b.z;
+      return a2 <= b1 || b1 + bt.len <= a1;
+    });
+  }
+  const f = roomFootprint(o);
+  if (o.x + f.w > ROOM.w || o.z + f.d > ROOM.d) return false;
+  return d.ic.every((b, i) => {
+    const bt = roomItem(b.t);
+    if (i === skip || !bt || bt.wall || !!bt.rug !== !!it.rug) return true;
+    const g = roomFootprint(b);
+    return o.x + f.w <= b.x || b.x + g.w <= o.x || o.z + f.d <= b.z || b.z + g.d <= o.z;
+  });
+}
+
+/** Kurallara uyan eşyaları sırayla tutar (bilinmeyen, taşan, çakışan, fazla, silinmiş fotoğraflı olan atılır) */
+export function cleanRoom(d, photos = null) {
+  const kept = [];
+  const probe = { ...d, ic: kept };
+  for (const o of d.ic || []) {
+    const it = roomItem(o?.t);
+    if (!it || kept.length >= ROOM.max) continue;
+    if (it.max && kept.filter((k) => k.t === o.t).length >= it.max) continue;
+    if (o.t === 'foto' && (typeof o.foto !== 'string' || (photos && !photos.includes(o.foto)))) continue;
+    if (!roomFits(probe, o)) continue;
+    kept.push(o.t === 'foto' ? { t: o.t, x: o.x, z: o.z, r: o.r, foto: o.foto } : { t: o.t, x: o.x, z: o.z, r: o.r });
+  }
+  return kept;
+}
+
+/** Yeni eşya için boş yer: duvar eşyası önce arka duvar; yer eşyası önce duvar dibi */
+export function roomSpot(d, t) {
+  const it = roomItem(t);
+  if (it.wall) {
+    for (let x = 0; x + it.len <= ROOM.w; x++) if (roomFits(d, { t, x, z: 0, r: 0 })) return { x, z: 0, r: 0 };
+    for (let z = 0; z + it.len <= ROOM.d; z++) if (roomFits(d, { t, x: 0, z, r: 1 })) return { x: 0, z, r: 1 };
+    return null;
+  }
+  for (const r of [0, 1]) {
+    for (let z = 0; z < ROOM.d; z++) {
+      for (let x = 0; x < ROOM.w; x++) if (roomFits(d, { t, x, z, r })) return { x, z, r };
+    }
+  }
+  return null;
+}

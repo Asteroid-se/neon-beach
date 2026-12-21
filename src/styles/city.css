@@ -551,6 +551,44 @@ body.garage-on .city-hud, body.garage-on .controls, body.garage-on .perf-meter {
 .hs-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hs-photo[aria-pressed='true'] { border-color: var(--murekkep); }
 
+/* İç mekân haritası: üst şerit arka duvar, sol şerit yan duvar, kalanı zemin (1 hücre = 1 m) */
+.hs-map.hs-room { background-color: #1b1130; }
+.hs-wall {
+  position: absolute; display: flex; align-items: center; justify-content: center;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 6px, transparent 6px 12px), #2a1d3a;
+  color: var(--kul); font-family: var(--font-mono); font-size: .6rem; letter-spacing: .2em; overflow: hidden;
+}
+.hs-wall.side { writing-mode: vertical-rl; }
+.hs-item[data-t='kanepe'] { --item: #ff3cac; color: #f4f1ea; }
+.hs-item[data-t='arcade'] { --item: #7b5cff; color: #f4f1ea; }
+.hs-item[data-t='tv'] { --item: #9fe8ff; }
+.hs-item[data-t='kaset'] { --item: #f9c80e; }
+.hs-item[data-t='bitki'] { --item: #3df58b; border-radius: 50%; }
+.hs-item[data-t='hali'] { --item: rgba(45,226,230,.35); color: #f4f1ea; border-style: dashed; z-index: 0; }
+.hs-item[data-t='neon'] { --item: #ff3cac; color: #f4f1ea; box-shadow: 0 0 8px #ff3cac; }
+.hs-item[data-t='foto'] { --item: #f4f1ea; }
+.hs-room .hs-item { z-index: 1; }
+.hs-room .hs-item[data-t='hali'] { z-index: 0; }
+.hs-room .hs-item.on { z-index: 3; }
+
+/* İç mekân ziyareti: garaj panelinin iskeleti, daha alçak */
+.garage.interior-ui { height: min(46dvh, 400px); }
+@media (orientation: landscape) { .garage.interior-ui { height: auto; width: min(40vw, 380px); } }
+.interior-ui .gr-head h2 { font-size: 1.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.iu-crown { border: var(--cizgi-kalin) solid #f9c80e; color: #f9c80e; padding: 8px 10px; margin-bottom: 10px; font-size: .85rem; }
+.iu-crown b { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .12em; display: block; }
+.iu-like { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.iu-like .btn { min-height: 48px; }
+.iu-count { font-family: var(--font-mono); font-size: .85rem; }
+.iu-trophies { display: flex; gap: 8px; margin-top: 10px; }
+.iu-trophy { flex: 1; border: var(--cizgi-kalin) solid var(--cizgi); padding: 6px 8px; text-align: center; }
+.iu-trophy b { display: block; font-family: var(--font-mono); font-size: 1.2rem; }
+.iu-trophy span { font-size: .7rem; color: var(--kul); }
+.iu-trophy[data-k='yaris'] b { color: #f9c80e; }
+.iu-trophy[data-k='drift'] b { color: #2de2e6; }
+.iu-trophy[data-k='ev'] b { color: #ff3cac; }
+body.interior-on .city-hud, body.interior-on .controls, body.interior-on .perf-meter { display: none !important; }
+
 /* ---------- Ses ayarı ---------- */
 .snd-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
 .snd-range { width: 100%; height: 48px; accent-color: var(--murekkep); }

@@ -14,6 +14,7 @@ export const city = {
   radios: [],
   designs: [],   // garaj: { member_id, design }
   horns: [],     // kişisel kornalar: { member_id, path, mime, duration_ms, updated_at }
+  houseOfWeek: null, // son Haftanın Evi: { week_start, member_id, likes, crown_until }
   loaded: false,
 };
 
@@ -57,6 +58,10 @@ const loaders = {
   async horns() {
     city.horns = check(await supabase.from('horns').select('member_id, path, mime, duration_ms, updated_at'));
   },
+  async house_of_week() {
+    const rows = check(await supabase.from('house_of_week').select('week_start, member_id, likes, crown_until').order('week_start', { ascending: false }).limit(1));
+    city.houseOfWeek = rows[0] || null;
+  },
   // yarışlar kendi panelinde yüklenir; burada sadece "değişti" haberi yayılır
   async races() {},
   async race_entries() {},
@@ -73,7 +78,7 @@ export async function reload(table) {
 }
 
 export async function loadCityData(onProgress = () => {}) {
-  const order = ['profiles', 'safehouses', 'crimes', 'crime_votes', 'missions', 'mission_members', 'billboards', 'radio_stations', 'car_designs', 'horns'];
+  const order = ['profiles', 'safehouses', 'crimes', 'crime_votes', 'missions', 'mission_members', 'billboards', 'radio_stations', 'car_designs', 'horns', 'house_of_week'];
   let i = 0;
   // Bağımsız olanlar paralel, bağımlılar sırayla
   await Promise.all([
@@ -85,6 +90,7 @@ export async function loadCityData(onProgress = () => {}) {
     loaders.radio_stations().then(() => onProgress(++i / order.length)),
     loaders.car_designs().then(() => onProgress(++i / order.length)),
     loaders.horns().then(() => onProgress(++i / order.length)),
+    loaders.house_of_week().then(() => onProgress(++i / order.length)),
   ]);
   city.loaded = true;
   emit('all');
@@ -114,6 +120,11 @@ export function memberById(id) { return state.members.find((m) => m.id === id); 
 export function designRow(memberId) { return city.designs.find((d) => d.member_id === memberId)?.design ?? null; }
 export function hornOf(memberId) { return city.horns.find((h) => h.member_id === memberId) ?? null; }
 export function safehouseOf(memberId) { return city.safehouses.find((s) => s.member_id === memberId); }
+/** Tacı hâlâ süren Haftanın Evi sahibi (yoksa null) */
+export function crownedMember() {
+  const h = city.houseOfWeek;
+  return h && new Date(h.crown_until).getTime() > Date.now() ? h.member_id : null;
+}
 
 /** Bu hafta onaylanmış suçların toplamı (en fazla 5 yıldız) */
 export function wantedStars(memberId) {

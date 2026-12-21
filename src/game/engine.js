@@ -34,6 +34,7 @@ export function createEngine(container, { quality }) {
   rig.setQuality(q);
   const fogBase = { near: 140, far: 430 };
   let post = null;       // fotoğraf modu filtresi (yoksa doğrudan çizilir)
+  let view = null;       // { scene, camera }: şehir yerine çizilen sahne (safehouse iç mekânı)
 
   function resize() {
     const w = container.clientWidth || window.innerWidth;
@@ -142,8 +143,9 @@ export function createEngine(container, { quality }) {
   }
 
   function draw(t = performance.now() / 1000) {
-    if (post) post.render(scene, camera, t);
-    else renderer.render(scene, camera);
+    const sc = view ? view.scene : scene, cam = view ? view.camera : camera;
+    if (post) post.render(sc, cam, t);
+    else renderer.render(sc, cam);
   }
 
   const qualityListeners = new Set();
@@ -200,6 +202,9 @@ export function createEngine(container, { quality }) {
       out.getContext('2d').drawImage(src, 0, 0, out.width, out.height);
       return out;
     },
+    /** Şehir yerine başka bir sahne çiz (null → şehre dön). Kamerasını sahibi yönetir. */
+    setView(v) { view = v || null; },
+    get view() { return view; },
     onUpdate(fn) { updaters.add(fn); return () => updaters.delete(fn); },
     onFps(fn) { fpsListeners.add(fn); return () => fpsListeners.delete(fn); },
     onQuality(fn) { qualityListeners.add(fn); return () => qualityListeners.delete(fn); },
