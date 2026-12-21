@@ -44,8 +44,8 @@ Uygulama her açılışta önce **yükleme ekranını** gösterir (arkadaş gör
 
 - **Sürüş:** sol alttaki joystick direksiyon, sağda **GAZ** ve **FREN** (dururken frene basılı tutunca geri gider).
   Bilgisayarda WASD / ok tuşları, boşluk = fren. Yarış için telefonu yan çevirmek daha rahat ama şart değil.
-- **Safehouse:** herkese otomatik bir ev verilir. **Menü → Safehouse'um** ile bina rengi, neon tabela yazısı ve
-  tabela rengini seç, en fazla 6 fotoğraf ekle.
+- **Safehouse:** herkese otomatik bir ev verilir. **Menü → Safehouse'um** ile en fazla 6 fotoğraf ekle,
+  **tasarla →** ile evin dışını, bahçesini ve içini tasarla (aşağıda "Safehouse tasarımcısı").
 - **Aranıyor listesi** (karakoldaki 🚨 işareti ya da menü): bir arkadaşın "suçunu" yıldızla öner, diğerleri oylasın.
   Sanık hariç herkesin yarısından fazlası "suçlu" derse yıldızlar evinin üstünde yanar. Her pazartesi sıfırlanır.
 - **Görev panosu** (diner'daki 📋 işareti): buluşma planı ekle, "Görevi kabul et" ile katıl. Yer seçersen haritada ⭐ çıkar.
@@ -248,6 +248,70 @@ Altında asıl sorun yazar. "tekrar dene →" butonu yeniden bağlanır.
 - Asteroid ve hata ekranı yazıları: `src/content.js` içinde `ASTEROID_UI` ve `ERROR_SCREEN`.
 - Logo (Monoton) sadece şehir adında, VT323 sadece çağrı cihazı ekranında kullanılıyor.
   Şehirdeki tabelalar ve billboard'lar kendi 3D yazı tiplerini kullanmaya devam ediyor.
+
+## Safehouse tasarımcısı — Aşama 7
+
+**Menü → Safehouse'um → tasarla →** ile tasarımcı açılır. Şehir durur, kamera evine döner.
+Beş sekme var: **Stil, Yapı, Renk & Neon, Bahçe, İç mekân.** Her değişiklik evde anında görünür.
+- **geri al / ileri al** son 50 adımı geri getirir. **rastgele** baştan sona yeni bir ev çizer.
+- **kaydet** tasarımı kaydeder (değişiklik yoksa soluk durur). Arkadaşların yeni evini birkaç saniyede görür.
+  **vazgeç** ya da ✕ ile çıkarsan her şey kaydettiğin hâline döner.
+- Yarışın ortasında tasarımcı açılmaz.
+
+**Dış görünüş (Stil, Yapı, Renk & Neon):**
+- 6 stil: Art Deco villa, Motel bungalovu, Penthouse kulesi, Sahil kulübesi, Garaj-loft, Karavan.
+- **Yapı:** 1–4 kat; kat düzeni düz, basamaklı ya da kayık; 5 çatı (düz teras, çatı havuzu, kubbe, eğik çatı,
+  helikopter pisti); 4 pencere tipi; ekler (balkon, sütunlar, garaj kapısı, dış merdiven, tente).
+- **Renk & Neon:** 8 hazır palet ya da tek tek renk (ana, ikinci, vurgu, neon, tabela), istersen **Özel renk**.
+  Neon yerleri (çatı kenarı, pencere çizgisi, köşe şeritleri, kapı) ve efekti (sabit, nabız, yanıp sön, gökkuşağı).
+  **Tabela yazısı** en fazla 16 harf; küfür filtresinden geçer.
+
+**Bahçe:** Evin önünden yola kadar uzanan bir ızgara. Üstteki **Ekle** listesinden obje seç:
+palmiye, havuz, flamingo, şezlong, çit, posta kutusu, park yeri, bayrak ve **dev poster**.
+- Haritada objeye dokun, parmağınla sürükle. Obje ızgaraya oturur; sığmayan yere gitmez.
+  Oklarla da kaydırabilirsin. **döndür** ve **kaldır** seçili objeye uygulanır.
+- En fazla 24 obje, 1 poster. Poster safehouse fotoğraflarından birini gösterir, o yüzden önce fotoğraf ekle.
+- Stili değiştirince ev büyürse, evin içinde kalan bahçe objeleri kalkar.
+
+**İç mekân:** Kamera odaya geçer. Oda 8×6 kare. Haritanın üst şeridi **arka duvar**, sol şeridi **yan duvar**.
+- Yere konanlar: kanepe, atari makinesi, tüplü TV, kaset rafı, bitki, halı. Halı yerde ayrı durur, eşyalar üstüne konabilir.
+- Duvara asılanlar: **neon yazı** (tabela yazını taşır, en fazla 2) ve **duvar fotoğrafı** (safehouse fotoğraflarından, en fazla 6).
+  Duvar eşyası sadece kendi duvarında kayar; **Duvarı değiştir** onu öbür duvara taşır.
+- En fazla 20 eşya. Kamerayı parmağınla çevirebilirsin.
+
+**Başkasının evine girmek:** Arabayla bir arkadaşının evinin önüne git, çıkan **"… →"** butonuna bas.
+Panelde **içeri gir →** var.
+- İçeride odayı tek parmakla döndür, iki parmakla yakınlaş. **dışarı çık** seni şehre geri götürür.
+- **beğen:** her eve haftada bir beğeni. Fikrini değiştirirsen **beğeniyi geri al**. Kendi evini beğenemezsin;
+  kendi evinde bu haftaki beğeni sayını görürsün.
+
+**Haftanın Evi:** Her **pazartesi 12:00**'de geçen haftanın en çok beğenilen evi seçilir.
+- En az 1 beğeni gerekir; hiç beğeni yoksa o hafta kimse seçilmez.
+- Eşitlikte o beğeni sayısına önce ulaşan ev kazanır.
+- Kazanan ev bir hafta boyunca tepesinde dönen bir **taç** ve gökyüzüne uzanan altın bir ışık taşır.
+- Çağrı cihazına bir sistem mesajı düşer, herkese bildirim gider (kazanana ayrı bir metin).
+  Bildirimi istemeyen **Menü → Bildirimler**'de **Haftanın Evi**'ni kapatabilir.
+
+**Kupa rafı:** Odanın arka duvarının üstünde durur, kimse düzenleyemez, sunucu sayar.
+Pembe kupa Haftanın Evi, sarı kupa bahisli yarış zaferi, cyan kupa haftalık drift rekoru. Sayılar ziyaret panelinde de yazar.
+
+**Grafik: Düşük** seçiliyse: neon efektleri sabit durur, bahçede sadece büyük objeler görünür, havuz dalgalanmaz,
+odada ışık efekti olmaz ve taçtaki altın ışık kapanır. Taç yine görünür.
+
+**Güvenlik (merak edene):**
+- Tasarımı, bahçeyi ve odayı sunucu doğrular: sınır dışı ya da üst üste binen obje, fazla eşya, başkasının fotoğrafı reddedilir.
+- Beğeniyi sunucu sayar: haftada ev başına bir tane, kendi evine yok. Haftanın Evi'ni yalnızca sunucudaki zamanlayıcı seçer;
+  uygulamadan çağrılamaz.
+
+**Ayarlar:**
+- `src/config/safehouse.js`
+  - `HOUSE_STYLES`, `HOUSE_ROOFS`, `HOUSE_WINDOWS`, `HOUSE_EXTRAS`, `HOUSE_PALETTES`, `HOUSE_COLORS`: dış görünüş parçaları.
+  - `GARDEN_ITEMS` ve `GARDEN`: bahçe objeleri ve sınırlar. `ROOM_ITEMS` ve `ROOM`: oda eşyaları, oda boyu, kamera.
+  - Her parçanın `unlock` alanı şimdilik boş; Aşama 8'de aura ile açılacak.
+  - Sınırlar (24 obje, 20 eşya, kaç neon, kaç fotoğraf) sunucuda da yazılı. Değiştirmek için Claude'a "bahçe sınırını 30 yap" demen yeter.
+- Metinler: `src/content.js` içinde `SAFEHOUSE_UI` (tasarımcı, bahçe, oda), `INTERIOR_UI` (ziyaret, beğeni, kupa rafı),
+  `HOUSE_WEEK_LINES` (sohbetteki Haftanın Evi mesajı) ve `PUSH_TEXTS.ev` (bildirim). Bildirim metnini değiştirince
+  Claude'a "push metinlerini güncelle" de; sunucudaki kopyanın da yenilenmesi gerekiyor.
 
 ## Performans ve grafik ayarı
 

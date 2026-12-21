@@ -2,7 +2,7 @@
 
 > Her iş bitiminde güncellenir. Yeni bir oturum (ya da sohbet özetlendiğinde) önce bu
 > dosyayı, sonra `docs/yol-haritasi.md` ve `README.md`'yi okumalı.
-> Son güncelleme: 2026-12-21 (Aşama 7C bitti: iç mekân, beğeniler, Haftanın Evi, kupa rafı)
+> Son güncelleme: 2026-12-21 (Aşama 7 teslim edildi: README, temizlik, advisor)
 
 ## 01 HEDEF
 Arkadaş grubunun 80'ler neon, izometrik 2.5D şehir PWA'sı "Neon Sahil"i yol haritasındaki
@@ -10,8 +10,8 @@ aşamalarla (`docs/yol-haritasi.md`, Aşama 3 → 10) tamamlamak. Her seferinde 
 önce plan → kullanıcı onayı → kod → deploy → security advisor temiz → README rehberi →
 test listesi → bu dosyayı güncelle.
 
-Sıra: Optimizasyon → Aşama 6 → Nova Edge (hepsi bitti) → **Aşama 7 (plan onaylandı, sürüyor)**:
-7A tasarımcı (bitti) → 7B bahçe (bitti) → 7C iç mekân, kupa rafı, Haftanın Evi (bitti) → **teslim (sırada)**.
+Sıra: Optimizasyon → Aşama 6 → Nova Edge → **Aşama 7 (hepsi bitti)** → sırada Aşama 8 (plan yazılmadı):
+7A tasarımcı (bitti) → 7B bahçe (bitti) → 7C iç mekân, kupa rafı, Haftanın Evi (bitti) → teslim (bitti).
 
 Onaylı Aşama 7 planı (özet, değiştirme):
 - 7B bahçe: ön bahçe yola kadar (~20×22 m, ev en çok 10×8), ızgara, sürükle-bırak; palmiye, havuz (dalgalı su),
@@ -53,8 +53,12 @@ Onaylı Aşama 7 planı (özet, değiştirme):
   - `sec7.mjs` 29/29: kötü stil/kat/ondalık/metin kat/fazla-eksik anahtar/tekrarlı ek/kötü hex/neon/dolu bahçe-iç/dev JSON reddedilir; 16+ tabela `tabela_gecersiz`; küfür maskelenir; design/bina rengi/tabela doğrudan güncellenemez (42501); girişsiz çağrı engelli.
   - `s7a.mjs` (geliştirme): 390×844 gece iki kullanıcı (B, A'nın yeni evini görüyor), 390×844 gündüz, 844×390 gece, Grafik Düşük. Menü → Safehouse → tasarla, 6 stil, yapı, geri/ileri al, palet, neon, tabela, rastgele, kaydet, vazgeç önizlemeyi geri alıyor, HUD geri geliyor. Dokunma alanları ≥48 px. Konsol hatası yok.
   - Canlıda `s7a.mjs` (BASE=canlı, ONE=1) geçti; son adım `window.__city` gerektirdiği için canlıda çalışmaz (beklenen).
-- **Test üyeleri duruyor** (Aşama 7 sonuna kadar). Test Bir'in safehouse'unda 1 deneme fotoğrafı var (storage `safehouse/<uid>/…jpg`, posterde kullanılıyor; temizlikte silinecek). "Test Bir" t1.city.test@example.com (davet `ddb9731e-…`), "Test Iki" t2.city.test@example.com (davet `3ea460dd-…`). Şifre scratchpad `passD`. Aşama sonunda storage + davet + auth.users silinecek.
-- Geliştirme sunucusu açık olabilir (`pkill -f "vite --port 5173"` ile kapat).
+- **Aşama 7 teslimi yapıldı:** README'de "Safehouse tasarımcısı — Aşama 7" bölümü; security advisor sadece bilinen maddeler
+  (private şemadaki politikasız tablolar INFO — bilerek; sızmış şifre koruması WARN — ücretli plan gerekiyor).
+- **Test üyeleri silindi:** Test Bir / Test Iki (auth.users + 2 davet satırı + Test Bir'in safehouse fotoğrafı; diğer kayıtlar cascade).
+  Kontrol: 1 kullanıcı (mustafa), 0 beğeni, 0 Haftanın Evi satırı, safehouse bucket'ında sadece mustafa'nın dosyası. Cron'lar: `yaris-tick`, `haftanin-evi`.
+  Yeni test gerekirse `signup7.mjs` + `inv7.sql` kalıbıyla yeniden oluştur, iş bitince `cleanup6.mjs` + davet/auth silme.
+- Geliştirme sunucusu kapalı.
 - Kullanıcının elle yapacakları hâlâ açık: telefonda bildirimleri yeniden açmak, GitHub reposunu private yapmak, Aşama 6 + tasarımı telefonda denemek.
 
 ## 03 İLGİLİ DOSYALAR
@@ -162,10 +166,7 @@ Nova Edge (2026-12-21, özet): yeni renk/yazı/eğik butonlar, 6 öğeli sade HU
 - **"Beğeni testi temiz başlar"** → `sec7c` bir beğeni bırakabiliyor; buton "beğeniyi geri al" olabilir. Test `.iu-like .btn`'i duruma bakmadan değiştiriyor.
 
 ## 06 SIRADAKİ ADIM
-1. **Aşama 7 teslimi** (#19):
-   - Security advisor (7C sonunda temizdi: sadece bilinen INFO'lar + ücretli plan gerektiren sızmış şifre koruması).
-   - README'ye "Safehouse tasarımcısı" bölümü (7A dış görünüş, 7B bahçe, 7C iç mekân, beğeni, Haftanın Evi, kupa rafı).
-   - Kullanıcıya test listesi + elle yapacakları (telefonda bildirimleri yeniden aç + "Haftanın Evi" anahtarı, GitHub reposunu private yap, telefonda dene).
-   - Test üyelerini sil: Test Bir / Test Iki (davet satırları, auth.users, Test Bir'in storage fotoğrafı `safehouse/<uid>/…jpg`; beğeniler cascade ile gider).
-   - Geliştirme sunucusunu kapat (`pkill -f "vite --port 5173"`), handoff'u güncelle.
-2. Sonra yol haritasında Aşama 8 (aura ile `unlock` açma) — önce plan yaz, onay bekle.
+1. Kullanıcının elle yapacakları (açık): telefonda bildirimleri yeniden açıp "Haftanın Evi" anahtarını kontrol etmek,
+   GitHub reposunu private yapmak, Aşama 6–7'yi telefonda denemek (test listesi sohbette verildi).
+2. **Aşama 8** (`docs/yol-haritasi.md`): aura ile `unlock` alanlarını açma. Önce kısa plan (tablolar, RLS, dosyalar, riskler) yaz, onay bekle.
+   Her parçada `unlock: null` duruyor: `src/config/garage.js`, `src/config/safehouse.js` (stil, çatı, pencere, ek, bahçe, oda eşyaları).
