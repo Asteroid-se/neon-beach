@@ -211,6 +211,44 @@ Parmağınla çevirebilirsin. Seçtiğin her şey arabada anında görünür.
   Yeni jant, spoiler ya da korna kimliği eklersen sunucunun da öğrenmesi gerekir; Claude'a "garaja parça ekle" demen yeter.
 - Metinler: `src/content.js` içinde `AUDIO_UI`, `GARAGE_UI`, `HORN_UI`.
 
+## Yeni tasarım (Nova Edge) ve sade ekran
+
+Arayüz senin imza tasarımın **Nova Edge**'in yapısına geçti; renkler Vice City'de kaldı.
+Keskin köşeler, 1,5 px çizgiler, hafif eğik butonlar ve başlıkların altında fırça çizgisi var.
+Başlıklar Cormorant Garamond, yazılar Inter, butonlar ve etiketler JetBrains Mono ile yazılıyor.
+
+**Ekranda artık 6 şey var** (önceden 13):
+- Sol üst: bölge adı · saat, altında radyo şeridi. Radyoya dokununca radyo paneli açılır.
+- Sağ üst: menü (☰). Okunmamış mesaj varsa üstünde pembe sayı çıkar.
+- Sağ üst: kare mini harita. Altındaki "● n" kaç kişinin şehirde olduğunu söyler.
+- Altta: joystick, korna, fren ve gaz. Hız göstergesi sadece giderken görünür.
+  55 km/s'in üstünde üst köşeler biraz soluklaşır, yol görünsün diye.
+
+**Ekrandan kalkan butonlar nereye taşındı?**
+- Çağrı cihazı: Menü → Çağrı cihazı. Okunmamış sayısı hem menü butonunda hem orada.
+- Kamera (Şehir / Takip / Fotoğraf modu) ve ↺ ↻ döndürme: Menü → Kamera.
+- Şehirde kimler var: Menü → Kimler şehirde ya da mini haritanın altındaki "● n".
+
+**Pembe kuralı:** Bir ekranda en fazla bir pembe şey olur: o ekranın ana butonu.
+Diğer butonlar beyaz çizgili ya da altı çizili yazıdır. Parıltı sadece başlıklarda ve ana butonda kaldı.
+
+**Emojiler:** Menü, başlık ve butonlardaki emojiler kalktı; yerlerinde kısa, küçük harfli yazılar ve
+→ ◉ ✕ gibi sade işaretler var. Şehirdeki işaretlerin, çağrı cihazının ve bildirimlerin emojileri duruyor.
+
+**Asteroid:** Giriş ekranının sağ üst köşesinde ve Menü'de adının yanında küçük bir asteroid süzülür.
+Dokununca pembe bir kılıç onu ikiye biçer. `yok edilen asteroid: n` sayacı o cihazda saklanır.
+Telefonda "hareketi azalt" açıksa ya da Grafik: Düşük seçiliyse asteroid süzülmez.
+
+**Hata ekranı:** Bağlantı koparsa "Bu bağlantı bir asteroid tarafından *yok edildi.*" ekranı çıkar.
+Altında asıl sorun yazar. "tekrar dene →" butonu yeniden bağlanır.
+
+**Değiştirmek istersen:**
+- Renkler, çizgi kalınlığı, eğim açıları ve yazı tipleri: `src/styles/tokens.css`.
+  Pembe (`--kivilcim`), zemin (`--zemin`), yazı rengi (`--murekkep`).
+- Asteroid ve hata ekranı yazıları: `src/content.js` içinde `ASTEROID_UI` ve `ERROR_SCREEN`.
+- Logo (Monoton) sadece şehir adında, VT323 sadece çağrı cihazı ekranında kullanılıyor.
+  Şehirdeki tabelalar ve billboard'lar kendi 3D yazı tiplerini kullanmaya devam ediyor.
+
 ## Performans ve grafik ayarı
 
 Menü → ⚙️ Grafik ile dört seçenek var:
@@ -313,6 +351,7 @@ src/ui/race-hud.js      Yarış göstergesi, geri sayım, drift sayacı, sonuç 
 src/ui/panels/races.js  Yarışlar paneli (pistler, bahisli yarışlar, drift tablosu)
 src/config/graphics.js  Grafik kademeleri (Düşük/Orta/Yüksek), dinamik çözünürlük eşikleri
 src/ui/perf-meter.js    ?perf=1 performans göstergesi
+src/ui/asteroid.js      Asteroid easter egg'i (giriş, menü, hata ekranı)
 src/audio/              Sesler (Web Audio, hepsi sentez): motor/lastik/çarpma/ortam, hazır kornalar, korna kaydı ve korna bankası
 src/config/audio.js     Ses seviyeleri, korna yarıçapı, spam sınırı, kayıt süresi
 src/config/garage.js    Garaj renkleri ve parçaları (jant, spoiler, korna)
@@ -332,6 +371,7 @@ src/ui/pager/           Çağrı cihazı ekranı (liste, sohbet, yazma kutusu)
 public/splash/          iPhone açılış görselleri (npm run icons ile üretilir)
 src/sw.js               Service worker: çevrimdışı açılış + bildirimler
 src/styles/             CSS (mobil öncelikli)
+src/styles/tokens.css   Nova Edge tasarım değerleri: renk, yazı tipi, çizgi, eğim
 public/icons/           Uygulama ikonları (scripts/make-icons.mjs ile koddan üretildi)
 supabase/migrations/    Veritabanı tabloları ve güvenlik kuralları (SQL)
 supabase/functions/     Sunucu kodu (Edge Functions)

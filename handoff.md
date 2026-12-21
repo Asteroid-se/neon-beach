@@ -2,7 +2,7 @@
 
 > Her iş bitiminde güncellenir. Yeni bir oturum (ya da sohbet özetlendiğinde) önce bu
 > dosyayı, sonra `docs/yol-haritasi.md` ve `README.md`'yi okumalı.
-> Son güncelleme: 2026-12-19 (Aşama 6 bitti)
+> Son güncelleme: 2026-12-21 (Nova Edge tasarımı bitti)
 
 ## 01 HEDEF
 Arkadaş grubunun 80'ler neon, izometrik 2.5D şehir PWA'sı "Neon Sahil"i yol haritasındaki
@@ -10,92 +10,59 @@ aşamalarla (`docs/yol-haritasi.md`, Aşama 3 → 10) tamamlamak. Her seferinde 
 önce plan → kullanıcı onayı → kod → deploy → security advisor temiz → README rehberi →
 test listesi → bu dosyayı güncelle.
 
-Sıra (kullanıcı onayladı, 2026-12-19): Optimizasyon (bitti) → Aşama 6 (bitti) →
-**SONRA: Nova Edge imza tasarımı** (ayrı plan + onay; yapı Nova Edge'e benzer, renkler Vice City kalır)
-→ yol haritasında Aşama 7.
+Sıra: Optimizasyon (bitti) → Aşama 6 (bitti) → Nova Edge imza tasarımı (bitti, 2026-12-21)
+→ **SIRADA: yol haritasında Aşama 7** (plan yaz, onay bekle).
 
 ## 02 ŞU ANKİ DURUM
-- Aşama 1–6 canlıda: https://neon-sahil-eight.vercel.app
-  - Aşama 6 deploy'u `dpl_8B7dqrAsnS2UE3KcDiWmSavuQtqZ` READY (commit `2c93ba1`). README/handoff commit'i de ayrıca deploy olur.
-- Canlı duman testi geçti: `Permissions-Policy: microphone=(self)`, dokunuşla ses `running`,
-  korna butonu 52×52, Menü'de Garaj ve Ses var, garajın korna sekmesi açılıyor, konsol hatası yok.
-- Geliştirme ortamındaki 2 kullanıcılı test (`s6.mjs`) 390×844 ve 844×390'da tamamen geçti.
-  Kapsadığı adımlar:
-  - Dokunuşla ses açılıyor.
-  - A kornaya basınca B duyuyor (12 m), 80 m'de duymuyor.
-  - Spam sınırı çalışıyor: art arda 3 basış → `[true,false,false]`.
-  - Ses ayarı localStorage'a yazılıyor.
-  - Garaj: renk, neon, jant, spoiler ve plaka seçimi; kaydet → B, A'nın yeni tasarımını canlı görüyor.
-  - Küfürlü plaka reddediliyor.
-  - Sahte mikrofonla kayıt, "Bunu kullan" → B, A'nın 2,38 sn'lik kaydını çalıyor.
-- Sunucu kuralları testi (`sec6.mjs`) 23/23 geçti. Kapsadığı kurallar:
-  - Tasarım doğrulaması, plaka uzunluğu, HTML ve küfür, doğrudan insert reddi.
-  - Bucket: başka klasör, 200 KB üstü ve yanlış tür reddediliyor.
-  - `horn_save`: olmayan dosya, uzun süre ve başkasının yolu reddediliyor.
-- Supabase güvenlik raporu: değişmedi; yalnız bilinen 4 INFO (private tablolar) ve sızdırılmış şifre WARN'ı (Pro özelliği) var.
-  Performans: 2 kullanılmayan index INFO.
-- Test üyeleri **silindi**: "Test Bir", "Test İki", davet satırları, kornalar klasöründeki dosya.
-  Veritabanında tek üye `mustafa` var; car_designs/horns/kornalar boş.
+- Aşama 1–6 + Nova Edge tasarımı canlıda: https://neon-sahil-eight.vercel.app
+  - Son kod deploy'u `dpl_FWnVX3spbsLor9PhdqVytvmJo1bo` READY (commit `e8a8c6e`, N4). README/handoff commit'i ayrıca deploy olur.
+- Nova Edge dört parça, her biri ayrı commit + deploy: N1 `6b73781`, N2 `089d60a`, N3 `3d2a1c1`, N4 `e8a8c6e`.
+- Kullanıcı kararları (değiştirme, sorulmadan):
+  - Vurgu = neon pembe `#ff3cac`; **pembe kuralı**: ekranda en fazla bir pembe şey (ana buton). Diğer butonlar `.btn-cyan` (beyaz çizgi) ya da `.btn-ghost` (altı çizili).
+  - Parıltı sadece başlıklarda ve ana butonda. Şehir üstündeki yazılar düz zemin kutusunda.
+  - Menü/başlık/buton emojileri kalktı (→ ◉ ✕ ▶ ↩ kullan). Şehirdeki işaret emojileri, çağrı cihazı ve PUSH_TEXTS emojileri kalıyor.
+  - Pedallar ve joystick yuvarlak; diğer her şey köşeli.
+  - Monoton sadece şehir adı; VT323 sadece çağrı cihazı ekranı; Righteous/Chakra Petch sadece 3D tuval (tabela, billboard, plaka, harita).
+- Testler (geliştirme ortamı, swiftshader):
+  - 390×844 ve 844×390, gece (`?saat=21`) ve gündüz (`?saat=12`): HUD, menü, yarış, aranıyor, görev, bildirim, radyo, garaj, kamera, profil, ses, giriş, hata ekranı. Konsol hatası yok.
+  - Asteroid: sayaç artıyor, yenilemede korunuyor (`ns_asteroid`), giriş kartıyla çakışmıyor.
+  - Hata ekranı: giriş sonrası REST istekleri kesilince çıkıyor, "tekrar dene →" var.
+- Canlı duman testi geçti: fontlar (Monoton, Cormorant, Inter, JetBrains) yükleniyor, giriş asteroidi çalışıyor, HUD'da eski çağrı cihazı butonu yok, menüde asteroid var, Yarışlar panelinde pembe buton sayısı doğru, konsol hatası yok.
+- Supabase güvenlik raporu değişmedi: bilinen 4 INFO (private tablolar, bilerek politikasız) + sızdırılmış şifre WARN'ı (Pro özelliği). DB değişikliği yok.
+- Test üyesi "Test Bir" ve davet satırı **silindi**. Tek üye `mustafa`. `private.invites`'ta kalan 2 satır önceden vardı, dokunulmadı.
+- Geliştirme sunucusu kapatıldı.
 - Kullanıcının elle yapacakları hâlâ açık:
   - Telefonda bildirimleri yeniden açmak.
   - GitHub reposunu private yapmak.
-  - Aşama 6'yı gerçek telefonda denemek (özellikle iPhone mikrofon ve ses).
+  - Aşama 6'yı ve yeni tasarımı gerçek telefonda denemek.
 
 ## 03 İLGİLİ DOSYALAR
-- Yol haritası: `docs/yol-haritasi.md` (kaynak bu). Kullanım rehberi: `README.md` ("Ses, garaj ve kişisel korna — Aşama 6").
-- Claude izinleri: `.claude/settings.json` (Supabase MCP öneki bu oturumda `mcp__Supabase__`).
-- Aşama 6:
-  - DB: `supabase/migrations/20261219100000_asama6_garaj_korna.sql`
-    - `car_designs`, `horns`, bucket `kornalar`.
-    - `private.garage_save`, `horn_save`, `horn_delete` ve public sarmalayıcıları.
-  - Ses: `src/audio/core.js` (bağlam, kilit açma, ayarlar `ns_audio`, arka planda durdurma)
-    - `src/audio/city-sounds.js`: motor, lastik, çarpma, neon, dalga, `setRain()` (Aşama 10 için hazır).
-    - `src/audio/horns.js`: 5 hazır korna.
-    - `src/audio/horn-bank.js`: önceden yükleme, Cache Storage `ns-horns-v1`, çözülemezse hazır kornaya düşer.
-    - `src/audio/recorder.js`: MediaRecorder.
-  - Garaj:
-    - `src/config/garage.js`: listeler SQL ile aynı olmalı.
-    - `src/garage/design.js`, `src/garage/data.js`.
-    - `src/city/car-model.js`: `makeCar(design)`, `applyDesign`, `setShowroom`, `disposeCar`.
-    - `src/ui/panels/garage.js`.
-    - `src/game/camera.js`: `showroom()`.
-  - Şehir: `src/city/index.js` (`designFor`, `syncDesigns`, `hearHorn`, `honk`, `previewDesign`), `src/city/data.js` (`car_designs`, `horns` yükleyicileri).
-  - `src/game/multiplayer.js`: `korna` yayını, `sendHorn`, `retrack`.
-  - Arayüz:
-    - `src/ui/hud.js`: 📯 butonu, Menü → Garaj/Ses.
-    - `src/ui/panels/sound.js`.
-    - `src/styles/city.css`: `.hud-horn`, `.garage`, `.snd-*`.
-  - Metinler: `src/content.js` → `AUDIO_UI`, `GARAGE_UI`, `HORN_UI`, yeni `ERRORS`. Ayar: `src/config/audio.js`.
-- Kullanıcının imza tasarım sistemi: `docs/tasarim/nova-edge/` (README + tokens.css).
-- Test betikleri (repoda değil, scratchpad): `s6.mjs` (2 kullanıcı, DEV), `s6live.mjs` (canlı DOM), `sec6.mjs` (RPC/bucket),
-  `signup2.mjs`, `cleanup6.mjs`. Yeni test kullanıcısı için davet: `private.invites`'a `private.hash_token(token)` ile satır
-  eklenip `davet-kabul` fonksiyonu çağrılır. İş bitince kullanıcı, davet satırı ve storage silinir.
+- Yol haritası: `docs/yol-haritasi.md` (kaynak bu). Kullanım rehberi: `README.md` ("Yeni tasarım (Nova Edge) ve sade ekran", "Ses, garaj ve kişisel korna — Aşama 6").
+- Kullanıcının imza tasarım sistemi: `docs/tasarim/nova-edge/` (README + tokens.css). Asteroid ve "YokEdilenSayfa" bileşenleri oradan uyarlandı.
+- Claude izinleri: `.claude/settings.json` (Supabase MCP öneki `mcp__Supabase__`).
+- Nova Edge:
+  - `src/styles/tokens.css`: tüm tasarım değerleri (`--zemin`, `--murekkep`, `--kul`, `--cizgi`, `--kivilcim`, eğimler, `--firca`). Eski adlar (`--pink`, `--cyan`, `--font-head` …) burada takma ad olarak duruyor.
+  - `src/main.js`: @fontsource importları (Cormorant 500 + italik, Inter 400/500, JetBrains Mono 400) ve `renderError` ("yok edildi" ekranı).
+  - `src/styles/base.css`: `.btn` (pembe, eğik, küçük harf), `.btn-cyan`, `.btn-ghost`, `.card`, `.etiket`, `.firca`.
+  - `src/styles/ui.css`: panel, liste, menü, asteroid ve hata ekranı stilleri.
+  - `src/styles/city.css`: sade HUD, paneller, garaj, fotoğraf modu, açılış ekranı.
+  - `src/styles/race.css`: yarış göstergesi, geri sayım, drift, sonuç ve yarış paneli.
+  - `src/styles/pager.css`: çağrı cihazı (hafif dokunuş: köşeler 4–6 px, marka yazısı mono) ve bildirim paneli.
+  - `src/ui/hud.js`: 6 öğeli HUD, Menü (→ ikonları, okunmamış sayısı, "Kimler şehirde", "Kamera"), kamera sayfası.
+  - `src/ui/sheet.js`: `openSheet` baştaki emojiyi siler.
+  - `src/ui/asteroid.js`: `asteroidEgg({ className })` → `ast-kose` (giriş), `ast-menu` (menü), `ast-damga` (hata ekranı).
+  - Metinler: `src/content.js` → `ASTEROID_UI`, `ERROR_SCREEN` (+ emojisiz `RACE_UI`, `PHOTO_UI`, `NOTIFY`, `AUDIO_UI`, `GARAGE_UI`, `HORN_UI`).
+- Aşama 6 dosyaları: `src/audio/*`, `src/garage/*`, `src/config/audio.js`, `src/config/garage.js`, `src/city/car-model.js`, `src/ui/panels/garage.js`, `src/ui/panels/sound.js`, migration `20261219100000_asama6_garaj_korna.sql`.
+- Test betikleri (repoda değil, scratchpad): `n1city.mjs` (env W, H, PFX, SAAT, PANELS="Etiket:dosya,..."), `n1login.mjs`, `n4.mjs` (asteroid + hata ekranı), `n4live.mjs` (canlı), `s6.mjs`, `sec6.mjs`.
+  Yeni test kullanıcısı için davet: `private.invites`'a `private.hash_token(token)` ile satır eklenip `davet-kabul` çağrılır. İş bitince kullanıcı, davet satırı ve storage silinir.
 
 ## 04 NELER DEĞİŞTİ
-Aşama 6 (commit `afeb5f7` … `2c93ba1` + README/handoff):
-- **DB** `asama6_garaj_korna` uygulandı:
-  - Tasarım ≤2 KB, anahtar listesi sabit, tipler kontrol ediliyor.
-  - Plaka 1–9 karakter, `clean_text` ile süzülüyor.
-  - Kaydedince `profiles.color` = gövde rengi.
-  - Korna yolu `<uid>/<zaman>.(m4a|aac|webm|ogg)`, dosya var olmalı, ≤200 KB, 200–2600 ms.
-  - Realtime yayınına iki tablo eklendi.
-- **Ses:** Web Audio sentezi, ses dosyası yok.
-  - Açılış dokunuşunda `pointerup/touchend/click` ile kilit açılıyor (iOS dokunuşun bitişini ister).
-  - `navigator.audioSession.type='ambient'`: Spotify'la karışır, sessiz anahtarına uyar.
-  - Sekme gizlenince `suspend` oluyor; şehir durursa (tam ekran sohbet) 400 ms sonra sesler kısılıyor.
-  - Parametreler ~20/sn güncelleniyor.
-- **Garaj:** ikinci 3D bağlam yok; şehir donuyor ve kamera `showroom` yörüngesine geçiyor.
-  - `setViewOffset` arabayı panelin dışında kalan alana kaydırıyor.
-  - 30 FPS sınırı ('garaj').
-  - Arabada emissive (gece rengi okunsun: normal 0,16, garajda 0,42; ışık eklemek tüm shader'ları yeniden derletirdi).
-  - Jant/spoiler birleşik geometri olarak (bileşim başına) önbellekte; plaka araba başına canvas dokusu.
-  - Uzak arabalar yeniden kurulmadan `applyDesign` ile güncelleniyor; ayrılan arabanın kaynakları `disposeCar` ile bırakılıyor.
-- **Korna:** gönderende 1,5 sn sınır, alıcıda gönderen başına 1,4 sn.
-  - Yalnız presence'taki göndericiden kabul ediliyor.
-  - Mesafe alıcının gördüğü konumdan hesaplanıyor; ses 40 m'de kısılıyor.
-  - Kayıt sonrası "Bunu kullan" korna seçimini de kalıcı olarak "kendi" yapıyor.
-- `vercel.json` `microphone=(self)`. Yarış hayaletinde plaka yok.
-- Paket boyutu (gzip): index 72,5 KB, city 181,6 KB (+7), hud 31,3 KB (+4).
+Nova Edge (2026-12-21):
+- **N1 Temel:** yeni renk/çizgi/eğim değişkenleri, yerel yazı tipleri, eğik butonlar (basınca +1,5° ve %105, pembe dolgu), fırça çizgili başlıklar, köşesiz kart/panel/girdi. Yatay ekranda giriş kartının üstü kesilmesin diye `.screen` üstten hizalanıyor.
+- **N2 Sade HUD:** ekranda 13 yerine 6 öğe. Çağrı cihazı, kamera ve çevrimiçi listesi menüye taşındı; menü butonunda okunmamış sayısı. Hız göstergesi dururken gizli; 55 km/s üstünde üst köşeler soluklaşıyor. Radyo tek dokunuşluk şerit. Kare mini harita.
+- **N3 Ekranlar:** paneller, sekmeler (alt çizgili mono), çipler, yarış kartları (sol kenarda pist rengi), garaj (kare renk kutuları, Kaydet ana buton), fotoğraf modu, açılış ekranı, bildirim anahtarları köşeli. Başlık ve butonlardan emojiler kalktı. Liste içi butonlar ikincil.
+- **N4:** asteroid easter egg (giriş sağ üst, menüde isim kartı), "Bu bağlantı bir asteroid tarafından *yok edildi.*" hata ekranı, tüm butonlar küçük harf, çağrı cihazına hafif dokunuş. Hareketi azalt açıksa ya da Grafik: Düşük'te asteroid süzülmez.
+- DB değişikliği yok.
 
 ## 05 BAŞARISIZ + NEDENİ
 *Yanlış varsayım: elendi* — aynı hataya tekrar düşmemek için.
@@ -118,14 +85,16 @@ Aşama 6 (commit `afeb5f7` … `2c93ba1` + README/handoff):
 - **"Gece arabanın rengi görünür"** → Lambert + gece ışığında gövde koyu lacivertti; garajda renk seçimi anlamsızdı. Emissive eklendi.
 - **"Testte aynı tasarımı tekrar kaydetmek"** → değişiklik yoksa Kaydet bilerek pasif; test her koşuda farklı renk seçiyor.
 - **"pointerdown iOS'ta sesi açar"** → yanlış; iOS yalnız touchend/click'i kullanıcı izni sayar. Kilit `pointerup/touchend/click/keydown`'da.
+- **"Playwright dönen asteroide normal tıklar"** → yanlış; sürekli dönen öğe hiç "sabit" olmadığı için tıklama bekleyip zaman aşımına düşer. Testte `click({ force: true })`.
+- **"Mobil test bağlamı doğrudan giriş ekranını açar"** → yanlış; dokunmatik cihazda önce kurulum ekranı gelir. Testte `localStorage ns_install_seen=1`.
+- **"Sahte oturum belirteciyle hata ekranı çıkar"** → yanlış; bozuk belirteç oturumsuz sayılıp girişe döner. Hata ekranı için gerçek giriş + `**/rest/v1/**` isteklerini kesmek gerekiyor.
+- **"Buton yazılarını tek tek küçük harfe çevirmek gerekir"** → gerek yok; `.btn { text-transform: lowercase }` ve `<html lang="tr">` ile I/İ doğru küçülür. Metinler content.js'de okunur hâlde kalır.
+- **"Emojiyi sadece content.js'den silmek yeter"** → panel başlıklarının çoğu JS dosyalarında yazılıydı; ayrıca `openSheet` baştaki emojiyi güvenlik ağı olarak siliyor.
+
 
 ## 06 SIRADAKİ ADIM
-1. Kullanıcı Aşama 6'yı telefonda dener (test listesi sohbette).
-   - iPhone'da sorun çıkarsa önce sessiz anahtarı, Ayarlar → Safari → Mikrofon iznine bakılır.
-   - Bir kayıt başka telefonda çözülemiyorsa (iPhone ↔ Android) o kişide hazır korna çalar; bu beklenen davranış.
-2. **Nova Edge tasarımı:** önce plan yaz ve onay bekle. Plan şunları kapsamalı:
-   - Yazı tipleri `@fontsource`'tan yerel olacak (CSP Google'ı engeller).
-   - Turuncu kuralı, radius 0, 1,5 px çizgiler, eğik butonlar.
-   - Renkler Vice City paleti olarak kalacak.
-   - Panellerin, HUD'un ve garajın yeniden giydirilmesi.
-3. Sonra yol haritasında Aşama 7 (planı `docs/yol-haritasi.md`'den al, onay bekle).
+1. Kullanıcı yeni tasarımı ve Aşama 6'yı telefonda dener (test listesi sohbette).
+   - Ekranda bir şey sıkışık ya da okunmuyorsa ekran görüntüsü ister; düzeltme `tokens.css` ya da ilgili CSS'te.
+2. **Aşama 7:** planı `docs/yol-haritasi.md`'den al. Kısa plan (tablolar, RLS, dosyalar, riskler) yaz ve **onay bekle**.
+   - Yeni arayüz parçaları Nova Edge kurallarına uymalı: köşesiz, 1,5 px çizgi, tek pembe ana buton, emojisiz buton/başlık, metinler `content.js`'de.
+3. Aşama sonunda: deploy, advisor, README rehberi, test listesi, bu dosya.
