@@ -2,7 +2,7 @@
 
 > Her iş bitiminde güncellenir. Yeni bir oturum (ya da sohbet özetlendiğinde) önce bu
 > dosyayı, sonra `docs/yol-haritasi.md` ve `README.md`'yi okumalı.
-> Son güncelleme: 2026-12-21 (Aşama 7B bitti: safehouse bahçesi)
+> Son güncelleme: 2026-12-21 (Aşama 7C bitti: iç mekân, beğeniler, Haftanın Evi, kupa rafı)
 
 ## 01 HEDEF
 Arkadaş grubunun 80'ler neon, izometrik 2.5D şehir PWA'sı "Neon Sahil"i yol haritasındaki
@@ -11,7 +11,7 @@ aşamalarla (`docs/yol-haritasi.md`, Aşama 3 → 10) tamamlamak. Her seferinde 
 test listesi → bu dosyayı güncelle.
 
 Sıra: Optimizasyon → Aşama 6 → Nova Edge (hepsi bitti) → **Aşama 7 (plan onaylandı, sürüyor)**:
-7A tasarımcı (bitti) → 7B bahçe (bitti) → **7C iç mekân, kupa rafı, Haftanın Evi (sırada)** → teslim.
+7A tasarımcı (bitti) → 7B bahçe (bitti) → 7C iç mekân, kupa rafı, Haftanın Evi (bitti) → **teslim (sırada)**.
 
 Onaylı Aşama 7 planı (özet, değiştirme):
 - 7B bahçe: ön bahçe yola kadar (~20×22 m, ev en çok 10×8), ızgara, sürükle-bırak; palmiye, havuz (dalgalı su),
@@ -26,9 +26,19 @@ Onaylı Aşama 7 planı (özet, değiştirme):
 - Sonda: 390×844 / 844×390 iki kullanıcılı test, advisor, README "Safehouse tasarımcısı", handoff, test listesi, test üyelerini sil.
 
 ## 02 ŞU ANKİ DURUM
-- Aşama 1–6 + Nova Edge + **Aşama 7A + 7B** canlıda: https://neon-sahil-eight.vercel.app
+- Aşama 1–6 + Nova Edge + **Aşama 7A + 7B + 7C** canlıda: https://neon-sahil-eight.vercel.app
+  - 7C commit `7d11a57`, deploy `dpl_Gxco3KRFFqZTUJEPQEF9bUjvfKcb`. `push-gonder` v4 deploy edildi (verify_jwt false, "ev" olayı).
   - 7A commit `4a3331d`, deploy `dpl_44k6XzhrvGteoxTDxJUAiJQHyQk7` READY.
   - 7B commit `30d5241`, deploy `dpl_GfceLUnDepfmhf56CiTGS11ci65r` READY; canlıda bahçe akışı (s7blive.mjs) geçti.
+- 7C migration'ları uygulandı: `asama7c_ic_mekan_haftanin_evi` (`20261223100000_…sql`) ve `asama7c_canli` (`20261223110000_…sql`, house_of_week realtime yayınında).
+  - `private.safehouse_interior(ic, photo_paths)`: oda 8×6, zemin eşyası (kanepe 3×1, arcade/tv/bitki 1×1, kaset 2×1, halı 3×2 ayrı katman),
+    duvar eşyası (neon uzunluk 3 en çok 2; foto uzunluk 2 en çok 6, photo_paths'te olmalı); r=0 arka duvar (z=0), r=1 sol duvar (x=0). En çok 20. Geçersizse `ic_gecersiz`.
+  - `house_likes` (PK hafta+ev sahibi+beğenen, kendine yok), `house_like_status(owner)`, `house_like(owner, on)` (hatalar: yetkisiz, safehouse_yok, kendi_evin).
+  - `house_of_week` + `private.house_of_week_pick()` (zaten / begeni_yok / secildi) + cron `haftanin-evi` `0 9 * * 1`. Sohbete `haftanin_evi` sistem mesajı (push_on_message bunu atlar), herkese push olayı `ev` (`tur: sen|herkes`).
+  - `house_trophies(member)` → `{yaris, drift, ev}`. `push_toggle_events` 'ev' içeriyor.
+  - Testler: `sec7c.mjs` 35/35 (iç mekân doğrulama 19, beğeni/RLS/anon/kupa/pick çağrılamaz 16). Son satırları Test Bir'in odasını 8 eşyalık bilinen hâle döndürür → `s7c.mjs`'den önce çalıştır.
+    `house_of_week_pick` geri alınan DO bloğunda denendi (beğeni yok → begeni_yok; eşitlik → önce ulaşan; ikinci çağrı → zaten). Canlı tabloda deneme taç satırı silindi.
+  - UI: `s7c.mjs` 390×844 iki kullanıcı, `s7c2.mjs` 844×390, `s7crown.mjs` (taç + ışın; `LOW=1` ile Düşük'te ışın ve oda lambaları kapalı) geçti. Konsol hatası yok.
 - 7B migration `asama7b_safehouse_bahce` uygulandı (`supabase/migrations/20261222100000_asama7b_safehouse_bahce.sql`):
   - `private.safehouse_garden(bahce, stil, photo_paths)` → normalize liste ya da null. `safehouse_save` bunu çağırır, null ise `bahce_gecersiz`.
   - Izgara: x ∈ [-10,10), z ∈ [-4,16) (yerel, +z yola doğru), obje köşeden; r 0..3. Ev bloğu: x ∈ (-w/2-1, w/2+1,5), z < d/2+2.
@@ -74,11 +84,25 @@ Onaylı Aşama 7 planı (özet, değiştirme):
 - Aşama 7B dosyaları: `GARDEN_ITEMS` + `GARDEN` (config/safehouse.js), `footprint/houseBlock/fits/cleanGarden/findSpot` (safehouse/design.js),
   `src/city/garden-model.js` (tür başına InstancedMesh, su katmanı, poster mesh + signed URL dokusu), safehouses.js bahçeyi `gardens.setPlot` ile besler
   (ev anahtarında bahçe yok → bahçe değişince ev yeniden kurulmaz), tasarımcıda `renderGarden()` (harita, sürükle, oklar, ekle, poster fotoğraf seçici). CSS: `city.css` "Safehouse tasarımcısı". Metinler: `SAFEHOUSE_UI`.
+- Aşama 7C dosyaları: `ROOM_ITEMS` + `ROOM` (config/safehouse.js), `roomItem/roomFootprint/roomFits/cleanRoom/roomSpot` (safehouse/design.js),
+  `src/city/interior.js` (ayrı sahne + kamera; `engine.setView` ile çizilir, `limitFps('ic',30)`; kupa rafı, neon yazı, foto dokuları),
+  `src/ui/panels/interior-view.js` (ziyaret: beğen, taç kutusu, kupalar), editörde "İç mekân" sekmesi (`renderRoom()`), `engine.js` `setView`, `gestures.js` `override`,
+  `city/data.js` `houseOfWeek` + `crownedMember()`, `safehouses.js` taç + altın ışın (`setCrown`), `pager/format.js` `haftanin_evi` mesajı.
+  Metinler: `SAFEHOUSE_UI.room`, `INTERIOR_UI`, `HOUSE_WEEK_LINES`, `PUSH_TEXTS.ev`, `NOTIFY.events.ev`, `ERRORS.ic_gecersiz/kendi_evin`.
 - Aşama 6 dosyaları: `src/audio/*`, `src/garage/*`, `src/config/audio.js`, `src/config/garage.js`, `src/city/car-model.js`, `src/ui/panels/garage.js`, `src/ui/panels/sound.js`, migration `20261219100000_asama6_garaj_korna.sql`.
 - Test betikleri (repoda değil, scratchpad): `s7a.mjs` (env W, H, SAAT, PFX, ONE=1 tek kullanıcı, BASE), `s7low.mjs` (Grafik Düşük), `sec7.mjs`, `signup7.mjs`, `n1city.mjs` (env W, H, PFX, SAAT, PANELS="Etiket:dosya,..."), `n1login.mjs`, `n4.mjs` (asteroid + hata ekranı), `n4live.mjs` (canlı), `s6.mjs`, `sec6.mjs`.
   Yeni test kullanıcısı için davet: `private.invites`'a `private.hash_token(token)` ile satır eklenip `davet-kabul` çağrılır. İş bitince kullanıcı, davet satırı ve storage silinir.
 
 ## 04 NELER DEĞİŞTİ
+Aşama 7C (2026-12-21):
+- Safehouse'un içi: şehir durur, aynı WebGL'de ayrı oda sahnesi. Kanepe, arcade, tüplü TV, kaset rafı, bitki, halı, duvara neon yazı (tabela metni) ve kendi fotoğrafların. En çok 20 eşya.
+- Tasarımcıda "İç mekân" sekmesi: üstten harita, arka duvar / yan duvar şeritleri, sürükle, oklar, döndür, "Duvarı değiştir", kaldır.
+- Başkasının evinde "içeri gir →": odayı parmakla döndür, iki parmakla yakınlaş, "beğen" (haftada ev başına 1, geri alınabilir, kendi evine yok).
+- Haftanın Evi: Pazartesi 12:00 en çok beğeni alan ev (en az 1; eşitlikte o sayıya önce ulaşan). Sohbete sistem mesajı, herkese bildirim (kazanana ayrı metin), ev bir hafta taç + altın ışık alır.
+- Kupa rafı (odanın arka duvarı): yarış zaferleri, haftalık drift rekorları, Haftanın Evi sayısı.
+- Grafik Düşük: odada nokta ışık yok (daha parlak ortam ışığı), neon titremez, taç ışını kapalı.
+- Bildirim ayarlarına "Haftanın Evi" anahtarı eklendi (kullanıcı telefonda açmalı).
+
 Aşama 7B (2026-12-21):
 - Bahçe: evin önünden yola kadar 20×20 m ızgara. Palmiye, havuz (dalgalı su), flamingo, şezlong, çit, posta kutusu,
   park yeri, bayrak, kendi safehouse fotoğrafından dev poster. En çok 24 obje.
@@ -132,15 +156,16 @@ Nova Edge (2026-12-21, özet): yeni renk/yazı/eğik butonlar, 6 öğeli sade HU
 - **"UI testleri art arda koşabilir"** → bahçe testleri önceki koşunun kaydettiği hâle bağlı (obje sayısı, havuzun yeri). Her UI testinden önce `sec7b.mjs` ile sıfırla.
 - **"Aynı uyarıyı her basışta göstermek"** → 12 kez ok basınca 9 uyarı üst üste yığıldı; aynı uyarı 2,5 sn içinde tekrar çıkmıyor.
 - **"Emojiyi sadece content.js'den silmek yeter"** → panel başlıklarının çoğu JS dosyalarında yazılıydı; ayrıca `openSheet` baştaki emojiyi güvenlik ağı olarak siliyor.
-
+- **"Ziyaretçi paneli için ayrı sabit konumlu CSS yazmak"** → headless ekran görüntüsünde odanın üst kısmı zemin rengiyle örtülü çıktı (kare doğruydu, örten öğe yoktu). Panel editörün `.garage` iskeletine (gr-head/gr-body/gr-foot) geçirilince düzeldi. Yeni paneller bu iskeleti kullansın.
+- **"`public.push_outbox`"** → yok; tablo `private.push_outbox`.
+- **"Yan etkili fonksiyonu execute_sql'de denemek"** → kalıcı yazar. `DO` bloğunda çalıştırıp sonunda `raise exception 'SONUC …'` ile her şeyi geri al; sonuç hata metninde gelir.
+- **"Beğeni testi temiz başlar"** → `sec7c` bir beğeni bırakabiliyor; buton "beğeniyi geri al" olabilir. Test `.iu-like .btn`'i duruma bakmadan değiştiriyor.
 
 ## 06 SIRADAKİ ADIM
-1. **7C** (onaylı plan, 01'de):
-   - Migration: `safehouse_save`'i değiştirip `ic` dizisini doğrula (en çok 20 eşya; kanepe, arcade, tüplü TV, kaset rafı,
-     neon yazı, halı, bitki, duvar fotoğrafı (photo_paths'ten)). `house_likes` tablosu (hafta, ev, beğenen; kendine yok;
-     haftada ev başına 1) + `house_like`/`house_unlike` RPC. `house_of_week` tablosu + pg_cron Pazartesi 09:00 UTC
-     (12:00 TR): en az 1 beğeni, eşitlikte o sayıya önce ulaşan; sohbete sistem mesajı + push_outbox. RLS her tabloda.
-   - İstemci: iç mekân (aynı WebGL, ayrı sahne, şehir durur), kupa rafı (yarış zaferi, haftalık drift rekoru, Haftanın Evi),
-     beğen düğmesi safehouse panelinde, kazanan eve bir hafta taç/ışık. Düşük grafikte iç mekânda ışık efekti yok.
-   - Yeni push metni → `npm run push-metinleri` + `push-gonder` fonksiyonunu yeniden deploy.
-2. Aşama 7 teslimi: advisor, README "Safehouse tasarımcısı", test listesi, test üyelerini + deneme fotoğrafını sil, dev sunucuyu kapat.
+1. **Aşama 7 teslimi** (#19):
+   - Security advisor (7C sonunda temizdi: sadece bilinen INFO'lar + ücretli plan gerektiren sızmış şifre koruması).
+   - README'ye "Safehouse tasarımcısı" bölümü (7A dış görünüş, 7B bahçe, 7C iç mekân, beğeni, Haftanın Evi, kupa rafı).
+   - Kullanıcıya test listesi + elle yapacakları (telefonda bildirimleri yeniden aç + "Haftanın Evi" anahtarı, GitHub reposunu private yap, telefonda dene).
+   - Test üyelerini sil: Test Bir / Test Iki (davet satırları, auth.users, Test Bir'in storage fotoğrafı `safehouse/<uid>/…jpg`; beğeniler cascade ile gider).
+   - Geliştirme sunucusunu kapat (`pkill -f "vite --port 5173"`), handoff'u güncelle.
+2. Sonra yol haritasında Aşama 8 (aura ile `unlock` açma) — önce plan yaz, onay bekle.
