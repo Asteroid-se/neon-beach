@@ -2,7 +2,7 @@
 
 > Her iş bitiminde güncellenir. Yeni bir oturum (ya da sohbet özetlendiğinde) önce bu
 > dosyayı, sonra `docs/yol-haritasi.md` ve `README.md`'yi okumalı.
-> Son güncelleme: 2026-12-21 (Aşama 7 teslim edildi: README, temizlik, advisor)
+> Son güncelleme: 2026-12-22 (Aşama 8A bitti: aura defteri, kazanma, sıralama)
 
 ## 01 HEDEF
 Arkadaş grubunun 80'ler neon, izometrik 2.5D şehir PWA'sı "Neon Sahil"i yol haritasındaki
@@ -10,7 +10,7 @@ aşamalarla (`docs/yol-haritasi.md`, Aşama 3 → 10) tamamlamak. Her seferinde 
 önce plan → kullanıcı onayı → kod → deploy → security advisor temiz → README rehberi →
 test listesi → bu dosyayı güncelle.
 
-Sıra: Optimizasyon → Aşama 6 → Nova Edge → Aşama 7 (hepsi bitti) → **Aşama 8 (plan onaylandı 2026-12-22, 8A sürüyor)**. Aşama 7 sırası:
+Sıra: Optimizasyon → Aşama 6 → Nova Edge → Aşama 7 (hepsi bitti) → **Aşama 8 (plan onaylandı 2026-12-22; 8A bitti, sırada 8B)**. Aşama 7 sırası:
 7A tasarımcı (bitti) → 7B bahçe (bitti) → 7C iç mekân, kupa rafı, Haftanın Evi (bitti) → teslim (bitti).
 
 Onaylı Aşama 7 planı (özet, değiştirme):
@@ -46,6 +46,18 @@ Onaylı Aşama 8 planı (özet, değiştirme). Sıra 8A → 8B → 8C → teslim
 - Risk notları: hile tamamen engellenemez (konum telefondan), yük kovalamaca başına son konum, 3 m toleransı testte ayarlanır.
 
 ## 02 ŞU ANKİ DURUM
+- **Aşama 8A canlıda** (commit `1a585c4`). Migration `asama8a_aura` (`supabase/migrations/20261224100000_asama8a_aura.sql`):
+  - `private.aura_rates` (sebep → miktar), `public.aura_events` (select üyelere; insert/update/delete kimseye yok), `public.aura_balances` görünümü (security_invoker).
+  - `private.aura_award(üye, sebep, ref, hafta)` → miktar ya da 0 (çift yazmaz). `private.race_awards(yarış)` race_tick'ten çağrılır.
+  - `private.drift_week_award(hafta)` (rank()=1, eşitlikte hepsi), `private.monday_tick()` = house_of_week_pick + drift ödülü.
+    Cron `haftanin-evi` silindi, yerine **`pazartesi` `0 9 * * 1`** (`select private.monday_tick()`). house_of_week_pick kazanana `haftanin_evi` yazar.
+  - Geriye dönük çalıştı: mustafa'ya geçen haftanın drift birinciliği için 200 aura (week_start 2026-12-21). Bitmiş yarış yoktu.
+  - aura_events realtime yayınında. Haftalık sıralama = bu hafta kazanılan (amount > 0, week_start = bu hafta). Ödüller kazanıldıkları haftaya değil, verildikleri pazartesiye yazılır (drift/ev: hafta+7).
+  - Testler: `sec8a.mjs` 13/13 (anon okuyamaz, üye yazamaz/değiştiremez/silemez, private fonksiyonlar PGRST202). Geri alınan DO bloğu:
+    yarış t1=350 t2=50, tekrar çağrı çift yazmadı, pazartesi ev 250 + drift 200, ikinci çağrı "zaten"/0.
+  - UI: `s8a.mjs` (390×844 canlı: SQL ile aura eklenince "+300 aura" bildirimi, tablo ve geçmiş anında güncellendi, HUD tacı), yatay 844×390 (`SKIPLIVE=1 BAL=… W=844 H=390`). Konsol hatası yok.
+- **Test üyeleri yeniden oluşturuldu** (Aşama 8 sonunda silinecek): Test Bir / Test Iki, davetler `tok16`/`tok17` (scratchpad, `inv8.sql`, `signup7.mjs`). Şifre `passD`.
+- Geliştirme sunucusu açık (`pkill -f "vite --port 5173"`).
 - Aşama 1–6 + Nova Edge + **Aşama 7A + 7B + 7C** canlıda: https://neon-sahil-eight.vercel.app
   - 7C commit `7d11a57`, deploy `dpl_Gxco3KRFFqZTUJEPQEF9bUjvfKcb`. `push-gonder` v4 deploy edildi (verify_jwt false, "ev" olayı).
   - 7A commit `4a3331d`, deploy `dpl_44k6XzhrvGteoxTDxJUAiJQHyQk7` READY.
@@ -108,6 +120,9 @@ Onaylı Aşama 8 planı (özet, değiştirme). Sıra 8A → 8B → 8C → teslim
 - Aşama 7B dosyaları: `GARDEN_ITEMS` + `GARDEN` (config/safehouse.js), `footprint/houseBlock/fits/cleanGarden/findSpot` (safehouse/design.js),
   `src/city/garden-model.js` (tür başına InstancedMesh, su katmanı, poster mesh + signed URL dokusu), safehouses.js bahçeyi `gardens.setPlot` ile besler
   (ev anahtarında bahçe yok → bahçe değişince ev yeniden kurulmaz), tasarımcıda `renderGarden()` (harita, sürükle, oklar, ekle, poster fotoğraf seçici). CSS: `city.css` "Safehouse tasarımcısı". Metinler: `SAFEHOUSE_UI`.
+- Aşama 8A dosyaları: `src/config/economy.js` (AURA_RATES, AURA_SHOWN, AURA), `src/city/data.js` (`aura_events` yükleyici → `city.aura` aura_balances'tan; `onAuraRow`, `auraOf`, `auraBoard`, `auraLeader`),
+  `src/ui/panels/aura.js` (`openAura`, `reasonText`), `hud.js` (menüde "Aura" + bakiye, `.hud-crown`, "+N aura" bildirimi), `city/index.js` (`syncLeader`, uzak araba etiketinde ♛).
+  Metinler: `AURA_UI` (reasons, gained, emptyHistory, emptyWeek). Drift birimi `DRIFT_UI.unit = 'puan'`. CSS: city.css "Aura (Aşama 8)".
 - Aşama 7C dosyaları: `ROOM_ITEMS` + `ROOM` (config/safehouse.js), `roomItem/roomFootprint/roomFits/cleanRoom/roomSpot` (safehouse/design.js),
   `src/city/interior.js` (ayrı sahne + kamera; `engine.setView` ile çizilir, `limitFps('ic',30)`; kupa rafı, neon yazı, foto dokuları),
   `src/ui/panels/interior-view.js` (ziyaret: beğen, taç kutusu, kupalar), editörde "İç mekân" sekmesi (`renderRoom()`), `engine.js` `setView`, `gestures.js` `override`,
@@ -118,6 +133,13 @@ Onaylı Aşama 8 planı (özet, değiştirme). Sıra 8A → 8B → 8C → teslim
   Yeni test kullanıcısı için davet: `private.invites`'a `private.hash_token(token)` ile satır eklenip `davet-kabul` çağrılır. İş bitince kullanıcı, davet satırı ve storage silinir.
 
 ## 04 NELER DEĞİŞTİ
+Aşama 8A (2026-12-22):
+- Aura artık gerçek bir para birimi: bahisli yarış birinciliği 300, katılım 50, haftanın drift birincisi 200, Haftanın Evi 250.
+  Ödülleri sadece sunucu yazar; aynı ödül iki kez yazılamaz. Geçmiş başarılar için tek seferlik aura verildi.
+- Menüde "Aura" sayfası: bakiye, bu haftanın sıralaması (kazanılana göre), son 20 hareket, nasıl kazanılır.
+- Aura gelince "+300 aura: Bahisli yarış birinciliği…" bildirimi. Haftanın birincisinin HUD'unda ve araba etiketinde ♛.
+- Drift sayacı artık "puan" diyor (eskiden "aura").
+
 Aşama 7C (2026-12-21):
 - Safehouse'un içi: şehir durur, aynı WebGL'de ayrı oda sahnesi. Kanepe, arcade, tüplü TV, kaset rafı, bitki, halı, duvara neon yazı (tabela metni) ve kendi fotoğrafların. En çok 20 eşya.
 - Tasarımcıda "İç mekân" sekmesi: üstten harita, arka duvar / yan duvar şeritleri, sürükle, oklar, döndür, "Duvarı değiştir", kaldır.
@@ -186,6 +208,9 @@ Nova Edge (2026-12-21, özet): yeni renk/yazı/eğik butonlar, 6 öğeli sade HU
 - **"Beğeni testi temiz başlar"** → `sec7c` bir beğeni bırakabiliyor; buton "beğeniyi geri al" olabilir. Test `.iu-like .btn`'i duruma bakmadan değiştiriyor.
 
 ## 06 SIRADAKİ ADIM
+0. **8B harcama** (onaylı plan, 01'de): `private.shop_items`, `unlocks`, safehouse_save + garaj kaydında kilit kontrolü (kullanılanları bedava aç),
+   billboard öne çıkma, sokak adı (map.js `ROADS` 9 yol, indeks ile), 24 saatlik tabela + push (yeni olay), tasarımcı/garajda "kilitli · N aura" görünümü.
+   Harcama satırları `aura_events`'e eksi miktar (sebep `harcama_*` gibi, ref benzersiz). Bakiye kontrolü kilitli satırda (`for update` ile yarış durumunu önle).
 1. Kullanıcının elle yapacakları (açık): telefonda bildirimleri yeniden açıp "Haftanın Evi" anahtarını kontrol etmek,
    GitHub reposunu private yapmak, Aşama 6–7'yi telefonda denemek (test listesi sohbette verildi).
 2. **Aşama 8** (`docs/yol-haritasi.md`): aura ile `unlock` alanlarını açma. Önce kısa plan (tablolar, RLS, dosyalar, riskler) yaz, onay bekle.
