@@ -10,7 +10,7 @@ aşamalarla (`docs/yol-haritasi.md`, Aşama 3 → 10) tamamlamak. Her seferinde 
 önce plan → kullanıcı onayı → kod → deploy → security advisor temiz → README rehberi →
 test listesi → bu dosyayı güncelle.
 
-Sıra: Optimizasyon → Aşama 6 → Nova Edge → **Aşama 7 (hepsi bitti)** → sırada Aşama 8 (plan yazılmadı):
+Sıra: Optimizasyon → Aşama 6 → Nova Edge → Aşama 7 (hepsi bitti) → **Aşama 8 (plan onaylandı 2026-12-22, 8A sürüyor)**. Aşama 7 sırası:
 7A tasarımcı (bitti) → 7B bahçe (bitti) → 7C iç mekân, kupa rafı, Haftanın Evi (bitti) → teslim (bitti).
 
 Onaylı Aşama 7 planı (özet, değiştirme):
@@ -24,6 +24,26 @@ Onaylı Aşama 7 planı (özet, değiştirme):
   sohbete sistem mesajı + push; ev bir hafta taç/ışık alır. Yeni push metni → `npm run push-metinleri` + fonksiyon deploy.
 - Her parçada `unlock: null` (Aşama 8'de aura ile açılacak). Nova Edge kuralları geçerli. Düşük grafikte iç mekânda ışık efekti yok.
 - Sonda: 390×844 / 844×390 iki kullanıcılı test, advisor, README "Safehouse tasarımcısı", handoff, test listesi, test üyelerini sil.
+
+Onaylı Aşama 8 planı (özet, değiştirme). Sıra 8A → 8B → 8C → teslim, her parça ayrı deploy:
+- **8A defter:** `aura_events` (üye, miktar ±, sebep, referans, zaman; `unique(sebep, referans, üye)`; üyeler okur, sadece private fonksiyonlar yazar),
+  `aura_balances` görünümü (`security_invoker`, toplam + bu hafta kazanılan). Kazanma (`src/config/economy.js` + sunucuda aynı):
+  yarış birinciliği 300, katılım (≥1 geçerli tur) 50 (yarış bitince, yaris-tick), haftanın drift birincisi 200 (Pazartesi 12:00),
+  Haftanın Evi 250 (house_of_week_pick), kovalamaca yakalama 150 / kaçma 200 (8C), kaset (Aşama 9, sebep adı ayrılır).
+  Haftalık sıralama = bu hafta kazanılan. Menüde "Aura" sayfası (bakiye, haftalık tablo, son 20 hareket). HUD'a buton yok:
+  haftanın birincisiysen bölge adının yanında ♛, şehirde birincinin etiketinde taç.
+  Kararlar: drift sayacı "aura" değil **"puan"** olur; geçmiş başarılara **tek seferlik geriye dönük aura**; görev aurası **Aşama 10'a ertelendi**.
+- **8B harcama:** `private.shop_items` (asıl fiyat; economy.js kopya, test eşitliği kontrol eder), `unlocks(üye, parça)`;
+  safehouse_save + garaj kaydı kilitli parçayı sunucuda reddeder. Kilitliler: penthouse stili, heli çatı, cam cephe, gökkuşağı neon,
+  havuz, dev poster, atari makinesi, neon yazı, GT spoiler, tel jant, disko + vapur(gemi) kornası. Şu an kullanılanlar bedava açılır.
+  Billboard öne çıkma 400 (1 hafta, aynı anda en çok 2). Sokağa ad 800 (9 yoldan biri, 1 hafta, ≤24 harf, küfür filtresi, dolu alınmaz,
+  harita + minimap). Başkasının tabelası 300 (24 saat, 16 harf, küfür filtresi, aynı eve haftada 1, evde aynı anda tek, sahibine push, yönetici kaldırır).
+- **8C kovalamaca:** 3+ yıldızlı üye şehre girince `chase_start` (sunucu yıldız sayar, kişi başı 2 saatte 1), push (ayrı anahtar).
+  `chase_ping(x,z)` ~3/sn sadece kovalamacada; hız kontrolü (ışınlanma yakalama hakkını sıfırlar), kovalayıcı ≥15 sn kovalamış olmalı.
+  Yakalama: sunucu kaçağın konumunu hızla ileri hesaplar, 1 sn boyunca 3 m (+~1,5 m tolerans) → bu haftanın suçları "cezası çekildi",
+  yakalayana 150, sohbete sistem mesajı. Kaçma: 10 dk + en az 60 sn kovalanmış → 200. Kaçak 20 sn ping göndermezse ödülsüz biter.
+  Ekran kenarı kırmızı-mavi ışık, siren (Web Audio), tepe lambası, geri sayım, minimapte kaçak; Düşük'te sabit çerçeve.
+- Risk notları: hile tamamen engellenemez (konum telefondan), yük kovalamaca başına son konum, 3 m toleransı testte ayarlanır.
 
 ## 02 ŞU ANKİ DURUM
 - Aşama 1–6 + Nova Edge + **Aşama 7A + 7B + 7C** canlıda: https://neon-sahil-eight.vercel.app
