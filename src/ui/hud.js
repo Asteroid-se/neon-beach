@@ -17,7 +17,7 @@ import { openMap } from './panels/map.js';
 import { openGraphics } from './panels/graphics.js';
 import { openSound } from './panels/sound.js';
 import { openGarage } from './panels/garage.js';
-import { REGIONS, PAGER, CAMERA_UI, HORN_UI, GARAGE_UI } from '../content.js';
+import { REGIONS, PAGER, CAMERA_UI, HORN_UI, GARAGE_UI, AURA_UI } from '../content.js';
 import { openPhotoMode, isPhotoMode } from './photo.js';
 import { openPager, onPagerState, isPagerOpen, isPagerFullscreen, pagerThread } from './pager/pager.js';
 import { startChat, onChat, totalUnread } from '../chat/data.js';
@@ -29,6 +29,8 @@ import { openRaces, driveTrack } from './panels/races.js';
 import { createRaceHud } from './race-hud.js';
 import { perfEnabled, createPerfMeter } from './perf-meter.js';
 import { asteroidEgg } from './asteroid.js';
+import { openAura, reasonText } from './panels/aura.js';
+import { onCityData, onAuraRow, auraOf, auraLeader } from '../city/data.js';
 
 const PANEL_FPS = 20;
 
@@ -36,6 +38,8 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   // Sade HUD: ekranda sadece sürerken gerekenler. Çağrı cihazı, kamera, "kimler şehirde" menüde.
   const regionEl = el('span', { class: 'region-name', text: '' });
   const clockEl = el('span', { class: 'hud-clock' });
+  // haftanın aura birincisiysen bölge adının yanında küçük taç (yeni buton yok)
+  const crownEl = el('span', { class: 'hud-crown', text: '♛', hidden: true, attrs: { title: AURA_UI.leader, 'aria-label': AURA_UI.leader } });
   const radio = radioTicker({ onOpen: () => openRadio() });
   const menuDot = el('span', { class: 'hud-dot', hidden: true }); // okunmamış mesaj
   const menuBtn = el('button', { class: 'icon-btn hud-menu', type: 'button', attrs: { 'aria-label': 'Menü' } }, el('span', { class: 'hud-menu-ico', attrs: { 'aria-hidden': 'true' } }), menuDot);
@@ -59,7 +63,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
 
   const hud = el('div', { class: 'city-hud' },
     el('div', { class: 'hud-left' },
-      el('div', { class: 'hud-line' }, regionEl, el('span', { class: 'hud-sep', text: '·' }), clockEl),
+      el('div', { class: 'hud-line' }, crownEl, regionEl, el('span', { class: 'hud-sep', text: '·' }), clockEl),
       radio.root,
     ),
     el('div', { class: 'hud-right' }, menuBtn, mapWrap, navChip),
@@ -83,6 +87,16 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
     regionEl.classList.add('flash');
     clearTimeout(regionTimer);
   });
+  // ---- aura ----
+  const paintCrown = () => { crownEl.hidden = auraLeader() !== state.user.id; };
+  paintCrown();
+  const offAura = onCityData((kind) => { if (kind === 'aura' || kind === 'all' || kind === 'members') paintCrown(); });
+  const offAuraRow = onAuraRow((row) => {
+    if (row.member_id !== state.user.id || row.amount <= 0) return;
+    const tpl = AURA_UI.gained[Math.floor(Math.random() * AURA_UI.gained.length)];
+    toast(tpl.replace('{miktar}', row.amount.toLocaleString('tr-TR')).replace('{sebep}', reasonText(row.reason)), 'ok', 4200);
+  });
+
   let onlineCount = 1;
   const setOnline = (list) => {
     onlineCount = list?.length || 1;
@@ -257,6 +271,7 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
         item('🎥', CAMERA_UI.button, openCameraMenu),
         item('📋', 'Görevler', () => openMissions(cityApi)),
         item('🏁', 'Yarışlar', () => openRaces(cityApi)),
+        item('◆', AURA_UI.menu, openAura, el('span', { class: 'menu-count dim', text: auraOf(state.user.id).balance.toLocaleString('tr-TR') })),
         item('🚨', 'Aranıyor listesi', () => openCrimes()),
         item('🏠', "Safehouse'um", () => openSafehouse(state.user.id, cityApi)),
         item('🔧', GARAGE_UI.menu, () => openGarage(cityApi)),
@@ -284,6 +299,6 @@ export function renderCity(root, cityApi, { onLogout } = {}) {
   }
 
   return {
-    destroy() { clearInterval(clockTimer); offTarget(); offCam(); radio.destroy(); raceHud.destroy(); perf?.destroy(); perf?.root.remove(); hud.remove(); },
+    destroy() { offAura(); offAuraRow(); clearInterval(clockTimer); offTarget(); offCam(); radio.destroy(); raceHud.destroy(); perf?.destroy(); perf?.root.remove(); hud.remove(); },
   };
 }

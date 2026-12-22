@@ -58,8 +58,8 @@ export const DRIFT = {
   comboEvery: 1.6,       // her bu kadar saniye kesintisiz drift = çarpan +1
   maxMult: 5,            // en yüksek çarpan
   crashHit: 7,           // bu şiddette çarpışma zinciri sıfırlar
-  scoreScale: 2.5,       // puan çarpanı (aura = hız × açı × combo × bu)
-  maxRate: 750,          // sunucu: saniyede en fazla aura (40 m/sn × 1.5 × 5 × 2.5)
+  scoreScale: 2.5,       // puan çarpanı (puan = hız × açı × combo × bu)
+  maxRate: 750,          // sunucu: saniyede en fazla drift puanı (40 m/sn × 1.5 × 5 × 2.5)
   maxChainSec: 120,      // tek zincir en fazla bu kadar sürebilir
 };
 

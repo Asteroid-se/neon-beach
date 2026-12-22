@@ -188,13 +188,13 @@ export function openRaces(cityApi, { tab = 'pistler', track = null } = {}) {
     const mine = rows.find((r) => r.member_id === state.user.id);
     mount(content,
       el('p', { class: 'small muted', text: RACE_UI.driftHow }),
-      el('div', { class: 'small rc-pb', text: `${RACE_UI.driftMine}: ${mine ? `${mine.best.toLocaleString('tr-TR')} aura` : '–'}` }),
+      el('div', { class: 'small rc-pb', text: `${RACE_UI.driftMine}: ${mine ? `${mine.best.toLocaleString('tr-TR')} puan` : '–'}` }),
       el('h3', { class: 'section-title', text: RACE_UI.driftTitle }),
       rows.length
         ? el('ol', { class: 'rr-top' }, rows.slice(0, 5).map((r, i) => el('li', { class: r.member_id === state.user.id ? 'me' : '' },
           el('span', { class: 'rr-rank', text: ['🥇', '🥈', '🥉', '4', '5'][i] }),
           el('span', { class: 'rr-name', text: nameOf(r.member_id), style: { color: member(r.member_id)?.color } }),
-          el('b', { text: `${r.best.toLocaleString('tr-TR')} aura` }),
+          el('b', { text: `${r.best.toLocaleString('tr-TR')} puan` }),
         )))
         : el('p', { class: 'empty', text: RACE_UI.driftEmpty }),
     );

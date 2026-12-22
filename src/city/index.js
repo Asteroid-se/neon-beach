@@ -15,7 +15,7 @@ import { labelCanvas, canvasTexture } from './textures.js';
 import { buildColliders, PLOTS, PLACES, regionAt, isDrivable, placePos } from './map.js';
 import { environmentAt, istanbulHour } from './daycycle.js';
 import { initialQuality, QUALITY } from '../config/graphics.js';
-import { city, loadCityData, subscribeCityData, unsubscribeCityData, onCityData, wantedStars, safehouseOf, designRow, memberById, crownedMember } from './data.js';
+import { city, loadCityData, subscribeCityData, unsubscribeCityData, onCityData, wantedStars, safehouseOf, designRow, memberById, crownedMember, auraLeader } from './data.js';
 import { state } from '../lib/state.js';
 import { vibrate } from '../lib/device.js';
 import { PLACE_NAMES } from '../content.js';
@@ -179,6 +179,8 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     if (kind === 'designs' || kind === 'members' || kind === 'all') syncDesigns();
     if (kind === 'designs' || kind === 'horns') { emit('data', kind); return; }
     if (kind === 'race_entries') { emit('data', kind); return; }
+    if (kind === 'aura') { syncLeader(); emit('data', kind); return; }
+    if (kind === 'members' || kind === 'all') syncLeader();
     syncAll(); emit('data', kind);
   });
   subscribeCityData();
@@ -186,6 +188,25 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
 
   // ---------- Diğer oyuncular ----------
   const remoteCars = new Map(); // id → group
+  // Haftanın aura birincisinin etiketinde taç
+  let leaderId = auraLeader();
+  const labelText = (id, name) => (id === leaderId ? `♛ ${name}` : name);
+  function paintLabel(id) {
+    const g = remoteCars.get(id);
+    if (!g) return;
+    const { label, info } = g.userData;
+    label.material.map?.dispose();
+    label.material.map = canvasTexture(labelCanvas(labelText(id, info.name || '?'), info.color));
+    label.material.needsUpdate = true;
+  }
+  function syncLeader() {
+    const next = auraLeader();
+    if (next === leaderId) return;
+    const prev = leaderId;
+    leaderId = next;
+    paintLabel(prev);
+    paintLabel(next);
+  }
   function dropRemote(id) {
     const g = remoteCars.get(id);
     if (!g) return;
@@ -208,7 +229,9 @@ export async function createCity(container, { onProgress = () => {} } = {}) {
     let g = remoteCars.get(id);
     if (!g) {
       g = makeCar(designFor(id), { glowTex: world.glowTex });
-      const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTexture(labelCanvas(info.name || '?', info.color)), depthWrite: false, fog: false }));
+      const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTexture(labelCanvas(labelText(id, info.name || '?'), info.color)), depthWrite: false, fog: false }));
+      g.userData.label = label;
+      g.userData.info = { name: info.name, color: info.color };
       label.scale.set(10, 2.5, 1);
       label.position.y = 5.5;
       label.renderOrder = 6;

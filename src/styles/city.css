@@ -592,3 +592,27 @@ body.interior-on .city-hud, body.interior-on .controls, body.interior-on .perf-m
 /* ---------- Ses ayarı ---------- */
 .snd-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
 .snd-range { width: 100%; height: 48px; accent-color: var(--murekkep); }
+
+/* ---------- Aura (Aşama 8) ---------- */
+.hud-crown { color: var(--oyun-sari); font-size: 1.05rem; line-height: 1; flex-shrink: 0; text-shadow: 0 0 8px rgba(249, 200, 14, .6); }
+.au-balance { display: flex; align-items: baseline; gap: 10px; padding: 4px 0 14px; border-bottom: var(--cizgi-kalin) solid var(--cizgi); margin-bottom: 6px; }
+.au-balance .etiket { margin-right: auto; }
+.au-num { font-family: var(--font-display); font-weight: 500; font-size: 2.4rem; line-height: 1; color: var(--murekkep); text-shadow: var(--baslik-isik); font-variant-numeric: tabular-nums; }
+.au-unit { font-family: var(--font-mono); font-size: .8rem; color: var(--kul); }
+.au-board, .au-history, .au-how { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.au-board li, .au-history li, .au-how li {
+  display: flex; align-items: baseline; gap: 10px; min-height: 40px; padding: 8px 2px;
+  border-bottom: var(--cizgi-kalin) solid var(--cizgi);
+}
+.au-board b, .au-history b, .au-how b { margin-left: auto; font-family: var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.au-rank { width: 1.6em; font-family: var(--font-mono); color: var(--kul); text-align: center; flex-shrink: 0; }
+.au-board li:first-child .au-rank { color: var(--oyun-sari); }
+.au-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.au-board li.me { border-bottom-color: var(--murekkep); }
+.au-board li.me .au-name { font-weight: 500; }
+.au-why { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.au-date { font-family: var(--font-mono); font-size: .75rem; color: var(--kul); flex-shrink: 0; }
+.au-history b.plus { color: var(--tamam); }
+.au-history b.minus { color: var(--kul); }
+.au-how li span { color: var(--kul); }
+.au-board, .au-history { margin-bottom: 14px; }

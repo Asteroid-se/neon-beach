@@ -101,11 +101,11 @@ export const HOUSE_WEEK_LINES = [
 ];
 
 export const DRIFT_RECORD_LINES = [
-  '🌀 {isim} haftanın drift rekorunu kırdı: {skor} aura. Lastikler taziye kabul ediyor.',
-  '🌀 {isim} {skor} aura ile yan yan gitti. Fizik kuralları istifa etti.',
-  '🌀 Yeni drift rekoru: {isim}, {skor} aura. Sigorta şirketi telefonu kapattı.',
-  '🌀 {isim} asfaltı kaligrafiye çevirdi: {skor} aura.',
-  '🌀 {skor} aura! {isim} artık düz gitmeyi unuttu.',
+  '🌀 {isim} haftanın drift rekorunu kırdı: {skor} puan. Lastikler taziye kabul ediyor.',
+  '🌀 {isim} {skor} puanla yan yan gitti. Fizik kuralları istifa etti.',
+  '🌀 Yeni drift rekoru: {isim}, {skor} puan. Sigorta şirketi telefonu kapattı.',
+  '🌀 {isim} asfaltı kaligrafiye çevirdi: {skor} puan.',
+  '🌀 {skor} puan! {isim} artık düz gitmeyi unuttu.',
 ];
 
 // Yarış ve drift ekranları
@@ -168,18 +168,19 @@ export const RACE_UI = {
   driftEmpty: 'Bu hafta kimse yan gitmedi. Şehir fazla düz.',
   driftHow: 'Hızlıyken direksiyonu sonuna kadar kır, frene dokun: araba kayar. Kesintisiz drift çarpanı büyütür, sert çarpışma zinciri sıfırlar.',
   driftMine: 'Haftalık en iyin',
+  driftUnit: 'puan',
 };
 
 export const DRIFT_UI = {
   label: 'DRIFT',
-  unit: 'aura',
-  bank: (n) => `+${n} aura`,
+  unit: 'puan',
+  bank: (n) => `+${n} puan`,
   record: 'Haftanın drift rekoru',
   broke: [
-    '💥 Zincir koptu. Aura buharlaştı.',
+    '💥 Zincir koptu. Puan buharlaştı.',
     '💥 Duvar kazandı.',
     '💥 Drift bitti, kaporta başladı.',
-    '💥 O aura artık sigortanın.',
+    '💥 O puan artık sigortanın.',
   ],
 };
 
@@ -435,6 +436,51 @@ export const INTERIOR_UI = {
   ],
   likedOwn: 'Senin evin. Beğenileri burada görürsün.',
   drag: 'Sürükle: etrafına bak',
+};
+
+// Aura ekonomisi (Aşama 8). Miktarlar src/config/economy.js'de.
+export const AURA_UI = {
+  menu: 'Aura',
+  title: 'Aura',
+  balance: 'Bakiyen',
+  unit: 'aura',
+  amount: (n) => `${n > 0 ? '+' : ''}${Number(n).toLocaleString('tr-TR')} aura`,
+  week: 'Bu haftanın sıralaması',
+  weekNote: 'Sıralama bu hafta kazanılana bakar; harcamak seni düşürmez. Pazartesi sıfırlanır.',
+  leader: 'Haftanın aura birincisi',
+  history: 'Son hareketlerin',
+  how: 'Nasıl kazanılır?',
+  reasons: {
+    yaris_birinci: 'Bahisli yarış birinciliği',
+    yaris_katilim: 'Bahisli yarışa katılım',
+    drift_birinci: 'Haftanın drift birincisi',
+    haftanin_evi: 'Haftanın Evi',
+    kovala_yakala: 'Kaçağı yakaladın',
+    kovala_kacis: 'Polisten kaçtın',
+    kaset: 'Kaset buldun',
+  },
+  // kazanınca ekranda çıkan kısa yazı ({miktar} ve {sebep} doldurulur)
+  gained: [
+    '+{miktar} aura: {sebep}. Ego şişti.',
+    '+{miktar} aura. {sebep}. Annen gurur duyar, belki.',
+    '{sebep}: +{miktar} aura. Vibe check geçildi.',
+    '+{miktar} aura geldi. {sebep}. Harcama, biriktir. Ya da harca.',
+    '{sebep}. +{miktar} aura. Sigma hareketi.',
+  ],
+  // geçmişi boşken
+  emptyHistory: [
+    'Hiç aura yok. Sıfır. Nötr. Bej.',
+    'Defterin bomboş. Bir yarış kazan, bir ev beğendir.',
+    'Aura: 0. Ruh hali: NPC.',
+    'Burası boş. Kazandıkça dolar. Şimdilik sadece dolar.',
+  ],
+  // bu hafta kimse kazanmamışken
+  emptyWeek: [
+    'Bu hafta kimse aura kazanmadı. Şehir uykuda.',
+    'Sıralama boş. İlk aurayı kapan taçı da kapar.',
+    'Bu hafta herkes eşit: sıfır. Komünizm başarılı.',
+    'Kimse bir şey yapmadı. Tipik pazartesi.',
+  ],
 };
 
 // Bildirim ayarları paneli

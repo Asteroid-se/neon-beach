@@ -15,6 +15,7 @@ export const city = {
   designs: [],   // garaj: { member_id, design }
   horns: [],     // kişisel kornalar: { member_id, path, mime, duration_ms, updated_at }
   houseOfWeek: null, // son Haftanın Evi: { week_start, member_id, likes, crown_until }
+  aura: [],      // { member_id, balance, week_earned }
   loaded: false,
 };
 
@@ -62,6 +63,9 @@ const loaders = {
     const rows = check(await supabase.from('house_of_week').select('week_start, member_id, likes, crown_until').order('week_start', { ascending: false }).limit(1));
     city.houseOfWeek = rows[0] || null;
   },
+  async aura_events() {
+    city.aura = check(await supabase.from('aura_balances').select('member_id, balance, week_earned'));
+  },
   // yarışlar kendi panelinde yüklenir; burada sadece "değişti" haberi yayılır
   async races() {},
   async race_entries() {},
@@ -69,7 +73,7 @@ const loaders = {
 
 // Bir tablo değişince ilgili bağımlılar da yenilensin
 const DEPENDS = { crimes: ['crime_votes'], missions: ['mission_members'] };
-const KIND = { crime_votes: 'crimes', mission_members: 'missions', radio_stations: 'radios', profiles: 'members', car_designs: 'designs' };
+const KIND = { aura_events: 'aura', crime_votes: 'crimes', mission_members: 'missions', radio_stations: 'radios', profiles: 'members', car_designs: 'designs' };
 
 export async function reload(table) {
   await loaders[table]();
@@ -78,7 +82,7 @@ export async function reload(table) {
 }
 
 export async function loadCityData(onProgress = () => {}) {
-  const order = ['profiles', 'safehouses', 'crimes', 'crime_votes', 'missions', 'mission_members', 'billboards', 'radio_stations', 'car_designs', 'horns', 'house_of_week'];
+  const order = ['profiles', 'safehouses', 'crimes', 'crime_votes', 'missions', 'mission_members', 'billboards', 'radio_stations', 'car_designs', 'horns', 'house_of_week', 'aura_events'];
   let i = 0;
   // Bağımsız olanlar paralel, bağımlılar sırayla
   await Promise.all([
@@ -91,18 +95,23 @@ export async function loadCityData(onProgress = () => {}) {
     loaders.car_designs().then(() => onProgress(++i / order.length)),
     loaders.horns().then(() => onProgress(++i / order.length)),
     loaders.house_of_week().then(() => onProgress(++i / order.length)),
+    loaders.aura_events().then(() => onProgress(++i / order.length)),
   ]);
   city.loaded = true;
   emit('all');
 }
 
 let channel = null;
+const auraRowListeners = new Set();
+/** Deftere yeni satır düştüğünde (herkesinki) — örn. "+300 aura" bildirimi için */
+export function onAuraRow(fn) { auraRowListeners.add(fn); return () => auraRowListeners.delete(fn); }
 const timers = {};
 export function subscribeCityData() {
   if (channel) return;
   channel = supabase.channel('sehir-veri');
   for (const table of Object.keys(loaders)) {
-    channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => {
+    channel.on('postgres_changes', { event: '*', schema: 'public', table }, (payload) => {
+      if (table === 'aura_events' && payload.new?.id) auraRowListeners.forEach((fn) => fn(payload.new));
       clearTimeout(timers[table]);
       timers[table] = setTimeout(() => reload(table).catch(() => {}), 250);
     });
@@ -191,4 +200,22 @@ export async function saveRadio(row) {
 export async function deleteRadio() {
   check(await supabase.from('radio_stations').delete().eq('member_id', state.user.id));
   await reload('radio_stations');
+}
+
+// ---------- Aura ----------
+export function auraOf(memberId) {
+  return city.aura.find((a) => a.member_id === memberId) ?? { member_id: memberId, balance: 0, week_earned: 0 };
+}
+/** Bu haftanın sıralaması: kazanılana göre, sonra isme göre */
+export function auraBoard() {
+  const name = (id) => memberById(id)?.display_name || '';
+  return state.members
+    .map((m) => auraOf(m.id))
+    .sort((a, b) => b.week_earned - a.week_earned || name(a.member_id).localeCompare(name(b.member_id), 'tr'));
+}
+/** Haftanın aura birincisi (bu hafta hiç kazanan yoksa ya da eşitlik varsa null) */
+export function auraLeader() {
+  const [a, b] = auraBoard();
+  if (!a || a.week_earned <= 0 || (b && b.week_earned === a.week_earned)) return null;
+  return a.member_id;
 }
